@@ -4,11 +4,11 @@ import {
 	DEFAULT_THEME,
 	LIGHT_MODE,
 } from "@constants/constants.ts";
-import { expressiveCodeConfig, siteConfig } from "@/config";
+import { expressiveCodeConfig } from "@/config";
 import type { LIGHT_DARK_MODE } from "@/types/config";
 
 export function getDefaultHue(): number {
-	const fallback = String(siteConfig.themeColor.hue);
+	const fallback = "245";
 	const configCarrier = document.getElementById("config-carrier");
 	return Number.parseInt(configCarrier?.dataset.hue || fallback, 10);
 }
@@ -19,8 +19,7 @@ export function getHue(): number {
 }
 
 export function setHue(hue: number): void {
-	if (hue === getDefaultHue()) localStorage.removeItem("hue");
-	else localStorage.setItem("hue", String(hue));
+	localStorage.setItem("hue", String(hue));
 	const r = document.querySelector(":root") as HTMLElement;
 	if (!r) {
 		return;

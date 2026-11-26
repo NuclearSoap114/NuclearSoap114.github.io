@@ -1,11 +1,11 @@
-/* Warm paper, charcoal ink and clay accents. */
-:root { --surface-border:#dedbd2; --reading-text:#24231f; --reading-muted:#656057; }
-:root.dark { --surface-border:#48453e; --reading-text:#f2efe7; --reading-muted:#bdb8a9; }
-.card-base,.notebook-card,.notes-subject { border:1px solid var(--surface-border);box-shadow:0 5px 22px #48352905; }
-#banner img { object-position:50% 55%!important; }
-#banner-wrapper { background:#69462e; }
-#banner-wrapper:after { content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#261c1408 50%,#261c1435); }
-#navbar>.card-base { border-top:0;box-shadow:0 5px 24px #261c1412; }
+/* A quiet blue-grey reading surface, drawn from the mountain photograph. */
+:root { --surface-border:oklch(.90 .012 var(--hue)); --reading-text:#28384a; --reading-muted:#5d6d7f; }
+:root.dark { --surface-border:oklch(.32 .023 var(--hue)); --reading-text:#e2eaf3; --reading-muted:#a6b6c9; }
+.card-base,.notebook-card,.notes-subject { border:1px solid var(--surface-border);box-shadow:0 5px 22px #14283d05; }
+#banner img { object-position:50% 70%!important; }
+#banner-wrapper { background:#102238; }
+#banner-wrapper:after { content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#07142508 50%,#07142535); }
+#navbar>.card-base { border-top:0;box-shadow:0 5px 24px #07142512; }
 #navbar .btn-plain { font-size:14px; }
 .sidebar-profile { padding:24px 20px 18px;text-align:center; }
 .sidebar-avatar { display:block;width:76px;height:76px;border-radius:22px;overflow:hidden;margin:0 auto 14px;box-shadow:0 0 0 5px var(--btn-regular-bg); }
@@ -28,7 +28,7 @@
 .study-tags a:hover,.note-inline-tags a:hover { background:var(--btn-regular-bg);color:var(--btn-content); }
 .study-tags small { font-size:10px;color:var(--btn-content); }
 .sidebar-profile a:focus-visible,.study-tags a:focus-visible,.study-categories a:focus-visible { outline:3px solid var(--primary);outline-offset:3px; }
-html .notebook, html.dark .notebook { --note-text:var(--reading-text);--note-muted:var(--reading-muted); }
+.notebook { --note-text:var(--reading-text);--note-muted:var(--reading-muted); }
 .notebook-card { padding:30px 34px; }
 .notebook-collections { gap:14px; }
 .notebook-collection { border:1px solid var(--surface-border);background:linear-gradient(135deg,var(--btn-regular-bg),var(--card-bg));padding:20px; }
@@ -52,19 +52,19 @@ html .notebook, html.dark .notebook { --note-text:var(--reading-text);--note-mut
 .notes-section { padding-inline:20px; }
 .note-reading { line-height:1.85; }.note-reading p { color:var(--reading-text); }
 .note-reading h2 { font-size:1.35em; }.note-reading h3 { font-size:1.15em; }
-.welcome-art img { object-position:48% 55%; }
-.welcome-art:after { background:linear-gradient(180deg,#261c1450,transparent 30%,#21171091); }
-.welcome-art-caption p>span { color:#ffceaa; }
+.welcome-art img { object-position:52% 65%; }
+.welcome-art:after { background:linear-gradient(180deg,#07142510,transparent 25%,#07142525); }
+.welcome-art-caption p>span { color:#b9cfe4; }
 .welcome-art-caption { bottom:46px; }
-.welcome-art-label { color:#fff4e4;text-shadow:0 1px 4px #24170e; }
-.welcome-enter { background:oklch(.49 .13 var(--hue));box-shadow:0 6px 20px #48352914; }
-.welcome-enter:hover { background:oklch(.43 .12 var(--hue)); }
-.welcome-sound input:checked+.welcome-switch { background:oklch(.49 .13 var(--hue)); }
-.welcome-card { box-shadow:0 24px 90px #48352914;border-color:var(--surface-border); }
+.welcome-art-label { color:#d9e4ef;text-shadow:none; }
+.welcome-enter { background:oklch(.46 .075 var(--hue));box-shadow:0 6px 20px #14283d14; }
+.welcome-enter:hover { background:oklch(.40 .075 var(--hue)); }
+.welcome-sound input:checked+.welcome-switch { background:oklch(.46 .075 var(--hue)); }
+.welcome-card { box-shadow:0 24px 90px #14283d14;border-color:var(--surface-border); }
 .blog-welcome { background:radial-gradient(ellipse at 12% 10%,color-mix(in srgb,var(--primary) 8%,transparent),transparent 58%),var(--page-bg); }
-.dark .welcome-enter { background:oklch(.50 .12 var(--hue)); }
-.dark .welcome-enter:hover { background:oklch(.55 .12 var(--hue)); }
-@media(min-width:701px) { .enable-banner:not(.is-home) #banner img { object-position:50% 49%!important; } }
+.dark .welcome-enter { background:oklch(.48 .075 var(--hue)); }
+.dark .welcome-enter:hover { background:oklch(.54 .075 var(--hue)); }
+@media(min-width:701px) { .enable-banner:not(.is-home) #banner img { object-position:50% 45%!important; } }
 @media(min-width:1024px) { #main-grid { grid-template-columns:15rem minmax(0,1fr);gap:24px; }#sidebar { max-width:15rem; } }
 @media(max-width:1023px) { #sidebar { display:none; } }
 @media(max-width:700px) {
@@ -75,7 +75,7 @@ html .notebook, html.dark .notebook { --note-text:var(--reading-text);--note-mut
  #notes-clear { min-height:44px; }.note-inline-tags a { min-height:40px; }
  .welcome-art img { object-position:50% 68%; }.welcome-art-caption { bottom:18px; }
  .welcome-art-caption p { font-size:19px; }
- #banner img { object-position:52% 56%!important; }
+ #banner img { object-position:52% 68%!important; }
  .note-meta { margin:14px 0 20px; }
  .note-reading { font-size:15px; }
 }
@@ -119,15 +119,3 @@ html .notebook, html.dark .notebook { --note-text:var(--reading-text);--note-mut
   overflow-y: hidden;
   padding-block: .2em;
 }
-
-.welcome-content h1 > span { color: #d97757; }
-
-/* The artwork is shared by both crops; the text stays on the separate paper surface. */
-#banner img, .welcome-art img { filter: saturate(.68) sepia(.12); }
-.blog-welcome, .blog-welcome .welcome-content h1, .blog-welcome .welcome-sound-title,
-.blog-welcome #welcome-description, .blog-welcome .welcome-contacts strong { color: var(--reading-text); }
-.blog-welcome :is(.welcome-eyebrow, .welcome-brand-note, .welcome-status, .welcome-footer, .welcome-contacts small),
-.blog-welcome #welcome-sound-hint, .blog-welcome .welcome-contacts svg:last-child { color: var(--reading-muted); }
-.welcome-art-subtitle { color: #fff3e4; }
-.welcome-switch { background: #9b9588; }
-.dark .welcome-switch { background: #716c60; }
