@@ -4,7 +4,7 @@ import "../styles/welcome.css";
 import WelcomeGate from "../components/WelcomeGate.astro";
 import "../styles/variables.styl";
 import "../styles/markdown-extend.styl";
-import "../styles/mountain.css";
+import "../styles/notebook-theme.css";
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
@@ -136,6 +136,11 @@ const bannerOffset =
 			}
 
 			// Load the hue from local storage
+			// Older builds persisted their blue default even when the picker was never used.
+			if (!localStorage.getItem('hue-default-migrated')) {
+				if (localStorage.getItem('hue') === '245') localStorage.removeItem('hue');
+				localStorage.setItem('hue-default-migrated', '1');
+			}
 			const hue = localStorage.getItem('hue') || configHue;
 			document.documentElement.style.setProperty('--hue', hue);
 

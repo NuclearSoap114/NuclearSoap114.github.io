@@ -10,7 +10,7 @@ draft: false
 
 ## 主题与部署
 
-博客使用 [Astro](https://astro.build/) 和 [Fuwari](https://github.com/saicaca/fuwari)，通过 GitHub Pages 发布。背景是雪山照片，页面配色调整成了蓝灰色，并适配了深色模式。
+博客使用 [Astro](https://astro.build/) 和 [Fuwari](https://github.com/saicaca/fuwari)，通过 GitHub Pages 发布。主站用了纸白和陶土橙。欢迎页和横幅是 Patrick Myers 在[大沙丘国家公园](https://www.nps.gov/grsa/planyourvisit/photography.htm)拍的同一张照片，切到深色模式时，正文底色会变成炭灰。
 
 首页放几篇精选笔记，完整目录按知识主题分类。正文使用 Markdown，支持公式和代码高亮，也可以通过站内搜索查找内容。
 
