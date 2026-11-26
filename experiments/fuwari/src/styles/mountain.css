@@ -100,3 +100,22 @@
 .notes-empty,.notes-empty-group { font-size:14px;color:var(--reading-muted); }.notes-empty-group { padding-block:12px; }
 @media(max-width:700px) { .note-topic-filter { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }.note-topic-filter button { min-height:80px;padding:12px; } }
 @media(prefers-reduced-motion:reduce) { .note-topic-filter button { transition:none; } }
+
+/* Keep long notes readable on wide screens and let wide equations scroll in place. */
+#content-wrapper article[data-pagefind-body] > :is(h1, nav, .note-meta, .note-inline-tags, .note-reading) {
+  inline-size: min(100%, 44rem);
+  margin-inline: auto;
+}
+#content-wrapper .note-reading {
+  font-size: 1rem;
+  line-height: 1.85;
+}
+#content-wrapper .note-reading :is(h2, h3) {
+  text-wrap: balance;
+  scroll-margin-block-start: 5rem;
+}
+#content-wrapper .note-reading .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: .2em;
+}

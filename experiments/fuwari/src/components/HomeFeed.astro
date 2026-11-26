@@ -15,14 +15,27 @@ const picks=homePicks.map(pick=>{
 const [lead,...rest]=picks;
 ---
 <div class="home-feed">
- <header class="home-intro card-base">
-  <div class="home-intro-copy"><span class="home-eyebrow">NUCLEARSOAP / NOTEBOOK</span><h1>NuclearSoap 的笔记本</h1><p>算法、题解和课程笔记，按主题放在这里。</p><div class="home-intro-topics"><a href={topicUrl('algorithms')}>算法与竞赛 <Icon name="material-symbols:arrow-forward-rounded"/></a><a href="#home-courses">课程笔记 <Icon name="material-symbols:arrow-downward-rounded"/></a></div></div>
-  <a href="/notes/" class="home-all"><span class="home-notebook-count">{notes.length}<small>篇笔记 / {topics.length} 个主题</small></span><span class="home-all-link">打开目录 <Icon name="material-symbols:arrow-forward-rounded"/></span></a>
+ <header class="home-intro notebook-masthead">
+  <div>
+   <h1>NuclearSoap 的笔记本</h1>
+   <p>算法、题解和课程笔记</p>
+  </div>
+  <form class="home-note-search" action="/notes/" method="get" role="search" aria-label="搜索笔记目录">
+   <label for="home-query" class="sr-only">笔记标题或知识点</label>
+   <Icon name="material-symbols:search-rounded" aria-hidden="true" />
+   <input id="home-query" name="q" type="search" placeholder="搜笔记，比如线性基" enterkeyhint="search" />
+   <button type="submit">查找</button>
+  </form>
+  <nav class="home-contents" aria-label="笔记本目录">
+   <a href="/notes/">全部 {notes.length} 篇 <span aria-hidden="true">→</span></a>
+   <a href="#home-algorithms">算法分类</a>
+   <a href="#home-courses">课程主题</a>
+  </nav>
  </header>
  <section aria-labelledby="home-selected" class="home-selection">
-  <div class="home-section-heading"><h2 id="home-selected">挑几篇看看</h2><span>从一个知识点开始</span></div>
+  <div class="home-section-heading"><h2 id="home-selected">推荐笔记</h2></div>
   <div class="home-feature-grid">
-   <a href={lead.url} class="home-feature home-article" data-home-article>
+   <a href={lead.url} class="home-feature home-article" aria-labelledby="pick-matrix" data-home-article>
     <span class="home-article-meta">{lead.label}</span>
     <div class="home-feature-art" role="img" aria-label="矩阵快速幂：连续平方得到 T、T 的二次方、四次方和八次方，再组合 T 的八次方、四次方和一次方，得到 T 的十三次方。">
      <span class="home-art-label" aria-hidden="true">列状态 × 转移矩阵 <span class="home-demo-hint">悬停演示</span></span>
@@ -30,10 +43,10 @@ const [lead,...rest]=picks;
      <div class="home-power-flow" aria-hidden="true">{['T','T²','T⁴','T⁸'].map((power,i)=><><b class="home-compute-step" style={`--step-delay:${i*.65}s`}>{power}</b>{i<3&&<span>→</span>}</>)}</div>
      <div class="home-demo-result home-power-result" style="--result-delay:2.6s" aria-hidden="true"><code>T¹³ = T⁸ · T⁴ · T</code><small>13 = 8 + 4 + 1</small></div>
     </div>
-    <div class="home-feature-copy"><h3>{lead.title.includes('：')?<>{lead.title.split('：')[0]}：<span class="home-feature-subtitle">{lead.title.split('：').slice(1).join('：')}</span></>:lead.title}</h3><p>{lead.description}</p><span class="home-read">读这篇笔记 <Icon name="material-symbols:arrow-forward-rounded"/></span></div>
+    <div class="home-feature-copy"><h3 id="pick-matrix">{lead.title.includes('：')?<>{lead.title.split('：')[0]}：<span class="home-feature-subtitle">{lead.title.split('：').slice(1).join('：')}</span></>:lead.title}</h3><p>{lead.description}</p><span class="home-read">读这篇笔记 <Icon name="material-symbols:arrow-forward-rounded"/></span></div>
    </a>
-   <div class="home-feature-aside">{rest.slice(0,2).map((pick,i)=><a href={pick.url} class={`home-article home-short home-tone-${i}`} data-home-article>
-    <span class="home-article-meta">{pick.label}<span class="home-card-index" aria-hidden="true">0{i+2}</span></span>
+   <div class="home-feature-aside">{rest.slice(0,2).map((pick,i)=><a href={pick.url} class={`home-article home-short home-tone-${i}`} aria-labelledby={`pick-${pick.motif}`} data-home-article>
+    <span class="home-article-meta">{pick.label}</span>
     {pick.motif==='sieve' ? <div class="home-note-art home-number-art" role="img" aria-label="以欧拉函数为例进行莫比乌斯反演：对 12 的各个约数 d，累加 μ(d) 乘以 12 除以 d，得到 12 减 6 减 4 加 0 加 2 加 0，结果为 4。">
      <div class="home-demo-caption" aria-hidden="true"><span>约数 d / μ(d) · 12/d</span><span class="home-demo-hint">悬停演示</span></div>
      <div class="home-mobius-terms" aria-hidden="true">{[{d:1,v:'12'},{d:2,v:'−6'},{d:3,v:'−4'},{d:4,v:'0'},{d:6,v:'+2'},{d:12,v:'0'}].map((term,j)=><span class="home-compute-step" style={`--step-delay:${j*.42}s`}><small>{term.d}</small><b>{term.v}</b></span>)}</div>
@@ -43,7 +56,7 @@ const [lead,...rest]=picks;
      <div class="home-xor-caption" aria-hidden="true"><span class="home-demo-result" style="--result-delay:2.4s">相同为 0，不同为 1</span><span class="home-demo-hint">悬停演示</span></div>
     </div>}
 
-    <h3>{pick.title}</h3><p>{pick.description}</p><span class="home-read">阅读全文 <Icon name="material-symbols:arrow-forward-rounded"/></span>
+    <h3 id={`pick-${pick.motif}`}>{pick.title}</h3><p>{pick.description}</p><span class="home-read">阅读全文 <Icon name="material-symbols:arrow-forward-rounded"/></span>
    </a>)}</div>
   </div>
  </section>
@@ -52,8 +65,8 @@ const [lead,...rest]=picks;
   <nav class="home-categories" aria-label="算法笔记分类">{categories.map((c,i)=><a href={categoryUrl(c.name)} class={`home-category home-category-${i}`}><div class="home-category-top"><Icon name={c.icon}/><span>{c.count} 篇</span></div><strong>{c.name}</strong><p>{c.description}</p></a>)}</nav>
  </section>
  <section aria-labelledby="home-more">
-  <div class="home-section-heading"><h2 id="home-more">再翻几页</h2><span>算法之外，也有课程笔记</span></div>
-  <div class="home-more-grid">{rest.slice(2).map(pick=><a href={pick.url} class={`home-article home-more home-${pick.motif}`} data-home-article><div class="home-mini-art" aria-hidden="true">{pick.motif==='xor'?<><code>101</code><span>⊕</span><code>011</code><span>=</span><code>110</code></>:pick.motif==='network'?<svg viewBox="0 0 240 64" fill="none"><path d="M12 52H228M12 52V8" stroke="currentColor" opacity=".25"/><path d="M20 49L42 45L64 37L86 21L108 17L130 13L152 9L158 33L180 29L202 25L224 21" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>:pick.motif==='tree'?<svg viewBox="0 0 240 70" fill="none"><path d="M120 9L65 32M120 9L175 32M65 32L35 60M65 32L95 60M175 32L145 60M175 32L205 60" stroke="currentColor" stroke-width="1.6" opacity=".5"/>{[[120,9],[35,60],[95,60],[145,60],[205,60]].map(([x,y])=><circle cx={x} cy={y} r="5" fill="var(--card-bg)" stroke="currentColor" stroke-width="1.5"/>)}{[[65,32],[175,32]].map(([x,y])=><><circle cx={x} cy={y} r="10" stroke="currentColor" opacity=".3"/><circle cx={x} cy={y} r="6" fill="currentColor"/></>)}</svg>:<><span>P(A | B)</span><span class="home-probability-arrow">↔</span><span>P(B | A)</span></>}</div><div class="home-more-copy"><span class="home-article-meta">{pick.label}</span><h3>{pick.title}</h3><p>{pick.description}</p><span class="home-read">阅读全文 <Icon name="material-symbols:arrow-forward-rounded"/></span></div></a>)}</div>
+  <div class="home-section-heading"><h2 id="home-more">再读两篇</h2></div>
+  <div class="home-more-grid">{rest.slice(2).map(pick=><a href={pick.url} class={`home-article home-more home-${pick.motif}`} aria-labelledby={`pick-${pick.motif}`} data-home-article><div class="home-mini-art" aria-hidden="true">{pick.motif==='xor'?<><code>101</code><span>⊕</span><code>011</code><span>=</span><code>110</code></>:pick.motif==='network'?<svg viewBox="0 0 240 64" fill="none"><path d="M12 52H228M12 52V8" stroke="currentColor" opacity=".25"/><path d="M20 49L42 45L64 37L86 21L108 17L130 13L152 9L158 33L180 29L202 25L224 21" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>:pick.motif==='tree'?<svg viewBox="0 0 240 70" fill="none"><path d="M120 9L65 32M120 9L175 32M65 32L35 60M65 32L95 60M175 32L145 60M175 32L205 60" stroke="currentColor" stroke-width="1.6" opacity=".5"/>{[[120,9],[35,60],[95,60],[145,60],[205,60]].map(([x,y])=><circle cx={x} cy={y} r="5" fill="var(--card-bg)" stroke="currentColor" stroke-width="1.5"/>)}{[[65,32],[175,32]].map(([x,y])=><><circle cx={x} cy={y} r="10" stroke="currentColor" opacity=".3"/><circle cx={x} cy={y} r="6" fill="currentColor"/></>)}</svg>:<><span>P(A | B)</span><span class="home-probability-arrow">↔</span><span>P(B | A)</span></>}</div><div class="home-more-copy"><span class="home-article-meta">{pick.label}</span><h3 id={`pick-${pick.motif}`}>{pick.title}</h3><p>{pick.description}</p><span class="home-read">阅读全文 <Icon name="material-symbols:arrow-forward-rounded"/></span></div></a>)}</div>
  </section>
  <section aria-labelledby="home-courses">
   <div class="home-section-heading"><h2 id="home-courses">课程主题</h2><a href="/notes/">查看全部主题 <Icon name="material-symbols:arrow-forward-rounded"/></a></div>
@@ -66,3 +79,15 @@ const [lead,...rest]=picks;
  </section>
 
 </div>
+
+<script>
+ document.addEventListener('submit', (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement) || !form.matches('.home-note-search') || !window.swup) return;
+  event.preventDefault();
+  const url = new URL(form.action);
+  const query = String(new FormData(form).get('q') || '').trim();
+  if (query) url.searchParams.set('q', query);
+  window.swup.navigate(url.pathname + url.search);
+ });
+</script>

@@ -58,3 +58,13 @@
 note-directory { display:block; }
 
 .note-reading .note-anchor { height:0;scroll-margin-top:100px; }.note-reading hr { margin:1.75em 0; }.note-reading h2 { margin-top:1.8em; }
+
+#notebook-index .notes-filter { margin: 1.25rem 0; }
+#notebook-index .notes-filter input { font-size: 1rem; }
+.notes-tag-options { border-block: 1px solid var(--surface-border, var(--line-divider)); margin-top: 1rem; }
+.notes-tag-options > summary { cursor: pointer; line-height: 44px; font-size: .875rem; font-weight: 600; }
+.notes-tag-options > summary span { margin-inline-start: .6rem; color: var(--btn-content); }
+.notes-tag-options .note-tag-filter { margin: 0 0 .9rem; }
+@media (pointer: coarse) {
+  #notebook-index .note-tag-filter button, #notebook-index .notes-category-filter button { min-height: 44px; }
+}

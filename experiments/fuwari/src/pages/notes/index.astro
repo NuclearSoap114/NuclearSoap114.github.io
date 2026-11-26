@@ -17,15 +17,18 @@ function groupsFor(topic: typeof topics[number]) {
 <MainGridLayout title="笔记" description="按算法、计算机基础、数学与思政理论整理的公开笔记。">
  <note-directory class="notebook" id="notebook-index">
   <section class="notebook-card">
-   <span class="notebook-kicker">按主题浏览</span><h1 data-pagefind-meta="title">笔记</h1>
-   <p class="notebook-lead">算法与题解，课程里的知识点。按内容分类，找起来更方便。</p>
+   <h1 data-pagefind-meta="title">笔记目录</h1>
+   <div class="notes-filter"><label for="notes-query">找一篇笔记</label><input id="notes-query" type="search" placeholder="搜索标题或知识点，例如：背包、TCP" autocomplete="off"/></div>
    <div class="note-topic-filter" role="group" aria-label="笔记主题">
     {topics.map(topic=><button type="button" data-filter-topic={topic.id} data-topic-title={topic.title} aria-pressed="false"><Icon name={topic.icon}/><span>{topic.title}</span><small>{topic.count} 篇</small></button>)}
     <button type="button" data-filter-topic="" data-topic-title="全部主题" aria-pressed="true"><Icon name="material-symbols:grid-view-outline-rounded"/><span>全部主题</span><small>{notes.length} 篇</small></button>
    </div>
    <div class="notes-category-filter" role="group" aria-label="算法笔记分类"><span>算法分类</span><button type="button" data-filter-category="" aria-pressed="true">不限分类</button>{categories.map(c=><button type="button" data-filter-category={c.name} aria-pressed="false">{c.name}<small>{c.count}</small></button>)}</div>
-   <div class="notes-filter"><label for="notes-query">找一篇笔记</label><input id="notes-query" type="search" placeholder="搜索标题或知识点，例如：背包、TCP" autocomplete="off"/></div>
-   <div class="note-tag-filter" role="group" aria-label="按标签筛选"><button type="button" data-filter-tag="" aria-pressed="true">全部标签</button>{tags.map(t=><button type="button" data-filter-tag={t.name} aria-pressed="false">{t.name}<small>{t.count}</small></button>)}</div>
+
+   <details class="notes-tag-options">
+    <summary>按标签筛选<span data-tag-selection></span></summary>
+    <div class="note-tag-filter" role="group" aria-label="按标签筛选"><button type="button" data-filter-tag="" aria-pressed="true">全部标签</button>{tags.map(t=><button type="button" data-filter-tag={t.name} aria-pressed="false">{t.name}<small>{t.count}</small></button>)}</div>
+   </details>
    <div class="notes-filter-summary"><p id="notes-count" role="status">共 {notes.length} 篇笔记，点击分类展开目录。</p><button id="notes-clear" type="button" hidden>清除筛选</button></div>
   </section>
   <p id="notes-empty" class="notebook-card notes-empty" hidden>没有找到符合条件的笔记，可以换个关键词或清除筛选。</p>

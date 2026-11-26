@@ -148,7 +148,18 @@
       window.__blogSwarmMuted = muted;
       hint.textContent = muted ? '进入时保持安静' : '进入时播放音效';
     });
-    enter.addEventListener('click', () => play(true));
+    enter.addEventListener('click', () => {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return play(true);
+      entered = true;
+      hideGate();
+      phase = 'reading';
+      const main = document.querySelector('main');
+      if (main) {
+        main.tabIndex = -1;
+        main.focus({preventScroll:true});
+      }
+      showReplay();
+    });
     replay.addEventListener('click', () => play());
     const qq = document.getElementById('welcome-qq');
     qq.addEventListener('click', async () => {

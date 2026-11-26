@@ -7,7 +7,7 @@ export const DEFAULT_THEME = AUTO_MODE;
 
 // Banner height unit: vh
 export const BANNER_HEIGHT = 32;
-export const BANNER_HEIGHT_EXTEND = 18;
+export const BANNER_HEIGHT_EXTEND = 7;
 export const BANNER_HEIGHT_HOME = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
 
 // The height the main panel overlaps the banner, unit: rem

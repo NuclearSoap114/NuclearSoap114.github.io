@@ -6,7 +6,7 @@ export function renderHome({home,notes,topics,wallpaper,fragment,escape,base,ico
  const title=$('.home-intro h1').text();
  const description=$('.home-intro p').text();
  $('.home-intro').remove();
- $('.home-selection .home-section-heading>span').replaceWith(`<a href="/notes/">全部笔记 ${icon('external')}</a>`);
+ $('.home-selection .home-section-heading').append(`<a href="/notes/">全部笔记 ${icon('external')}</a>`);
  $('.home-feature>.home-article-meta').prepend('<span class="ch-feature-badge">精选 01</span>');
  $('.home-short').each((i,e)=>$(e).addClass(`ch-pick-${i+2}`));
  const algorithms=$('.home-category').map((i,e)=>{

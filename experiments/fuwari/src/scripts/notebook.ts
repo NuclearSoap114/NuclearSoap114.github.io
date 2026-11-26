@@ -13,6 +13,8 @@ class NoteDirectory extends HTMLElement {
   const categoryButtons=[...this.querySelectorAll<HTMLButtonElement>('[data-filter-category]')];
   const topicButtons=[...this.querySelectorAll<HTMLButtonElement>('[data-filter-topic]')];
   const params=new URLSearchParams(location.search);
+  input.value=params.get('q')||'';
+  const tagSelection=this.querySelector('[data-tag-selection]');
   let activeCategory=params.get('category')||'',activeTag=params.get('tag')||'',activeTopic=params.get('topic')||'';
   if(!categoryButtons.some(b=>b.dataset.filterCategory===activeCategory))activeCategory='';
   if(!tagButtons.some(b=>b.dataset.filterTag===activeTag))activeTag='';
@@ -41,13 +43,14 @@ class NoteDirectory extends HTMLElement {
    if(status)status.textContent=filtered?`找到 ${count} 篇笔记${selection.length?' · '+selection.join(' / '):''}`:`共 ${rows.length} 篇笔记，点击分类展开目录。`;
    const clear=this.querySelector<HTMLButtonElement>('#notes-clear');if(clear)clear.hidden=!filtered;
    const empty=this.querySelector<HTMLElement>('#notes-empty');if(empty)empty.hidden=count>0;
+   if(tagSelection)tagSelection.textContent=activeTag;
    if(updateUrl){
     const url=new URL(location.href);url.hash='';
-    for(const [key,value] of [['topic',activeTopic],['category',activeCategory],['tag',activeTag]])if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
-    history.replaceState(history.state,'',url);
+    for(const [key,value] of [['topic',activeTopic],['category',activeCategory],['tag',activeTag],['q',input.value.trim()]])if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
+    if(url.href!==location.href)history.replaceState(history.state,'',url);
    }
   };
-  input.addEventListener('input',()=>apply());
+  input.addEventListener('input',()=>apply(true));
   for(const button of tagButtons)button.addEventListener('click',()=>{activeTag=button.dataset.filterTag||'';apply(true);});
   for(const button of categoryButtons)button.addEventListener('click',()=>{activeCategory=button.dataset.filterCategory||'';if(activeCategory)activeTopic='algorithms';apply(true);});
   for(const button of topicButtons)button.addEventListener('click',()=>{activeTopic=button.dataset.filterTopic||'';activeCategory='';activeTag='';apply(true);});
