@@ -54,3 +54,12 @@ export function categoryUrl(category:string) { return '/notes/?category='+encode
 export function getAlgorithmCategories(notes: Awaited<ReturnType<typeof getNotes>>) {
  return algorithmCategories.map(category=>({...category,count:notes.filter(n=>n.data.subject==='算法与竞赛'&&n.data.section===category.name).length}));
 }
+
+// Take labels before KaTeX creates parallel MathML and visual representations.
+// The actual destinations always come from Astro's rendered heading slugs.
+export function noteHeadings(body: string) {
+ const markdown=body.replace(/^`{3}[^\n]*\n[\s\S]*?^`{3}\s*$/gm,'');
+ return [...markdown.matchAll(/^#{1,6}[ \t]+(.+)$/gm)].map(match=>match[1]
+  .replace(/[*`$]/g,'').replace(/\\sigma/g,'σ').replace(/\\sqrt\s*/g,'√')
+  .replace(/\\nmid/g,'∤').replace(/\\mid/g,'∣').trim());
+}

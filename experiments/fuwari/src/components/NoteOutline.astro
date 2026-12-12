@@ -1,0 +1,100 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+import { noteHeadings } from '../utils/notes';
+interface Props { headings: MarkdownHeading[]; source: string }
+const {headings, source} = Astro.props;
+const labels = noteHeadings(source);
+const plainHeadings = headings.map((h,i) => ({
+  ...h,
+  text: labels.length === headings.length ? labels[i] : h.text.replace(/#$/, ''),
+}));
+
+// Some older notes open with a level-three heading before the main chapters.
+const sections = plainHeadings.filter(h => h.slug && h.text.trim() && !/^目录\s*#?$/.test(h.text));
+const depth = sections.filter(h => h.depth <= 2).length >= 2 ? 2 : 3;
+const firstChapter = sections.findIndex(h => h.depth <= depth);
+const chapters = sections.filter((h,i) => h.depth <= depth || (i === 0 && firstChapter > 0));
+---
+{chapters.length > 1 && (
+  <note-outline data-fuwari-only>
+    <details open>
+      <summary><span>本文目录</span><small>{chapters.length} 节</small></summary>
+      <nav aria-label="本文目录">
+        {chapters.map(h => <a href={'#' + h.slug} data-no-swup>{h.text}</a>)}
+      </nav>
+    </details>
+  </note-outline>
+)}
+
+<script>
+class NoteOutline extends HTMLElement {
+  private cleanup?: () => void;
+
+  connectedCallback() {
+    const panel = this.querySelector('details');
+    const nav = this.querySelector('nav');
+    if (!panel || !nav) return;
+    const links = Array.from(nav.querySelectorAll('a'));
+    const article = this.parentElement?.querySelector('article');
+    if (!article) return;
+    const targets = links.map(link => document.getElementById(link.getAttribute('href')!.slice(1)));
+    const mobile = matchMedia('(max-width: 1023px)');
+    const events = new AbortController();
+    const options = {signal: events.signal};
+    const adapt = () => { panel.open = !mobile.matches; };
+    adapt();
+    mobile.addEventListener('change', adapt, options);
+
+    let active = -1;
+    let frame = 0;
+    const reveal = () => {
+      const current = links[active];
+      if (!panel.open || !current) return;
+      const {top, bottom} = current.getBoundingClientRect();
+      const bounds = nav.getBoundingClientRect();
+      if (top < bounds.top || bottom > bounds.bottom) {
+        nav.scrollTop += top - bounds.top - nav.clientHeight / 3;
+      }
+    };
+    const mark = () => {
+      frame = 0;
+      // Find the section crossing the reading line, even after large scroll jumps.
+      let lo = 0, hi = targets.length;
+      const line = mobile.matches ? 105 : 86;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if ((targets[mid]?.getBoundingClientRect().top ?? Infinity) <= line) lo = mid + 1;
+        else hi = mid;
+      }
+      const next = lo - 1;
+      if (next === active) return;
+      links[active]?.removeAttribute('aria-current');
+      active = next;
+      links[active]?.setAttribute('aria-current', 'location');
+      if (!mobile.matches) reveal();
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(mark); };
+    window.addEventListener('scroll', onScroll, {...options, passive: true});
+    window.addEventListener('resize', onScroll, options);
+    panel.addEventListener('toggle', reveal, options);
+    this.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        panel.open = false;
+        panel.querySelector('summary')?.focus();
+      }
+    }, options);
+    nav.addEventListener('click', event => {
+      if (mobile.matches && event.target instanceof Element && event.target.closest('a')) panel.open = false;
+    }, options);
+    onScroll();
+    this.cleanup = () => {
+      cancelAnimationFrame(frame);
+      events.abort();
+    };
+  }
+
+  disconnectedCallback() { this.cleanup?.(); }
+}
+if (!customElements.get('note-outline')) customElements.define('note-outline', NoteOutline);
+</script>

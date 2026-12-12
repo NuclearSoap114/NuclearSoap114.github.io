@@ -3,6 +3,8 @@ import {load} from 'cheerio';
 // Chirpy-only composition. Content and animated diagrams still come from the shared picks.
 export function renderHome({home,notes,topics,wallpaper,fragment,escape,base,icon}) {
  const $=load(home('.home-feed').prop('outerHTML'),null,false);
+ $('[data-fuwari-only]').remove();
+ $('.home-plate').each((_,e)=>$(e).replaceWith($(e).children()));
  const title=$('.home-intro h1').text();
  const description=$('.home-intro p').text();
  $('.home-intro').remove();

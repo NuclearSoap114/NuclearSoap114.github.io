@@ -66,6 +66,10 @@ export default defineConfig({
 			defaultProps: {
 				wrap: true,
 				overridesByLang: {
+					// An unlabelled fence has language "" before rendering as plaintext.
+					"": { wrap: false, showLineNumbers: false },
+					plaintext: { wrap: false, showLineNumbers: false },
+					text: { wrap: false, showLineNumbers: false },
 					'shellsession': {
 						showLineNumbers: false,
 					},

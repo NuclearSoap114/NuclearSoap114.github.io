@@ -3,4 +3,34 @@ import '../styles/notebook-home.css';
 import HomeFeed from '../components/HomeFeed.astro';
 import MainGridLayout from '../layouts/MainGridLayout.astro';
 ---
-<MainGridLayout><div class="notebook-home"><HomeFeed /></div></MainGridLayout>
+<MainGridLayout><home-notebook class="notebook-home"><HomeFeed /></home-notebook></MainGridLayout>
+
+<script>
+ // Swup may revisit this page many times. Each form belongs to one instance.
+ class HomeNotebook extends HTMLElement {
+  constructor() {
+   super();
+   // Each illustration is paired with a link, so touch users can replay without navigating.
+   this.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const plate = event.target.closest('.demo-play')?.closest('.home-plate');
+    const article = plate?.querySelector('.home-article');
+    if (!article) return;
+    article.classList.remove('is-demonstrating');
+    // Flush the previous run before starting again on repeated taps.
+    article.getBoundingClientRect();
+    article.classList.add('is-demonstrating');
+   });
+   this.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('.home-note-search') || !window.swup) return;
+    event.preventDefault();
+    const url = new URL(form.action);
+    const query = String(new FormData(form).get('q') || '').trim();
+    if (query) url.searchParams.set('q', query);
+    window.swup.navigate(url.pathname + url.search);
+   });
+  }
+ }
+ if (!customElements.get('home-notebook')) customElements.define('home-notebook',HomeNotebook);
+</script>

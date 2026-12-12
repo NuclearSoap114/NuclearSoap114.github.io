@@ -1,5 +1,8 @@
 function openNoteAnchor() {
- const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+ if(!location.hash)return;
+ let id:string;
+ try {id=decodeURIComponent(location.hash.slice(1));} catch {return;}
+ const target=document.getElementById(id);
  if(target instanceof HTMLDetailsElement)target.open=true;
  else if(target)for(const group of target.closest('[data-topic-section]')?.querySelectorAll<HTMLDetailsElement>('details')||[])group.open=true;
 }
@@ -20,19 +23,30 @@ class NoteDirectory extends HTMLElement {
   if(!tagButtons.some(b=>b.dataset.filterTag===activeTag))activeTag='';
   if(!topicButtons.some(b=>b.dataset.filterTopic===activeTopic))activeTopic='';
   if(activeCategory)activeTopic='algorithms';
+  const toggle=this.querySelector<HTMLButtonElement>('#notes-toggle');
+  const setFiltersOpen=(open:boolean)=>{
+   this.classList.toggle('filters-closed',!open);
+   toggle?.setAttribute('aria-expanded',String(open));
+  };
+  if(toggle){
+   setFiltersOpen(!input.value && !activeTag && !activeTopic && !matchMedia('(max-width: 700px)').matches);
+   toggle.addEventListener('click',()=>setFiltersOpen(this.classList.contains('filters-closed')));
+  }
   const apply=(updateUrl=false)=>{
    const words=input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);let count=0;
    for(const row of rows){
     const tags:string[]=JSON.parse(row.dataset.tags||'[]');
-    row.hidden=!!(activeTopic&&row.dataset.topic!==activeTopic)||!!(activeCategory&&row.dataset.category!==activeCategory)||!!(activeTag&&!tags.includes(activeTag))||!words.every(w=>(row.dataset.search||'').toLocaleLowerCase().includes(w));
+    row.hidden=!!(activeTopic&&row.dataset.topic!==activeTopic)||!!(activeCategory&&row.dataset.category!==activeCategory)||!!(activeTag&&!tags.includes(activeTag))||!words.every(w=>((row.dataset.search||'')+' '+(row.dataset.sections||'')).toLowerCase().includes(w));
     if(!row.hidden)count++;
    }
    const filtered=words.length>0||!!activeTag||!!activeCategory||!!activeTopic;
-   for(const group of this.querySelectorAll<HTMLDetailsElement>('.notes-subject')){
-    const matches=[...group.querySelectorAll<HTMLElement>('[data-note]')].some(n=>!n.hidden);
-    group.hidden=filtered&&!matches;group.open=filtered&&matches;
+   for(const group of this.querySelectorAll<HTMLElement>('.notes-subject, [data-topic-section]')){
+    const matches=group.querySelectorAll('[data-note]:not([hidden])').length;
+    const total=group.querySelector('summary span, h2 small');
+    if(total)total.textContent=String(matches)+' 篇';
+    group.hidden=filtered&&!matches;
+    if(group instanceof HTMLDetailsElement)group.open=filtered&&matches>0;
    }
-   for(const topic of this.querySelectorAll<HTMLElement>('[data-topic-section]'))topic.hidden=filtered&&![...topic.querySelectorAll<HTMLElement>('[data-note]')].some(n=>!n.hidden);
    for(const button of tagButtons)button.setAttribute('aria-pressed',String(button.dataset.filterTag===activeTag));
    for(const button of categoryButtons)button.setAttribute('aria-pressed',String(button.dataset.filterCategory===activeCategory));
    for(const button of topicButtons)button.setAttribute('aria-pressed',String(button.dataset.filterTopic===activeTopic));
@@ -50,7 +64,10 @@ class NoteDirectory extends HTMLElement {
     if(url.href!==location.href)history.replaceState(history.state,'',url);
    }
   };
-  input.addEventListener('input',()=>apply(true));
+  input.addEventListener('input',()=>{
+   if(toggle && input.value.trim())setFiltersOpen(false);
+   apply(true);
+  });
   for(const button of tagButtons)button.addEventListener('click',()=>{activeTag=button.dataset.filterTag||'';apply(true);});
   for(const button of categoryButtons)button.addEventListener('click',()=>{activeCategory=button.dataset.filterCategory||'';if(activeCategory)activeTopic='algorithms';apply(true);});
   for(const button of topicButtons)button.addEventListener('click',()=>{activeTopic=button.dataset.filterTopic||'';activeCategory='';activeTag='';apply(true);});

@@ -55,6 +55,20 @@
     replay.hidden = false;
     if (restoreFocus) replay.focus({preventScroll:true});
   }
+  // Escape must work before the engine binds its own keyboard handler,
+  // including the short interval in which the gate is fading out.
+  function skipPreparation() {
+    if (phase !== 'loading') return;
+    serial++;
+    activeApp = null;
+    window.__blogSwarmEntrance?.ready();
+    window.__swarmRebuild?.stop(false);
+    closePreparedAudio();
+    gate.removeAttribute('aria-busy');
+    hideGate();
+    phase = 'reading';
+    showReplay(true);
+  }
   async function play(first = false) {
     if (phase === 'loading' || phase === 'playing') return;
     const id = ++serial;
@@ -104,12 +118,14 @@
         status.textContent = '';
         gate.classList.add('is-leaving');
         await wait(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 660);
+        if (id !== serial) return;
         hideGate();
         gate.removeAttribute('aria-busy');
       }
       phase = 'playing';
       releaseEntrance?.();
     } catch (error) {
+      if (id !== serial) return;
       console.error('[blog-entrance]', error);
       activeApp = null;
       window.__swarmRebuild?.stop(false);
@@ -120,7 +136,6 @@
     } finally {
       releaseEntrance?.();
       delete window.__blogSwarmEntrance;
-      if (id !== serial) closePreparedAudio();
     }
   }
 
@@ -168,11 +183,14 @@
         status.textContent = 'QQ 号已复制';
       } catch (_) { status.textContent = `QQ：${qq.dataset.qq}，可长按号码复制`; }
     });
+    window.addEventListener('keydown', event => {
+      if (phase !== 'loading' || event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      skipPreparation();
+    }, true);
     gate.addEventListener('keydown', event => {
-      if (phase === 'loading') {
-        event.stopPropagation();
-        if (event.key === 'Escape') event.preventDefault();
-      }
+      if (phase === 'loading') event.stopPropagation();
       if (event.key !== 'Tab' || gate.hidden) return;
       const controls = [...gate.querySelectorAll('a[href],button:not(:disabled),input:not(:disabled)')];
       const first = controls[0], last = controls.at(-1);
@@ -187,6 +205,7 @@
     });
     window.addEventListener('blog:swarm-ended', event => {
       if (event.detail?.instance !== activeApp) return;
+      if (phase === 'loading') return skipPreparation();
       activeApp = null;
       if (phase === 'playing') phase = 'reading';
       showReplay(!!event.detail?.restoreFocus);
