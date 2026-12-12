@@ -1,0 +1,148 @@
+/* Paper, cobalt and vermilion. All decorative layers are outside the reading flow. */
+html:root {
+  --folio-paper:#f7f6ef; --folio-card:#fffef8; --folio-ink:#101218; --folio-blue:#203bdc; --folio-orange:#ff5022;
+  --folio-line:color-mix(in srgb,var(--folio-ink) 18%,transparent);
+  --folio-muted:color-mix(in srgb,var(--folio-ink) 70%,var(--folio-paper));
+  --type:"Helvetica Neue",Arial,"PingFang SC","Noto Sans CJK SC",sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(.2,.75,.18,1);
+  --primary:var(--folio-blue); --page-bg:var(--folio-paper); --card-bg:var(--folio-card);
+  --reading-text:var(--folio-ink); --reading-muted:var(--folio-muted); --btn-content:var(--folio-blue);
+  --surface-border:var(--folio-line); --btn-regular-bg:color-mix(in srgb,var(--folio-blue) 8%,var(--folio-card));
+  --float-panel-bg:var(--folio-card); --radius-large:12px;
+}
+html:root.dark {
+  --folio-paper:#101323; --folio-card:#1b2033; --folio-ink:#f6f5ed;
+  --folio-blue:#92aaff; --folio-orange:#ff7147;
+}
+body {
+  --nav-height:80px; --cover-height:var(--nav-height); --cover-overlap:0px; --book-face:var(--type);
+  --page-pad:clamp(24px,5.3vw,90px);
+  font-family:var(--type); color:var(--folio-ink);
+}
+#welcome-title b, .home-title h1 b { font-weight:inherit; }
+#welcome-title b+b, .home-title h1 b+b { margin-left:.044em; }
+::selection { color:white; background:#2440db; }
+body:has(.notebook-home) { --cover-height:calc(var(--nav-height) + clamp(360px,29vw,510px)); }
+#top-row { height:var(--nav-height); }
+#top-row, #page-shell>.relative { max-width:calc(1296px + 2 * var(--page-pad)); }
+#top-row, #main-grid { padding-inline:var(--page-pad); }
+#main-grid:not(:has(.notebook-home)) { padding-top:clamp(20px,3.2vw,50px); }
+#navbar > .card-base {
+  height:var(--nav-height); border:0; background:transparent; padding:0;
+  border-bottom:1px solid var(--folio-line); border-radius:0; box-shadow:none;
+}
+#navbar > .card-base > a, #navbar .site-links a,
+#navbar :is(#display-settings-switch,#nav-menu-switch,#search-switch,#scheme-switch) {
+  color:var(--folio-ink); background:none;
+}
+#navbar > .card-base > a,.welcome-brand {
+  font:900 24px/1 var(--type); letter-spacing:-.07em; gap:9px; padding:0;
+}
+.site-mark { color:var(--folio-blue); width:43px; height:auto; }
+#navbar .site-links { gap:clamp(20px,3.3vw,54px); margin-left:6vw; }
+#navbar .site-links a { position:relative; padding-inline:4px; font-size:15px; font-weight:600; }
+#navbar .site-links a svg { color:currentColor; font-size:11px; }
+#navbar .site-links a::after {
+  position:absolute; content:""; bottom:1px; left:4px; right:4px; height:2px;
+  transform:scaleX(0); transform-origin:left; background:var(--folio-orange); transition:transform .38s var(--ease);
+}
+#navbar .site-links a:is([aria-current],:hover)::after { transform:scaleX(1); }
+#nav-menu-panel a[aria-current] { background:var(--btn-regular-bg); }
+#navbar #search-bar { background:transparent; box-shadow:none; border:1px solid var(--folio-line); border-radius:24px; height:39px; }
+#navbar #search-bar:focus-within { outline-color:var(--folio-blue); }
+#navbar #search-bar :is(svg,input),#navbar #search-bar input::placeholder { color:var(--folio-muted); }
+#navbar #search-bar input { font-size:14px; }
+#navbar .float-panel-closed { visibility:hidden; }
+#navbar #search-bar-inside input { font-size:16px;color:var(--folio-ink); }
+#nav-menu-panel,#display-setting,#search-panel { top:calc(var(--nav-height) - 4px); }
+#banner-wrapper { display:none; pointer-events:none; }
+body:has(.notebook-home) #banner-wrapper {
+  display:block; top:var(--nav-height); height:calc(var(--cover-height) - var(--nav-height));
+}
+.summit,.summit-field { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.summit-field { color:var(--folio-ink); }
+.summit-field>span { display:block; position:absolute; inset:0 -2.5%; background-size:100% 100%; background-repeat:no-repeat; }
+.summit-haze { background-image:url(/atlas/haze.webp); transform:translate3d(var(--far-x,0),var(--far-y,0),0); }
+.summit-peak { background-image:url(/atlas/summit.webp); transform:translate3d(var(--mid-x,0),calc(11% + var(--mid-y,0px)),0); }
+.summit-base { background-image:url(/atlas/base.webp); transform:translate3d(var(--near-x,0),calc(-5% + var(--near-y,0px)),0); }
+.summit-field>.summit-base { bottom:-9%; }
+.helios { position:absolute; left:76%; top:43%; height:74%; aspect-ratio:1; transform:translate3d(calc(-50% + var(--sun-x,0px)),calc(-50% + var(--sun-y,0px)),0); }
+.disc { position:absolute; inset:0; border-radius:50%; background:linear-gradient(180deg,#ff4d16 14%,#ff601e 56%,#ffb037); }
+.disc::after,.print::after {
+  content:""; position:absolute; pointer-events:none; inset:0; border-radius:inherit; opacity:.22;
+  background:url(/atlas/grain.webp) repeat; mix-blend-mode:overlay;
+}
+.orbit {
+  position:absolute; inset:-51%; transform:rotate(-21deg) scaleY(.26);
+  border:1px solid currentColor; border-block-width:3px; border-radius:50%; opacity:.88;
+}
+.orbit.polar { inset:-25%; transform:rotate(48deg) scaleY(.46); border:1px dashed currentColor; border-block-width:2px; opacity:.5; }
+.trajectory { position:absolute; inset:-1px; animation:orbit-day 21s linear infinite; }
+.polar .trajectory { animation-duration:31s; animation-direction:reverse; }
+.trajectory i { display:block; position:absolute; width:14px; height:14px; top:50%; left:0; border-radius:50%; background:currentColor; transform:translate(-50%,-50%) scaleY(3.84); }
+.polar .trajectory i { left:100%; transform:translate(-50%,-50%) scaleY(2.17); width:10px; height:10px; }
+@keyframes orbit-day { from { transform:rotate(7deg); } to { transform:rotate(367deg); } }
+.sky-marks { position:absolute; width:50%; height:100%; left:46%; bottom:8%; transform:translateX(var(--mid-x,0)); }
+.bird { transform-origin:center; transform-box:fill-box; animation:glide 4.5s ease-in-out infinite alternate; }
+@keyframes glide { 50% {transform:translate(4px,-3px) scaleY(.45)} to { transform:translate(8px,2px) scaleY(1.1); } }
+.summit::after { content:""; position:absolute; inset:0; background:url(/atlas/grain.webp); opacity:.052; mix-blend-mode:multiply; }
+.dark .summit-haze { filter:brightness(.54); }
+.dark .summit-peak { filter:saturate(.85); }
+.dark .disc { background:linear-gradient(#ff5325,#ff9351); }
+html.blog-welcome-open #banner-wrapper :is(.trajectory,.trajectory i) { animation-play-state:paused; }
+/* Reserve a toolbar slot on inner pages. Keep the reading column clear. */
+body:not(:has(.notebook-home)) #navbar .card-base > div.flex { padding-right:44px; }
+#blog-replay {
+  position:absolute; top:calc((var(--nav-height) - 44px) / 2); bottom:auto;
+  right:max(var(--page-pad), (100vw - 1296px) / 2);
+  min-height:44px; width:44px; padding:0; justify-content:center; box-shadow:none;
+  background:transparent; color:var(--folio-ink); border:0; border-radius:30px;
+  font:600 12px var(--type); transition:background .3s;
+}
+#blog-replay span { display:none; }
+#blog-replay:hover { background:var(--btn-regular-bg); }
+body:has(.notebook-home) #blog-replay {
+  z-index:40; top:calc(var(--cover-height) - 72px);
+  color:white; background:#0c197470; backdrop-filter:blur(12px); border:1px solid #ffffff73;
+}
+body:has(.notebook-home) #blog-replay:hover { background:#102188; }
+#back-to-top-btn {
+  right:clamp(5px,calc((var(--page-pad) - 44px)/2),28px); bottom:24px;
+  transform:none; border-radius:50%; border:1px solid var(--folio-line); font-size:24px;
+  background:var(--folio-paper); color:var(--folio-ink);
+}
+#back-to-top-btn.hide { visibility:hidden; transform:translateY(8px); }
+#back-to-top-btn button { width:42px; height:42px; }
+@media(min-width:1024px) {
+  body:has(.notebook-home) #blog-replay { width:auto; padding:10px 16px; }
+  body:has(.notebook-home) #blog-replay span { display:inline; }
+}
+@media(max-width:1023px) {
+  body { --nav-height:68px; --page-pad:4.5vw; }
+  #navbar > .card-base > a .site-mark { width:37px; flex-shrink:0; margin:0; }
+  .helios { height:60%; top:48%; }
+}
+@media(max-width:700px) {
+  body { --page-pad:20px; --nav-height:64px; }
+  body:has(.notebook-home) { --cover-height:calc(var(--nav-height) + 438px); }
+  #navbar > .card-base > a { font-size:21px; }
+  #navbar > .card-base > div.flex { flex-shrink:0; }
+  .summit-field { top:auto; height:54%; left:auto; right:-32%; width:max(200%,800px); }
+  .helios { height:65%; left:71%; top:48%; }
+  .sky-marks { bottom:7%; left:42%; }
+  body:has(.notebook-home) #blog-replay { top:calc(var(--cover-height) - 57px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .trajectory,.bird { animation:none; }
+}
+
+
+/* Counter-rotate satellites so they stay round on an inclined orbit. */
+.trajectory i { animation:unspin 21s linear infinite; }
+.polar .trajectory i { --flatten:2.17; animation-duration:31s; animation-direction:reverse; }
+@keyframes unspin {
+ from { transform:translate(-50%,-50%) rotate(-7deg) scaleY(var(--flatten,3.84)); }
+ to { transform:translate(-50%,-50%) rotate(-367deg) scaleY(var(--flatten,3.84)); }
+}
+@media(prefers-reduced-motion:reduce) { .trajectory i { animation:none; } }

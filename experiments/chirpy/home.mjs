@@ -5,7 +5,7 @@ export function renderHome({home,notes,topics,wallpaper,fragment,escape,base,ico
  const $=load(home('.home-feed').prop('outerHTML'),null,false);
  $('[data-fuwari-only]').remove();
  $('.home-plate').each((_,e)=>$(e).replaceWith($(e).children()));
- const title=$('.home-intro h1').text();
+ const title='NuclearSoap 的笔记本';
  const description=$('.home-intro p').text();
  $('.home-intro').remove();
  $('.home-selection .home-section-heading').append(`<a href="/notes/">全部笔记 ${icon('external')}</a>`);

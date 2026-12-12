@@ -5,7 +5,7 @@ import Navbar from "@components/Navbar.astro";
 import SideBar from "@components/widget/SideBar.astro";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
-import ImageWrapper from "../components/misc/ImageWrapper.astro";
+import Summit from '../components/Summit.astro';
 import TOC from "../components/widget/TOC.astro";
 import { siteConfig } from "../config";
 import Layout from "./Layout.astro";
@@ -37,7 +37,7 @@ const hasBannerLink = !!siteConfig.banner.credit.url;
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
-<div id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" class:list={[""]}>
+<div id="top-row" class="z-50 pointer-events-none relative mx-auto">
     <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
         <Navbar></Navbar>
     </div>
@@ -45,10 +45,7 @@ const hasBannerLink = !!siteConfig.banner.credit.url;
 
 <!-- Banner -->
 {siteConfig.banner.enable && <div id="banner-wrapper" class="absolute top-0 z-10 w-full overflow-hidden">
-    <ImageWrapper id="banner" alt="" class:list={["object-cover h-full transition duration-700 opacity-0 scale-105"]}
-                  src={siteConfig.banner.src} position={siteConfig.banner.position}
-    >
-    </ImageWrapper>
+    <Summit />
 </div>}
 
 <!-- Main content -->

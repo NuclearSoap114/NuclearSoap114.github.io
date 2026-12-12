@@ -48,18 +48,6 @@
 .notes-section { padding-inline:20px; }
 .note-reading { line-height:1.85; }.note-reading p { color:var(--reading-text); }
 .note-reading h2 { font-size:1.35em; }.note-reading h3 { font-size:1.15em; }
-.welcome-art img { object-position:52% 65%; }
-.welcome-art:after { background:linear-gradient(180deg,#07142510,transparent 25%,#07142525); }
-.welcome-art-caption p>span { color:#b9cfe4; }
-.welcome-art-caption { bottom:46px; }
-.welcome-art-label { color:#d9e4ef;text-shadow:none; }
-.welcome-enter { background:oklch(.46 .075 var(--hue));box-shadow:0 6px 20px #14283d14; }
-.welcome-enter:hover { background:oklch(.40 .075 var(--hue)); }
-.welcome-sound input:checked+.welcome-switch { background:oklch(.46 .075 var(--hue)); }
-.welcome-card { box-shadow:0 24px 90px #14283d14;border-color:var(--surface-border); }
-.blog-welcome { background:radial-gradient(ellipse at 12% 10%,color-mix(in srgb,var(--primary) 8%,transparent),transparent 58%),var(--page-bg); }
-.dark .welcome-enter { background:oklch(.48 .075 var(--hue)); }
-.dark .welcome-enter:hover { background:oklch(.54 .075 var(--hue)); }
 @media(min-width:1024px) { #main-grid { grid-template-columns:15rem minmax(0,1fr);gap:24px; }#sidebar { max-width:15rem; } }
 @media(max-width:1023px) { #sidebar { display:none; } }
 @media(max-width:700px) {
@@ -68,8 +56,6 @@
  .notes-subject>summary { min-height:64px; }.notebook-collections { gap:10px; }.notebook-collection { padding:16px 18px; }
  .note-tag-filter { gap:6px; }.note-tag-filter button { min-height:40px;padding:8px 10px;font-size:11px; }.note-tag-filter button small { display:none; }
  #notes-clear { min-height:44px; }.note-inline-tags a { min-height:40px; }
- .welcome-art img { object-position:50% 68%; }.welcome-art-caption { bottom:18px; }
- .welcome-art-caption p { font-size:19px; }
  .note-meta { margin:14px 0 20px; }
  .note-reading { font-size:15px; }
 }
@@ -113,65 +99,6 @@
   overflow-y: hidden;
   padding-block: .2em;
 }
-
-/* The photograph and the navigation share a single cover. The actual page
-   content controls its height, including when Swup restores history. */
-body {
-  --nav-height: 72px;
-  --cover-height: clamp(132px, 13vw, 180px);
-  --cover-overlap: 36px;
-  --book-face: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
-}
-body:has(.notebook-home) { --cover-height: clamp(300px, 24vw, 360px); }
-#top-row { height: var(--nav-height); }
-.enable-banner #page-shell { padding-top: calc(var(--cover-height) - var(--nav-height) - var(--cover-overlap)); }
-#page-shell:has(.notebook-home) { padding-top: 0; }
-#banner-wrapper { height: var(--cover-height); background: #132e4c; }
-#banner img { object-position: 50% 52% !important; filter: brightness(2.32) saturate(.78); }
-#banner-wrapper::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(#071a31a8, #071a3110 68%, #071a313d);
-}
-body:has(.notebook-home) #banner img { object-position: 50% 50% !important; }
-body:has(.notebook-home) #banner-wrapper::after {
-  background: linear-gradient(90deg, #06192ece, transparent 63%),linear-gradient(#07192b9c, transparent 48%, #08192752);
-}
-#navbar > .card-base {
-  height: var(--nav-height);
-  background: transparent; box-shadow: none; border: 0; padding-inline: 0;
-}
-#navbar > .card-base > a, #navbar .site-links a,
-#navbar :is(#display-settings-switch, #nav-menu-switch, #search-switch, #scheme-switch) {
-  color: white;
-  --btn-plain-bg-hover: #ffffff21;
-  --btn-plain-bg-active: #ffffff30;
-}
-#navbar > .card-base > a { gap: 10px; padding: 0; letter-spacing: -.04em; font-size: 20px; background: transparent; }
-#navbar .site-links a { position: relative; font-weight: 500; font-size: 15px; }
-#navbar .site-links a svg { color: #dfecfcbb; }
-#navbar .site-links a[aria-current]::after { position: absolute; bottom: 0; content: ''; width: 18px; height: 2px; background: white; }
-#nav-menu-panel a[aria-current] { background: var(--btn-regular-bg); }
-#navbar #search-bar { background: #ffffff19; border: 1px solid #ffffff42; height: 38px; }
-#navbar #search-bar:focus-within { outline-color: white; }
-#navbar #search-bar :is(svg, input), #navbar #search-bar input::placeholder { color: #f1f7ff; }
-#navbar #search-bar input::placeholder { opacity: .9; }
-#navbar > .card-base > a:focus-visible, #navbar .site-links a:focus-visible { outline: 2px solid white; }
-#nav-menu-panel, #display-setting, #search-panel { top: calc(var(--nav-height) - 4px); }
-@media (max-width: 767px) {
-  body { --nav-height: 62px; --cover-overlap: 28px; }
-  body:has(.notebook-home) { --cover-height: 262px; }
-  #top-row { padding-inline: 14px; }
-  #navbar > .card-base > a { font-size: 18px; gap: 6px; }
-  #navbar .site-mark { width: 27px; }
-  #banner img { object-position: 56% 50% !important; }
-  body:has(.notebook-home) #banner img { object-position: 72% 46% !important; }
-  body:has(.notebook-home) #banner-wrapper::after { background: linear-gradient(120deg, #06192eb5, #07192b20),linear-gradient(#08192752,transparent,#08192740); }
-}
-@media (max-width: 345px) {
-  #navbar > .card-base > a { font-size: 16px; }
-  #navbar .site-mark { width: 22px; }
-}
-
 
 /* Keep the directory controls in one row when following a search link. */
 #notebook-index > .notebook-card:first-child {
@@ -281,34 +208,3 @@ note-outline nav a[aria-current] { font-weight: 650; }
 #content-wrapper .note-reading blockquote::before { top: 0; }
 #content-wrapper .note-reading blockquote > :first-child { margin-top: 0; }
 #content-wrapper .note-reading blockquote > :last-child { margin-bottom: 0; }
-#blog-welcome .welcome-art img { filter: brightness(1.93) saturate(.8); }
-#blog-welcome .welcome-art-caption p, #welcome-title { font-family: var(--book-face); }
-#blog-welcome .welcome-footer { display: none; }
-#blog-welcome .welcome-brand-icon svg { width: 23px; height: auto; }
-
-#navbar .float-panel-closed { visibility: hidden; }
-#navbar #search-bar-inside input { font-size: 16px; color: var(--reading-text); }
-@media (min-width: 901px) and (max-height: 800px) {
-  body:has(.notebook-home) { --cover-height: 272px; }
-  .notebook-home .home-title h1 { font-size: clamp(38px, 3.6vw, 52px); margin-bottom: 12px; }
-  .notebook-home .home-section-heading { margin: 16px 0 10px; }
-  .notebook-home .home-plate { --plot-height: 178px; }
-}
-/* Keep the replay control off the article preview while the cover is in view.
-   After a scroll-driven animation ends the button remains within reach. */
-@media (min-width: 1024px) and (max-width: 1479px) {
-  #blog-replay { width: 46px; justify-content: center; padding: 0; }
-  #blog-replay span { display: none; }
-}
-body:has(.notebook-home):has(#back-to-top-btn.hide) #blog-replay {
-  position: absolute; z-index: 40;
-  top: calc(var(--cover-height) - var(--cover-overlap) - 68px);
-  bottom: auto; right: max(16px, (100vw - var(--page-width)) / 2 + 16px);
-  color: white; background: #0c223c7a; border-color: #ffffff61; box-shadow: none;
-  backdrop-filter: blur(10px);
-}
-body:has(.notebook-home):has(#back-to-top-btn.hide) #blog-replay:hover { background: #244461; }
-@media (min-width: 1024px) {
-  body:has(.notebook-home):has(#back-to-top-btn.hide) #blog-replay { width: auto; padding: 11px 15px; }
-  body:has(.notebook-home):has(#back-to-top-btn.hide) #blog-replay span { display: inline; }
-}

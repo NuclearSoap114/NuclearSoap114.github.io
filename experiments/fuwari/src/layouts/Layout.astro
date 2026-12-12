@@ -1,10 +1,15 @@
 ---
 import "../styles/global.css";
 import "../styles/welcome.css";
+import MountainMark from "../components/MountainMark.astro";
 import WelcomeGate from "../components/WelcomeGate.astro";
 import "../styles/variables.styl";
 import "../styles/markdown-extend.styl";
 import "../styles/mountain.css";
+import "../styles/folio.css";
+import "../styles/folio-motion.css";
+import "../styles/folio-notes.css";
+import "../styles/folio-welcome.css";
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
@@ -141,7 +146,14 @@ const siteLang = lang.replace("_", "-");
 		<ConfigCarrier></ConfigCarrier>
 		<slot />
         <WelcomeGate />
-        <script is:inline src={url("/swarm-loader.js?v=10")} defer></script>
+        <div id="folio-veil" data-blog-overlay data-pagefind-ignore aria-hidden="true">
+            <i></i><i></i>
+            {Array.from({length:16},(_,i)=><svg viewBox="0 0 24 26" style={'--i:'+i+'; --dx:'+((i%3-1)*32)+'px; --dy:'+((i*41)%29+12)+'vh; --delay:'+((i*37)%135)+'ms'}>
+              <path d="M2 1.5 22 16l-10 .8L6.5 24Z" fill="currentColor" stroke="white" stroke-linejoin="round" stroke-width="1.6"/>
+            </svg>)}
+        </div>
+        <div id="page-turn" data-blog-overlay aria-hidden="true"><MountainMark /></div>
+        <script is:inline src={url("/swarm-loader.js?v=11")} defer></script>
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
@@ -150,6 +162,8 @@ const siteLang = lang.replace("_", "-");
 
 <script>
 import "../scripts/notebook";
+import "../scripts/folio-motion";
+import "../scripts/home-notebook";
 import 'overlayscrollbars/overlayscrollbars.css';
 import {
 	OverlayScrollbars,
@@ -158,7 +172,7 @@ import {
 	// ClickScrollPlugin
 } from 'overlayscrollbars';
 import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
-import { siteConfig } from '../config';
+
 
 /* Preload fonts */
 // (async function() {
@@ -300,24 +314,11 @@ function initCustomScrollbar() {
 	});
 }
 
-function showBanner() {
-	if (!siteConfig.banner.enable) return;
-
-	const banner = document.getElementById('banner');
-	if (!banner) {
-		console.error('Banner element not found');
-		return;
-	}
-
-	banner.classList.remove('opacity-0', 'scale-105');
-}
-
 function init() {
 	// disableAnimation()()		// TODO
 	loadTheme();
 	loadHue();
 	initCustomScrollbar();
-	showBanner();
 }
 
 /* Load settings when entering the site */
@@ -381,9 +382,8 @@ let backToTopBtn = document.getElementById('back-to-top-btn');
 let toc = document.getElementById('toc-wrapper');
 const cover = document.getElementById('banner-wrapper')
 function scrollFunction() {
-	// On the homepage, switch the controls before the replay button leaves the cover.
 	const coverHeight = cover?.offsetHeight || 180
-	const pastCover = window.scrollY > (coverHeight - (document.querySelector('.notebook-home') ? 108 : 0))
+	const pastCover = window.scrollY > coverHeight
 	backToTopBtn?.classList.toggle('hide', !pastCover)
 	if (bannerEnabled) toc?.classList.toggle('toc-hide', !pastCover)
 }

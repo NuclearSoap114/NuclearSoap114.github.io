@@ -1,15 +1,17 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { siteConfig, profileConfig, welcomeContacts } from '../config';
+import Summit from './Summit.astro';
 import MountainMark from './MountainMark.astro';
 import ImageWrapper from './misc/ImageWrapper.astro';
 ---
 <section id="blog-welcome" class="blog-welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-description" data-pagefind-ignore data-blog-overlay tabindex="-1">
+  <div class="welcome-scene" data-fuwari-only><Summit /></div>
   <div class="welcome-shell">
     <div class="welcome-card">
       <div class="welcome-content">
-        <div class="welcome-brand"><span class="welcome-brand-icon"><MountainMark /></span><span>个人博客</span><span class="welcome-brand-note">算法 · 题解 · 课程笔记</span></div>
-        <div class="welcome-profile"><ImageWrapper src={profileConfig.avatar || ""} alt="" class="welcome-avatar" /><div><span class="welcome-eyebrow">你好，我是</span><h1 id="welcome-title">{profileConfig.name}<span>。</span></h1></div></div>
+        <div class="welcome-brand"><span class="welcome-brand-icon"><MountainMark /></span><span>个人博客</span><b data-fuwari-only>N/S</b><span class="welcome-brand-note">算法 · 题解 · 课程笔记</span></div>
+        <div class="welcome-profile"><ImageWrapper src={profileConfig.avatar || ""} alt="" class="welcome-avatar" /><div><span class="welcome-eyebrow">你好，我是</span><h1 id="welcome-title">{profileConfig.name.split(/(?=[A-Z])/).map(word => <b>{word}</b>)}<span aria-hidden="true">。</span></h1></div></div>
         <p id="welcome-description">{profileConfig.bio}</p>
         <div class="welcome-contacts" aria-label="我的公开主页与联系方式">
           <a href="https://github.com/NuclearSoap114" target="_blank" rel="noopener noreferrer"><Icon name="fa6-brands:github" /><span><small>GitHub</small><strong>NuclearSoap114</strong></span><Icon name="material-symbols:arrow-outward-rounded" /></a>
@@ -19,10 +21,14 @@ import ImageWrapper from './misc/ImageWrapper.astro';
         </div>
         <label class="welcome-sound" for="welcome-muted">
           <span class="welcome-sound-copy"><span class="welcome-sound-title"><Icon name="material-symbols:volume-up-rounded" /><span>静音播放</span></span><span id="welcome-sound-hint">进入时播放音效</span></span>
-          <input id="welcome-muted" type="checkbox" role="switch" aria-describedby="welcome-sound-hint" />
+          <input id="welcome-muted" aria-label="静音播放" type="checkbox" role="switch" aria-describedby="welcome-sound-hint" />
+          <span data-fuwari-only class="level-bars">{[1,2,3,4,5].map(i=><i style={'--n:'+i}/>)}</span>
           <span class="welcome-switch" aria-hidden="true"></span>
         </label>
+        <div class="entry-actions">
         <button id="welcome-enter" class="welcome-enter" type="button"><span>进入博客</span><Icon name="material-symbols:arrow-forward-rounded" /></button>
+        <button id="welcome-film" type="button" data-fuwari-only><Icon name="material-symbols:play-arrow-rounded"/>光标搭建动画</button>
+        </div>
         <p id="welcome-status" class="welcome-status" role="status" aria-live="polite"></p>
       </div>
       <div class="welcome-art" aria-hidden="true">
@@ -33,5 +39,5 @@ import ImageWrapper from './misc/ImageWrapper.astro';
     <p class="welcome-footer">NuclearSoap · 个人博客</p>
   </div>
 </section>
-<button id="blog-replay" class="blog-replay" type="button" hidden data-pagefind-ignore data-blog-overlay aria-label="从页面顶部重播搭建动画"><Icon name="material-symbols:replay-rounded" /><span>重播动画</span></button>
+<button id="blog-replay" class="blog-replay" type="button" hidden data-pagefind-ignore data-blog-overlay title="重播光标搭建动画" aria-label="从页面顶部重播搭建动画"><Icon name="material-symbols:replay-rounded" /><span>重播动画</span></button>
 <noscript><style>.blog-welcome,#blog-replay{display:none!important}html.blog-welcome-open{overflow:auto!important}</style></noscript>

@@ -5,6 +5,7 @@
   const mode = new URLSearchParams(location.search).get('swarm');
   const gate = document.getElementById('blog-welcome');
   const enter = document.getElementById('welcome-enter');
+  const film = document.getElementById('welcome-film');
   const mute = document.getElementById('welcome-muted');
   const hint = document.getElementById('welcome-sound-hint');
   const replay = document.getElementById('blog-replay');
@@ -58,6 +59,7 @@
   // Escape must work before the engine binds its own keyboard handler,
   // including the short interval in which the gate is fading out.
   function skipPreparation() {
+    document.documentElement.classList.remove('folio-entering');
     if (phase !== 'loading') return;
     serial++;
     activeApp = null;
@@ -80,10 +82,11 @@
     if (first) {
       entered = true;
       enter.disabled = true;
+      if (film) film.disabled = true;
       mute.disabled = true;
       enter.querySelector('span').textContent = '正在准备…';
       gate.setAttribute('aria-busy', 'true');
-      status.textContent = '正在准备这场小小的搭建';
+      status.textContent = '正在准备动画…';
       prepared = new Promise(resolve => {
         window.__blogSwarmEntrance = {
           ready: resolve,
@@ -163,9 +166,40 @@
       window.__blogSwarmMuted = muted;
       hint.textContent = muted ? '进入时保持安静' : '进入时播放音效';
     });
-    enter.addEventListener('click', () => {
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return play(true);
+    // The quick cover turn and the opt-in full Swarm performance share sound settings.
+    function chime() {
+      if (muted) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        ctx.resume().catch(() => {});
+        for (const [delay, pitch] of [[0, 392], [.105, 587.33], [.34, 783.99]]) {
+          const osc = ctx.createOscillator(), envelope = ctx.createGain();
+          const at = ctx.currentTime + delay;
+          osc.frequency.value = pitch;
+          envelope.gain.setValueAtTime(.0001, at);
+          envelope.gain.exponentialRampToValueAtTime(.05, at + .014);
+          envelope.gain.exponentialRampToValueAtTime(.0001, at + .48);
+          osc.connect(envelope).connect(ctx.destination);
+          osc.start(at);
+          osc.stop(at + .52);
+        }
+        setTimeout(() => ctx.close().catch(() => {}), 1100);
+      } catch (_) {}
+    }
+    async function openBook() {
+      if (phase !== 'welcome') return;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!film && !reduced) return play(true);
+      const id = ++serial;
       entered = true;
+      phase = 'loading';
+      if (!reduced) {
+        chime();
+        enter.disabled = mute.disabled = film.disabled = true;
+        document.documentElement.classList.add('folio-entering');
+        await wait(535);
+        if (id !== serial) return;
+      }
       hideGate();
       phase = 'reading';
       const main = document.querySelector('main');
@@ -174,7 +208,13 @@
         main.focus({preventScroll:true});
       }
       showReplay();
-    });
+      if (!reduced) {
+        await wait(1110);
+        document.documentElement.classList.remove('folio-entering');
+      }
+    }
+    enter.addEventListener('click', openBook);
+    film?.addEventListener('click', () => play(true));
     replay.addEventListener('click', () => play());
     const qq = document.getElementById('welcome-qq');
     qq.addEventListener('click', async () => {
@@ -215,6 +255,7 @@
     if (bound || !window.swup?.hooks) return;
     bound = true;
     window.swup.hooks.on('visit:start', () => {
+      document.documentElement.classList.remove('folio-entering');
       navigating = true;serial++;replay.hidden = true;activeApp = null;
       closePreparedAudio();
       window.__swarmRebuild?.stop(false);

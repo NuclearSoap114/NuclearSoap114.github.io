@@ -1,0 +1,25 @@
+---
+const birds = [[216,253,1.4,6],[266,232,1,-10],[301,250,.72,-11],[234,210,.7,-15],[335,222,.54,-24],[178,230,.67,-10]];
+---
+<div class="summit" aria-hidden="true">
+ <div class="summit-field">
+  <div class="helios">
+   <div class="disc"></div>
+   <div class="orbit"><div class="trajectory"><i></i></div></div>
+   <div class="orbit polar"><div class="trajectory"><i></i></div></div>
+  </div>
+  <span class="summit-haze"></span>
+  <span class="summit-peak"></span>
+  <span class="summit-base"></span>
+  <svg viewBox="0 0 800 500" class="sky-marks" fill="currentColor">
+   {birds.map(([x,y,s,r],n)=>
+    <g transform={`translate(${x},${y}) rotate(${r}) scale(${s})`}>
+      <path class="bird" style={`animation-delay:-${n*.52}s`} d="M-10-3Q-4-3 0 .5Q3-4 9-4Q3-2.5 .5 3H-.5Q-3.5-1-10-3Z"/>
+    </g>)}
+   <g stroke="currentColor" stroke-width="1.2">
+    <path d="M244 90h16m-8-8v16M711 254h12m-6-6v12M160 331h12m-6-6v12"/>
+   </g>
+   <path d="M361 125q14 0 14-17 0 17 14 17-14 0-14 17 0-17-14-17" />
+  </svg>
+ </div>
+</div>

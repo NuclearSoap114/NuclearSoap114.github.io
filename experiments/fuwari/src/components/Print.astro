@@ -1,0 +1,55 @@
+---
+interface Props { figure: number }
+const {figure} = Astro.props;
+const tau = Math.PI*2;
+const path = (pts:number[][],close=false) => 'M'+pts.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join('L')+(close?'Z':'');
+const project = (i:number,j:number,k:number) => [240+36*(i-j), 118+17*(i+j)-36*k];
+const cube = (i:number,j:number,k:number) => {
+ const point = (x:number,y:number,z:number)=>project(i+x*.9-.45,j+y*.9-.45,k+z*.9-.45);
+ const a=point(0,0,1),b=point(1,0,1),c=point(1,1,1),d=point(0,1,1);
+ return [path([b,c,point(1,1,0),point(1,0,0)],true),path([c,d,point(0,1,0),point(1,1,0)],true),path([a,b,c,d],true)];
+};
+const voxels = figure===1?Array.from({length:27},(_,index)=>{
+ const x=index%3-1,y=Math.floor(index/3)%3-1,z=Math.floor(index/9)-1;
+ return {x,y,z,faces:cube(x,y,z),key:x+y+z};
+}).sort((a,b)=>a.key-b.key):[];
+function spiral(t:number,v:number){
+ const r=97+v*Math.cos(t/2+.42),x=r*Math.cos(t),y=r*Math.sin(t),z=v*Math.sin(t/2+.42);
+ const Y=.55*y-.86*z;
+ return [240+1.06*x+.35*Y,120+Y-.305*x,.84*y+.55*z];
+}
+const ribbon=figure===2?Array.from({length:144},(_,k)=>{
+ const t=k*tau/144;
+ const edge=Array.from({length:9},(_,i)=>spiral(t,-40+10*i));
+ return {d:path([...edge,...edge.map((_,i)=>spiral(t+tau/144,40-i*10))],true),depth:edge[4][2],k};
+}).sort((a,b)=>a.depth-b.depth):[];
+const xors=figure===3?Array.from({length:36},(_,i)=>{
+ const t=tau*i/36;
+ const band=Array.from({length:96},(_,j)=>{
+  const a=tau*j/96;
+  return [240+127*Math.cos(a)*Math.cos(t)-43*Math.sin(a)*Math.sin(t),120+94*Math.cos(a)*Math.sin(t)+37*Math.sin(a)*Math.cos(t)];
+ });
+ return path(band,true);
+}):[];
+---
+<div data-fuwari-only class={'print print-'+figure} aria-hidden="true">
+ <svg width="480" height="240" viewBox="0 0 480 240" fill="none" stroke="currentColor" stroke-linejoin="round">
+  {figure===1 && <g class="print-matrix">
+    {voxels.map(({x,y,z,faces})=>
+     <g class:list={['voxel',{'v-sun':x===1&&y===0&&z===1,'v-paper':x===0&&y===1&&z===0}]}
+       style={`--u:${(x-y)*12}px;--v:${(x+y)*6-z*12}px`}>
+      {faces.map(d=><path d={d}/>)}
+     </g>)}
+  </g>}
+  {figure===2 && <g class="print-band">
+   {ribbon.map(({d})=><path d={d} stroke-width="1.2" fill="var(--print)" />)}
+   <circle cx="238" cy="115" r="10" stroke="none" fill="currentColor"/>
+  </g>}
+  {figure===3 && <g class="print-flower" stroke-width="1.15">
+   {xors.slice(0,18).map(d=><path d={d}/>)}
+   <circle cx="240" cy="120" r="17" fill="currentColor" stroke="none"/>
+  </g>}
+ </svg>
+ <span class="fig-number">0{figure}</span>
+ <span class="fig-code">{['Tⁿ','μ(d)','a ⊕ b'][figure-1]}</span>
+</div>

@@ -1,0 +1,119 @@
+/* Fuwari cover. The alternate edition keeps its previous split welcome card. */
+#blog-welcome {
+  --side:max(7vw,(100vw - 1390px)/2);
+  display:block; isolation:isolate; color:var(--folio-ink); background:var(--folio-paper); padding:0;
+  clip-path:inset(0); transition:none;
+}
+#blog-welcome :is(.welcome-art,.welcome-footer,.welcome-brand>span:nth-child(2),.welcome-switch,.welcome-sound-title) { display:none; }
+#blog-welcome .welcome-scene { position:fixed; inset:0; z-index:-1; pointer-events:none; }
+.welcome-scene .summit-field { height:88%; top:auto; width:116%; right:-8%; left:auto; }
+.welcome-scene .helios { height:auto; width:26.5%; left:75%; top:38%; }
+.welcome-scene .summit-peak { transform:translate3d(var(--mid-x,0),calc(16% + var(--mid-y,0px)),0); }
+.welcome-scene .sky-marks { width:50%; left:44%; }
+#blog-welcome .welcome-shell { width:calc(100% - 2 * var(--side)); max-width:none; margin:0 var(--side); justify-self:stretch; }
+#blog-welcome .welcome-card { display:block; border:0; border-radius:0; background:none; box-shadow:none; overflow:visible; }
+#blog-welcome .welcome-content {
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+  position:relative; min-height:max(630px,100svh); padding:108px 0 80px;
+}
+#blog-welcome .welcome-brand { position:absolute; top:0; left:0; right:0; height:92px; margin:0; color:inherit; gap:10px; font-size:25px; }
+#blog-welcome .welcome-brand-icon { height:auto; width:auto; background:none; color:var(--folio-blue); }
+#blog-welcome .welcome-brand-note { letter-spacing:.09em; font-size:12px; margin:0 0 0 13px; border-left:1px solid var(--folio-line); padding:3px 0 3px 22px; color:var(--folio-muted); font-weight:500; }
+#blog-welcome .welcome-profile { display:contents; }
+#blog-welcome .welcome-profile>div:last-child { display:contents; }
+#blog-welcome .welcome-avatar { width:50px; height:50px; border-radius:50%; background:white; box-shadow:none; border:1.5px solid var(--folio-ink); }
+#blog-welcome .welcome-eyebrow { font-size:17px; color:inherit; margin:-38px 0 24px 66px; font-weight:600; }
+#blog-welcome #welcome-title {
+  margin:6px 0 0 -.057em; color:inherit;
+  white-space:nowrap; font:700 clamp(72px,8.5vw,156px)/1.03 var(--type); letter-spacing:-.043em;
+}
+#blog-welcome #welcome-title span { color:var(--folio-orange); font-size:0; }
+#blog-welcome #welcome-title span::after { content:""; display:inline-block; width:clamp(11px,1.25vw,22px); aspect-ratio:1; border-radius:50%; background:var(--folio-orange); margin-left:.6vw; }
+#blog-welcome #welcome-description { color:inherit; font-size:clamp(18px,1.55vw,26px); letter-spacing:.055em; font-weight:500; margin:20px 0 42px; }
+#blog-welcome .entry-actions { display:flex; gap:26px; align-items:center; }
+#blog-welcome #welcome-enter {
+  padding:6px 7px 6px 28px; display:flex; align-items:center; gap:35px; width:auto; height:62px;
+  background:var(--folio-ink); color:var(--folio-paper); font:600 17px var(--type); border-radius:42px;
+  box-shadow:none; transition:background .3s,transform .28s var(--ease);
+}
+#blog-welcome #welcome-enter svg { width:48px; height:48px; padding:11px; color:#101218; background:var(--folio-orange); border-radius:50%; transition:transform .5s var(--ease); }
+#blog-welcome #welcome-enter:hover { background:var(--folio-blue); }
+#blog-welcome #welcome-enter:hover svg { transform:rotate(-35deg); }
+#blog-welcome #welcome-enter:active { transform:scale(.97); }
+#welcome-film { min-height:48px; font-size:14px; font-weight:600; display:flex; align-items:center; color:var(--folio-ink); gap:5px; }
+#welcome-film svg { font-size:23px; }
+#welcome-film:hover { color:var(--folio-blue); }
+#blog-welcome .welcome-sound {
+  position:absolute; top:24px; right:0; display:flex; flex-direction:row-reverse; align-items:center;
+  min-height:44px; border:1px solid var(--folio-line); gap:12px; padding:0 18px; border-radius:30px; background:var(--folio-paper); margin:0;
+}
+#blog-welcome .welcome-sound input { width:100%; top:0; left:0; transform:none; }
+#blog-welcome .welcome-sound:focus-within { outline:2px solid var(--folio-blue); outline-offset:3px; }
+#blog-welcome #welcome-sound-hint { font-size:0; color:var(--folio-ink); }
+#blog-welcome #welcome-sound-hint::after { content:"声音开"; font:600 13px var(--type); }
+#blog-welcome .welcome-sound:has(input:checked) #welcome-sound-hint::after { content:"已静音"; }
+.level-bars { display:flex; gap:3px; height:20px; align-items:center; }
+.level-bars i { height:16px; width:2px; background:var(--folio-blue); transform:scaleY(.55); animation:pulse-level .9s ease-in-out calc(-.23s * var(--n)) alternate infinite; }
+.level-bars i:nth-child(even) { height:20px; }
+input:checked+.level-bars i { animation:none; height:5px; background:var(--folio-muted); }
+@keyframes pulse-level { from {transform:scaleY(.2)} to {transform:scaleY(1)} }
+#blog-welcome .welcome-contacts {
+  position:relative; left:0; order:4; display:flex; flex-wrap:wrap; gap:0 24px; margin:clamp(50px,7vh,76px) 0 0;
+}
+#blog-welcome .welcome-contacts :is(a,button) {
+  min-height:44px; padding:0; margin:0; border:0; background:none; gap:7px; color:var(--folio-ink);
+}
+#blog-welcome .welcome-contacts :is(a,button) span { gap:4px; }
+#blog-welcome .welcome-contacts :is(a,button) svg:first-child { color:inherit; font-size:18px; }
+#blog-welcome .welcome-contacts :is(a,button) svg:last-child { display:none; }
+#blog-welcome .welcome-contacts :is(a,button) small { font:600 13px var(--type); color:inherit; }
+#blog-welcome .welcome-contacts :is(a,button) strong {
+  position:absolute; bottom:100%; padding:7px 10px; color:var(--folio-paper); background:var(--folio-ink);
+  font:500 13px var(--type); border-radius:6px; transform:translateY(6px); opacity:0; pointer-events:none; transition:.25s var(--ease);
+}
+#blog-welcome .welcome-contacts :is(a,button):is(:hover,:focus-visible) { color:var(--folio-blue); }
+#blog-welcome .welcome-contacts :is(a,button):is(:hover,:focus-visible) strong { transform:none; opacity:1; }
+#blog-welcome #welcome-status { position:relative; margin:0; height:0; min-height:0; top:10px; font-size:13px; color:var(--folio-ink); }
+@media(max-width:980px) {
+  #blog-welcome { --side:5vw; }
+  .welcome-scene .summit-field { height:70%; width:154%; right:-24%; }
+  .welcome-scene .helios { left:73%; width:26%; }
+  #blog-welcome .welcome-content { padding-bottom:24vh; }
+  #blog-welcome .welcome-contacts { position:relative; margin-top:40px; gap:0 16px; }
+  #blog-welcome #welcome-status { top:auto; position:relative; }
+  #blog-welcome #welcome-title { font-size:9vw; }
+}
+@media(max-width:720px) {
+  #blog-welcome { --side:6vw; }
+  #blog-welcome .welcome-content { min-height:max(100svh,660px); padding:clamp(87px,13svh,142px) 0 30px; justify-content:flex-start; }
+  #blog-welcome .welcome-brand { height:68px; font-size:20px; }
+  #blog-welcome .welcome-brand-note { display:none; }
+  #blog-welcome .welcome-sound { top:13px; padding-inline:15px; }
+  #blog-welcome .welcome-avatar { width:40px; height:40px; }
+  #blog-welcome .welcome-eyebrow { margin:-31px 0 23px 53px; font-size:15px; }
+  #blog-welcome #welcome-title { font-size:14.1vw; }
+  #blog-welcome #welcome-description { font-size:17px; margin:14px 0 24px; }
+  #blog-welcome #welcome-enter { padding:5px 5px 5px 18px; height:52px; gap:18px; font-size:15px; }
+  #blog-welcome #welcome-enter svg { width:42px; height:42px; }
+  #blog-welcome .entry-actions { gap:16px; }
+  #blog-welcome #welcome-film { font-size:13px; gap:1px; }
+  #blog-welcome .welcome-contacts { margin-top:24px; gap:2px clamp(8px,calc(25vw - 84px),16px); }
+  #blog-welcome .welcome-contacts :is(a,button) { gap:4px; }
+  #blog-welcome .welcome-contacts :is(a,button) small { font-size:12px; }
+  #blog-welcome .welcome-scene { position:absolute; height:max(100%,670px); }
+  .welcome-scene .summit-field { width:max(235%,830px); height:min(51svh,calc(100% - 404px)); right:-42%; }
+  .welcome-scene .helios { height:62%; width:auto; top:44%; left:70%; }
+  .welcome-scene .sky-marks { bottom:3%; left:36%; }
+}
+@media(max-width:480px) and (max-height:650px) {
+  #blog-welcome .welcome-content { min-height:max(100svh,565px); padding-top:78px; }
+  #blog-welcome .welcome-scene { height:max(100%,565px); }
+  #blog-welcome #welcome-description { margin:9px 0 16px; }
+  #blog-welcome .welcome-contacts { margin-top:14px; }
+  .welcome-scene .summit-field { height:calc(100% - 354px); }
+}
+@media (max-width:370px) {
+  #blog-welcome .welcome-contacts { gap:1px 11px; }
+  #blog-welcome .welcome-contacts :is(a,button) svg:first-child { display:none; }
+  #blog-welcome .entry-actions { gap:8px; }
+}
