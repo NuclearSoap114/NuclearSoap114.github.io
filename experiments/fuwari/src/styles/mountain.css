@@ -294,3 +294,21 @@ note-outline nav a[aria-current] { font-weight: 650; }
   .notebook-home .home-section-heading { margin: 16px 0 10px; }
   .notebook-home .home-plate { --plot-height: 178px; }
 }
+/* Keep the replay control off the article preview while the cover is in view.
+   After a scroll-driven animation ends the button remains within reach. */
+@media (min-width: 1024px) and (max-width: 1479px) {
+  #blog-replay { width: 46px; justify-content: center; padding: 0; }
+  #blog-replay span { display: none; }
+}
+body:has(.notebook-home):has(#back-to-top-btn.hide) #blog-replay {
+  position: absolute; z-index: 40;
+  top: calc(var(--cover-height) - var(--cover-overlap) - 68px);
+  bottom: auto; right: max(16px, (100vw - var(--page-width)) / 2 + 16px);
+  color: white; background: #0c223c7a; border-color: #ffffff61; box-shadow: none;
+  backdrop-filter: blur(10px);
+}
+body:has(.notebook-home):has(#back-to-top-btn.hide) #blog-replay:hover { background: #244461; }
+@media (min-width: 1024px) {
+  body:has(.notebook-home):has(#back-to-top-btn.hide) #blog-replay { width: auto; padding: 11px 15px; }
+  body:has(.notebook-home):has(#back-to-top-btn.hide) #blog-replay span { display: inline; }
+}

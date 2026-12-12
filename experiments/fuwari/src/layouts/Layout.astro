@@ -381,11 +381,14 @@ let backToTopBtn = document.getElementById('back-to-top-btn');
 let toc = document.getElementById('toc-wrapper');
 const cover = document.getElementById('banner-wrapper')
 function scrollFunction() {
-	const pastCover = window.scrollY > (cover?.offsetHeight || 180)
+	// On the homepage, switch the controls before the replay button leaves the cover.
+	const coverHeight = cover?.offsetHeight || 180
+	const pastCover = window.scrollY > (coverHeight - (document.querySelector('.notebook-home') ? 108 : 0))
 	backToTopBtn?.classList.toggle('hide', !pastCover)
 	if (bannerEnabled) toc?.classList.toggle('toc-hide', !pastCover)
 }
 window.addEventListener('scroll', scrollFunction, { passive: true })
+window.addEventListener('resize', scrollFunction)
 scrollFunction()
 
 </script>
