@@ -155,9 +155,22 @@
       if (document.readyState === 'complete') boot();else window.addEventListener('load', boot, {once:true});
     }
   } else {
-    for (const el of document.body.children) {
-      if (el === gate || el === replay || ['SCRIPT','STYLE','NOSCRIPT'].includes(el.tagName)) continue;
-      inertBefore.set(el, el.inert);el.inert = true;
+    // Keep the primary cover's keyboard order in step with its visual order.
+    // The alternate edition has its own layout and no film button.
+    if (film) {
+      const contacts = gate.querySelector('.welcome-contacts');
+      contacts.before(gate.querySelector('.entry-actions'));
+      status.before(contacts);
+    }
+    if (gate.hidden) {
+      entered = true;
+      phase = 'reading';
+      showReplay();
+    } else {
+      for (const el of document.body.children) {
+        if (el === gate || el === replay || ['SCRIPT','STYLE','NOSCRIPT'].includes(el.tagName)) continue;
+        inertBefore.set(el, el.inert);el.inert = true;
+      }
     }
     mute.checked = false;
     window.__blogSwarmMuted = false;
@@ -193,8 +206,8 @@
       const id = ++serial;
       entered = true;
       phase = 'loading';
+      if (film) chime();
       if (!reduced) {
-        chime();
         enter.disabled = mute.disabled = film.disabled = true;
         document.documentElement.classList.add('folio-entering');
         await wait(535);
@@ -217,11 +230,20 @@
     film?.addEventListener('click', () => play(true));
     replay.addEventListener('click', () => play());
     const qq = document.getElementById('welcome-qq');
+    let copyNotice;
     qq.addEventListener('click', async () => {
+      clearTimeout(copyNotice);
       try {
         await navigator.clipboard.writeText(qq.dataset.qq);
-        status.textContent = 'QQ 号已复制';
-      } catch (_) { status.textContent = `QQ：${qq.dataset.qq}，可长按号码复制`; }
+      } catch (_) {
+        if (phase === 'welcome') status.textContent = `QQ：${qq.dataset.qq}，可长按号码复制`;
+        return;
+      }
+      if (phase !== 'welcome') return;
+      status.textContent = 'QQ 号已复制';
+      if (film) copyNotice = setTimeout(() => {
+        if (phase === 'welcome') status.textContent = '';
+      }, 2200);
     });
     window.addEventListener('keydown', event => {
       if (phase !== 'loading' || event.key !== 'Escape') return;
@@ -237,7 +259,7 @@
       if (event.shiftKey && (document.activeElement === first || document.activeElement === gate)) { event.preventDefault();last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault();first.focus(); }
     });
-    gate.focus({preventScroll:true});
+    if (!gate.hidden) gate.focus({preventScroll:true});
     window.addEventListener('blog:swarm-sound', event => {
       muted = !!event.detail.muted;
       mute.checked = muted;
@@ -261,12 +283,18 @@
       window.__swarmRebuild?.stop(false);
       if (entered) phase = 'reading';
     });
-    window.swup.hooks.on('page:view', () => {
+    const restoreReplay = () => {
       navigating = false;
       if (entered && phase !== 'loading' && !window.__swarmRebuild?.app) { phase = 'reading';showReplay(); }
-    });
+    };
+    window.swup.hooks.on('page:view', restoreReplay);
+    window.swup.hooks.on('visit:abort', restoreReplay);
   }
   document.addEventListener('swup:enable', bindNavigation);
   bindNavigation();
-  window.addEventListener('pagehide', () => { serial++;closePreparedAudio(); }, {once:true});
+  window.addEventListener('pagehide', () => { serial++;closePreparedAudio(); });
+  window.addEventListener('pageshow', event => {
+    // A cached tab may have left midway through the wipe or audio preparation.
+    if (film && event.persisted && phase === 'loading') skipPreparation();
+  });
 })();

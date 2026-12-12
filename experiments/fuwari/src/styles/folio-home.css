@@ -8,7 +8,7 @@
   margin:10px 0 12px -.058em; color:var(--folio-ink);
   font:700 clamp(70px,7.66vw,125px)/1.04 var(--type); letter-spacing:-.043em;
 }
-.notebook-home .home-title h1 span { display:inline-block; margin-left:.055em; width:.15em; height:.15em; border-radius:50%; background:var(--folio-orange); color:transparent; line-height:0; vertical-align:baseline; overflow:hidden; }
+.notebook-home .home-title h1 span { display:inline-block; margin-left:.055em; width:.15em; height:.15em; border-radius:50%; background:var(--folio-orange); vertical-align:baseline; overflow:hidden; }
 .signature { font-size:clamp(17px,1.34vw,22px); font-weight:500; letter-spacing:.05em; margin-top:4px; }
 .cover-links { display:flex; justify-content:flex-start; align-items:center; gap:28px; margin-top:clamp(24px,2.1vw,34px); }
 .cover-links a { display:inline-flex; align-items:center; min-height:46px; font-weight:550; font-size:14px; }
@@ -67,9 +67,19 @@
  .notebook-home:not(.pointer-active) .home-plate > a:hover:not(:focus-visible,.is-demonstrating) {
    --compute-animation:none; --result-animation:none; --bit-animation:none;
  }
- .notebook-home.pointer-active .home-plate > a:hover .print { clip-path:inset(0 0 100% 0 round var(--sheet-radius)); opacity:0; }
+ /* Brief pointer crossings should leave the printed covers in place. */
+ .notebook-home.pointer-active .home-plate > a:hover:not(:focus-visible,.is-demonstrating) {
+   --reveal-delay:.12s;
+ }
+ .notebook-home.pointer-active .home-plate > a:hover .print {
+   clip-path:inset(0 0 100% 0 round var(--sheet-radius)); opacity:0;
+   transition-delay:var(--reveal-delay,0s);
+ }
  .notebook-home.pointer-active .home-article:hover h3,.notebook-home .home-category:hover strong,.notebook-home .home-course-topic:hover strong { color:var(--folio-blue); }
 }
+/* Let the illustration clear before the first calculation is highlighted. */
+.notebook-home .home-plate .home-compute-step { animation-delay:calc(.2s + var(--reveal-delay,0s) + var(--step-delay,0s)); }
+.notebook-home .home-plate .home-demo-result { animation-delay:calc(.2s + var(--reveal-delay,0s) + var(--result-delay,0s)); }
 .demo-play { display:none; }
 @media (any-pointer:coarse), (hover:none) {
  .home-plate .demo-play {

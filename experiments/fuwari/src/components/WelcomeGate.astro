@@ -4,8 +4,9 @@ import { siteConfig, profileConfig, welcomeContacts } from '../config';
 import Summit from './Summit.astro';
 import MountainMark from './MountainMark.astro';
 import ImageWrapper from './misc/ImageWrapper.astro';
+const { directNote = false } = Astro.props;
 ---
-<section id="blog-welcome" class="blog-welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-description" data-pagefind-ignore data-blog-overlay tabindex="-1">
+<section hidden={directNote} id="blog-welcome" class="blog-welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-description" data-pagefind-ignore data-blog-overlay tabindex="-1">
   <div class="welcome-scene" data-fuwari-only><Summit /></div>
   <div class="welcome-shell">
     <div class="welcome-card">

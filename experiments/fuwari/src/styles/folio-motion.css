@@ -26,8 +26,17 @@ body .onload-animation { animation:none; opacity:1; }
 .folio-entering #blog-welcome { pointer-events:none; }
 .folio-entering #blog-welcome .welcome-card { transform:translateY(-34px); opacity:0; transition:transform .6s var(--ease),opacity .5s; }
 @keyframes place-print { from { opacity:0; transform:translateY(20px); } to {opacity:1;transform:none;} }
+/* Apply depth independently of the pointer parallax on each ridge. */
+@keyframes ridge-in { from { translate:0 var(--rise); } to { translate:0 0; } }
 @keyframes slow-sun { from { opacity:.2; transform:translateY(15%) scale(.94); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion:no-preference) {
+  .welcome-scene .summit-peak, .welcome-scene .summit-base {
+    --rise:18px; animation:ridge-in 1.18s var(--ease) both;
+  }
+  .welcome-scene .summit-base { --rise:30px; animation-duration:1.35s; }
+  .folio-entering #banner-wrapper .summit-field {
+    --rise:22px; animation:ridge-in .86s var(--ease) .64s both;
+  }
   .welcome-scene .disc { animation:slow-sun 1.1s var(--ease) both; }
   #blog-welcome :is(.welcome-avatar,.welcome-eyebrow,#welcome-title,#welcome-description,.entry-actions,.welcome-contacts) {
     animation:place-print .76s var(--ease) both;

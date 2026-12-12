@@ -90,7 +90,9 @@ body:has(.notebook-home) #banner-wrapper {
 .dark .summit-haze { filter:brightness(.54); }
 .dark .summit-peak { filter:saturate(.85); }
 .dark .disc { background:linear-gradient(#ff5325,#ff9351); }
-html.blog-welcome-open #banner-wrapper :is(.trajectory,.trajectory i) { animation-play-state:paused; }
+/* Start the hidden page's cover animations only after the welcome is gone. */
+html.blog-welcome-open :is(#banner-wrapper .trajectory,#banner-wrapper .trajectory i,#banner-wrapper .bird,
+  .home-plate .voxel,.home-plate .print-band,.home-plate .print-flower) { animation-play-state:paused; }
 /* Reserve a toolbar slot on inner pages. Keep the reading column clear. */
 body:not(:has(.notebook-home)) #navbar .card-base > div.flex { padding-right:44px; }
 #blog-replay {

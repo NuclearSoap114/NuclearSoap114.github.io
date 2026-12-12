@@ -20,7 +20,7 @@ const [lead,...rest]=picks;
  <header class="home-intro notebook-masthead">
   <div class="home-title">
    <div class="byline"><a href="/about/" aria-label="关于我"><img src={profileConfig.avatar} width="38" height="38" alt={profileConfig.name}/></a><p>算法、题解和课程笔记</p></div>
-   <h1>{profileConfig.name.split(/(?=[A-Z])/).map(word => <b>{word}</b>)}<span aria-hidden="true">.</span></h1>
+   <h1>{profileConfig.name.split(/(?=[A-Z])/).map(word => <b>{word}</b>)}<span aria-hidden="true"></span></h1>
    <div class="signature">{profileConfig.bio}</div>
    <nav class="cover-links" aria-label="笔记本目录">
     <a class="ink-button" href="/notes/">浏览笔记 <Icon name="material-symbols:arrow-forward-rounded"/></a>

@@ -13,6 +13,7 @@ function render(now: number) {
   if (calm.matches || document.hidden) return;
   const sheet = welcome?.hidden ? sky : poster;
   if (!sheet || !sheet.offsetHeight) return;
+  if (sheet === sky && window.scrollY > sheet.offsetHeight) return;
   const offset = sheet === sky ? Math.min(1, window.scrollY / sheet.offsetHeight) : 0;
   const ease = 1 - Math.exp(-Math.min(now - time, 45) / 110);
   time = now;
