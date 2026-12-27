@@ -16,11 +16,13 @@ function groupsFor(topic: typeof topics[number]) {
  return [...new Set(entries.map(n=>n.data.section))].map((section,i)=>({name:section,id:`${topic.id}-${i}`,entries:entries.filter(n=>n.data.section===section)}));
 }
 ---
-<MainGridLayout title="笔记" description="按算法、计算机基础、数学与思政理论整理的公开笔记。">
+<MainGridLayout title="笔记" description="按算法、数学、计算机基础、编程开发与思政理论整理的公开笔记。">
  <note-directory class="notebook" id="notebook-index">
   <section class="notebook-card">
-   <h1 data-pagefind-meta="title">笔记目录</h1>
-   <div class="notes-filter"><label for="notes-query">找一篇笔记</label><input id="notes-query" type="search" placeholder="搜标题、小节或标签，如 TCP" autocomplete="off"/></div>
+   <div class="directory-heading"><h1 data-pagefind-meta="title">笔记目录</h1>
+    <a href="/stars/" data-fuwari-only data-no-swup><span aria-hidden="true">✦</span> 学习星图 <Icon name="material-symbols:arrow-outward-rounded" /></a>
+   </div>
+   <div class="notes-filter"><label for="notes-query">找一篇笔记</label><input id="notes-query" type="search" placeholder="搜标题、小节或标签" autocomplete="off"/></div>
    <button type="button" id="notes-toggle" data-fuwari-only aria-expanded="true" aria-controls="topic-options category-options tag-options"><Icon name="material-symbols:tune-rounded"/>筛选</button>
    <div id="topic-options" class="note-topic-filter" role="group" aria-label="笔记主题">
     {topics.map(topic=><button type="button" data-filter-topic={topic.id} data-topic-title={topic.title} aria-pressed="false"><Icon name={topic.icon}/><span>{topic.title}</span><small>{topic.count} 篇</small></button>)}

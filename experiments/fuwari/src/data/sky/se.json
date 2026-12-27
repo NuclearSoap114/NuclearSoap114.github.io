@@ -1,0 +1,22 @@
+[
+  {"id": "se-49", "slug": "semester/software-engineering/topics/界面设计", "label": "界面设计", "hook": "选课失败只弹出“错误”，怎样让学生知道是课程已满？", "needs": {"se-56": "把规格书里的课程容量检查落实到选课失败时的提示语"}},
+  {"id": "se-50", "slug": "semester/software-engineering/topics/边界值分析方法", "label": "边界值分析", "hook": "两个输入各取七个值，逐个测边界的 13 例和全部组合的 49 例差在哪儿？", "needs": {"se-206": "分别取上下界和两侧邻近值，再补一组全正常输入"}},
+  {"id": "se-51", "slug": "semester/software-engineering/topics/需求工程与需求管理", "label": "需求管理", "hook": "改一条需求，怎样找出受影响的设计和测试，避免团队继续用旧版规格书？", "needs": {"se-56": "对照现行规格书找出受影响的功能和验收标准"}},
+  {"id": "se-56", "slug": "semester/software-engineering/topics/需求规格说明书与综合实战", "label": "需求规格说明书", "hook": "把“查询要快”写成“普通查询不超过 3 秒”，验收时就有了计时标准。", "needs": {"se-195": "把学生能做的操作和系统要满足的性能要求分开写"}},
+  {"id": "se-192", "slug": "semester/software-engineering/notes/软件生命周期", "label": "软件生命周期", "hook": "需求规格说明书、概要设计说明书和详细设计说明书，各自要回答什么问题？", "needs": {}},
+  {"id": "se-193", "slug": "semester/software-engineering/notes/传统开发模型对比", "label": "传统开发模型", "hook": "需求还说不清时，原型模型怎样让用户在编码完成前就能给出反馈？", "needs": {"se-192": "按需求、设计、编码和测试四个阶段比较各模型的安排"}},
+  {"id": "se-194", "slug": "semester/software-engineering/notes/敏捷开发与-rup", "label": "敏捷开发与 RUP", "hook": "从瀑布开发换成短迭代，用户要等到什么时候才能看到可运行的软件？", "needs": {"se-193": "对照瀑布模型的一次性交付，找出敏捷开发收集反馈的时点"}},
+  {"id": "se-195", "slug": "semester/software-engineering/notes/需求分析", "label": "需求分析", "hook": "“能按日期查订单”和“查询耗时小于两秒”，哪条规定功能，哪条规定性能？", "needs": {}},
+  {"id": "se-196", "slug": "semester/software-engineering/notes/状态图与活动图", "label": "状态图与活动图", "hook": "一本书从借出变成逾期，怎样标出触发这次状态变化的时间条件？", "needs": {"se-199": "把一本具体的书作为对象，沿着它的生命周期标状态"}},
+  {"id": "se-197", "slug": "semester/software-engineering/notes/用例图", "label": "用例图", "hook": "下单必须验证登录，优惠券却可用可不用，这两条关系的箭头分别指向谁？", "needs": {"se-195": "从用户任务中找参与者，把系统提供的功能画进边界内"}},
+  {"id": "class-diagram", "slug": "semester/software-engineering/notes/类图", "label": "类图", "hook": "订单项离开订单就失去意义，表示组合的实心菱形该画在哪一端？", "needs": {"se-199": "将类里的属性和方法分栏，再标出各自的访问权限"}},
+  {"id": "se-199", "slug": "semester/software-engineering/notes/面向对象基础", "label": "面向对象基础", "hook": "Animal 类型的变量指向 Dog 对象，调用 makeSound 时执行谁的方法？", "needs": {}},
+  {"id": "sequence", "slug": "semester/software-engineering/notes/顺序图", "label": "顺序图", "hook": "ATM 查完余额后，怎样用 alt 画出吐钞和余额不足两种结果？", "needs": {"se-197": "从取款用例里找出正常流程和余额不足的备选流程", "se-199": "给界面、账户系统和钞票机分别画生命线，把方法调用画成消息"}},
+  {"id": "se-201", "slug": "semester/software-engineering/notes/耦合与内聚", "label": "耦合与内聚", "hook": "打印姓名时，传入整个用户对象和只传姓名，模块之间的依赖有什么差别？", "needs": {}},
+  {"id": "se-202", "slug": "semester/software-engineering/notes/设计模式", "label": "设计模式", "hook": "怎样让同一段调用代码在快速排序和归并排序之间切换？", "needs": {"oop": "按开闭原则把排序算法封装在同一个接口的不同实现里"}},
+  {"id": "oop", "slug": "semester/software-engineering/notes/面向对象设计原则", "label": "面向对象设计原则", "hook": "每加一种图形都要改一次面积计算的判断分支，怎样用接口解决？", "needs": {"se-199": "让每种图形实现自己的面积方法，由多态选择具体实现", "se-201": "用功能内聚判断算工资和存数据库是否该放进同一个类"}},
+  {"id": "se-204", "slug": "semester/software-engineering/notes/测试阶段与流程", "label": "测试阶段与流程", "hook": "自顶向下集成时，下层模块还没写好，怎样模拟它的返回结果？", "needs": {"se-193": "沿着 V 模型把各开发阶段与对应的测试阶段配对", "se-56": "从规格书中提取可检验的标准，判断验收测试能否通过"}},
+  {"id": "se-205", "slug": "semester/software-engineering/notes/白盒测试", "label": "白盒测试", "hook": "边长为零和两边之和过小都会输出“不是三角形”，为什么要分两组测试？", "needs": {"se-204": "把单元测试的范围限定在分类函数，逐个检查内部判断分支"}},
+  {"id": "se-206", "slug": "semester/software-engineering/notes/黑盒测试", "label": "黑盒测试", "hook": "年龄限 18 至 60 岁的整数，测过 17 和 61，还要试 25.5 吗？", "needs": {"se-56": "从规格书的输入限制和预期结果推导有效与无效等价类"}},
+  {"id": "se-207", "slug": "semester/software-engineering/notes/软件维护", "label": "软件维护", "hook": "修复登录失败、适配新系统、增加报表导出和提前重构，分别属于哪类维护？", "needs": {"se-204": "改完代码后重跑已有用例，检查原有功能有没有被改坏"}}
+]

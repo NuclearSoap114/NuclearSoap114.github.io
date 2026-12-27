@@ -1,0 +1,144 @@
+---
+import { Icon } from 'astro-icon/components'
+import MountainMark from '../components/MountainMark.astro'
+import { atlas } from '../utils/atlas'
+import { fields, skies } from '../data/fields'
+import { getNotes } from '../utils/notes'
+import '../styles/stars.css'
+const notes = await getNotes()
+const { ordered } = atlas(notes)
+const byLevel = Array.from(new Set(ordered.map(n => n.level)))
+const counts = Object.entries(fields).map(([id,name]) => ({
+  id, name, count: ordered.filter(n => n.field === id).length
+}))
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+ <meta charset="utf-8" />
+ <meta name="theme-color" content="#f7f6ef" />
+ <script is:inline>
+   // Match the reading theme before first paint, including explicit choices.
+   const appearance = window.matchMedia('(prefers-color-scheme: dark)')
+   function matchBook() {
+     let mode
+     try { mode = localStorage.getItem('theme') } catch {}
+     const dark = mode === 'dark' || (mode !== 'light' && appearance.matches)
+     document.documentElement.classList.toggle('dark', dark)
+     document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#101323':'#f7f6ef')
+   }
+   matchBook()
+   appearance.addEventListener('change', matchBook)
+   window.addEventListener('pageshow', matchBook)
+   window.addEventListener('storage', matchBook)
+ </script>
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+ <title>学习星图 · NuclearSoap</title>
+ <meta name="description" content="查笔记的先修关系，按顺序读算法、数学、408、软件工程和编程笔记。"/>
+ <link rel="icon" href="/favicon/favicon-dark-32.png" />
+ <link rel="canonical" href={new URL('/stars/', Astro.site)} />
+</head>
+<body data-no-swup data-pagefind-ignore>
+ <div class="expedition">
+  <header class="sky-header">
+   <div class="identity">
+    <a href="/?home" class="sky-brand" aria-label="NuclearSoap 主页"><MountainMark/> N/S</a>
+    <span>学习星图</span>
+   </div>
+   <nav aria-label="切换学科" id="skies">
+    {skies.map(s => <button type="button" data-sky={s.key}>{s.name}</button>)}
+   </nav>
+   <div class="tools">
+    <button type="button" id="find" aria-label="找笔记，搜索学习星图" aria-keyshortcuts="/" aria-haspopup="dialog"><Icon name="material-symbols:search-rounded"/><span>找笔记</span><kbd>/</kbd></button>
+    <a href="/?home" id="leave" aria-label="返回博客"><Icon name="material-symbols:arrow-back-rounded"/><span>返回博客</span></a>
+   </div>
+  </header>
+  <main id="explore">
+   <div class="spread">
+    <section class="selection" aria-labelledby="lesson">
+     <div class="address">
+       <span id="topic"></span><span class="separator" aria-hidden="true">/</span><span id="section"></span>
+     </div>
+     <button id="goal" type="button" hidden></button>
+     <h1 id="lesson" tabindex="-1"></h1>
+     <p id="hook"></p>
+     <div class="destinations">
+      <a class="read" id="read" href="/notes/">阅读笔记 <Icon name="material-symbols:arrow-forward-rounded" /></a>
+      <button type="button" id="order" aria-haspopup="dialog"><span id="order-verb">学习顺序</span> <span id="steps"></span><Icon name="material-symbols:arrow-outward-rounded" /></button>
+     </div>
+    </section>
+    <section class="plot" aria-label="局部星图" aria-describedby="legend">
+     <div id="chart"></div>
+     <div class="legend" id="legend">
+       <span id="plot-tip">先修 <span aria-hidden="true">⟶</span> 后续</span>
+       <button id="map" type="button" aria-haspopup="dialog">学科全图 <Icon name="material-symbols:open-in-full-rounded"/></button>
+     </div>
+    </section>
+   </div>
+   <section id="connections" aria-labelledby="links-label">
+    <div class="prelude">
+     <h2 id="links-label"></h2>
+     <button id="successors" type="button" aria-haspopup="dialog" hidden></button>
+    </div>
+    <ul id="neighbours"></ul>
+   </section>
+  </main>
+  <footer class="sky-footer">
+   <button id="directory" type="button" aria-haspopup="dialog">图中 {ordered.length} 篇 <Icon name="material-symbols:arrow-outward-rounded"/></button>
+   <div class="pager">
+    <button id="undo" type="button" hidden><Icon name="material-symbols:arrow-back-rounded"/>返回上一步</button>
+    <button id="another" type="button">换一条路线 <Icon name="material-symbols:arrow-forward-rounded"/></button>
+   </div>
+  </footer>
+ </div>
+ <div class="sr" role="status" id="announce"></div>
+ <dialog id="library" aria-labelledby="library-title" class="sheet">
+  <div class="sheet-body">
+   <header><h2 id="library-title">找笔记</h2><a class="more-notes" href="/notes/">全站 {notes.length} 篇 ↗</a><button class="close" type="button" aria-label="关闭"><Icon name="material-symbols:close-rounded"/></button></header>
+   <div id="filters">
+    <label class="query">
+     <Icon name="material-symbols:search-rounded"/>
+     <input id="query" type="search" placeholder="搜标题、知识点、别名" autocomplete="off" aria-label="搜标题、知识点、别名" />
+    </label>
+    <div id="fields" aria-label="筛选学科" role="group">
+     <button type="button" data-field="">全部</button>
+     {counts.map(f=><button type="button" data-field={f.id}>{f.name}</button>)}
+    </div>
+   </div>
+   <p class="explain" role="status" id="matches"></p>
+   <div class="scroll" id="results"></div>
+  </div>
+ </dialog>
+ <dialog id="panorama" aria-labelledby="panorama-title" class="sheet">
+  <div class="sheet-body">
+   <header><h2 id="panorama-title">学科全图</h2><button class="close" type="button" aria-label="关闭"><Icon name="material-symbols:close-rounded"/></button></header>
+   <div id="map-tabs" role="group" aria-label="选择学科">
+    {counts.map(f=><button type="button" data-field={f.id}>{f.name}</button>)}
+   </div>
+   <p class="explain" id="map-description"></p>
+   <div id="marker" hidden>
+    <div><strong id="map-lesson"></strong><span id="map-detail"></span></div>
+    <button id="map-follow" type="button">查看路线 <Icon name="material-symbols:arrow-forward-rounded" /></button>
+   </div>
+   <div class="scroll" id="map-area" tabindex="0" role="region" aria-labelledby="map-description"><div id="widechart"></div></div>
+  </div>
+ </dialog>
+ <noscript>
+  <style>.expedition{display:none}</style>
+  <main class="text-sky">
+   <a href="/?home">← 返回博客</a>
+   <h1>学习星图</h1>
+   <p>按前置关系分组。同一组可以任选顺序，链接直接打开笔记。</p>
+   {byLevel.map(i=><section><h2>第 {i + 1} 组</h2>
+    <ul>{ordered.filter(n=>n.level===i).map(n=><li><a href={n.url}>{n.title} · {n.section}</a>
+     {Object.entries(n.needs).map(([id,reason])=><p>先读《{ordered.find(item=>item.id===id)!.label}》 · {reason}</p>)}</li>)}</ul>
+   </section>)}
+  </main>
+ </noscript>
+ <script id="lessons" type="application/json" is:inline set:html={JSON.stringify(ordered).replace(/</g, '\\u003c')} />
+ <script>
+   import '../scripts/stars'
+ </script>
+</body>
+</html>

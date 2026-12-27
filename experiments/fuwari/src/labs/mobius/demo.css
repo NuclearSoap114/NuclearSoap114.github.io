@@ -1,0 +1,281 @@
+[data-lab="mobius"] {
+  container: mobius / inline-size;
+  min-width: 0;
+}
+[data-lab="mobius"] .mo-layout {
+  --mo-blue: color-mix(in srgb, var(--lab-blue) 66%, var(--lab-ink));
+  --mo-hot: color-mix(in srgb, var(--lab-hot) 60%, var(--lab-ink));
+  --mo-dim: color-mix(in srgb, var(--lab-muted) 68%, var(--lab-ink));
+  --mo-soft: color-mix(in srgb, var(--lab-blue) 12%, var(--lab-bg));
+  --mo-cell: 40px;
+  display: grid;
+  gap: 8px;
+  color: var(--lab-ink);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: left;
+}
+[data-lab="mobius"] .mo-layout * {
+  box-sizing: border-box;
+}
+[data-lab="mobius"] .mo-layout :is(button, select) {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-lab="mobius"] .mo-layout :is(button, select):focus-visible {
+  outline: 2px solid var(--lab-ink);
+  outline-offset: 1px;
+  z-index: 2;
+}
+[data-lab="mobius"] .mo-plot {
+  width: min(100%, 296px);
+  justify-self: center;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+[data-lab="mobius"] .mo-dimensions,
+[data-lab="mobius"] .mo-legend,
+[data-lab="mobius"] .mo-explanation,
+[data-lab="mobius"] .mo-tally,
+[data-lab="mobius"] .mo-pair,
+[data-lab="mobius"] .mo-detail {
+  display: flex;
+  gap: 2px 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+[data-lab="mobius"] .mo-dimension {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mo-dim);
+}
+[data-lab="mobius"] .mo-layout .mo-size {
+  border: 1px solid var(--lab-line);
+  color: var(--lab-ink);
+  background-color: var(--lab-bg);
+  padding: 0 7px;
+  width: 60px;
+  font-size: 16px;
+  font-weight: 600;
+}
+[data-lab="mobius"] .mo-grid {
+  display: grid;
+  grid-template-columns: 20px repeat(var(--mo-cols), var(--mo-cell));
+  grid-template-rows: 20px;
+  grid-auto-rows: var(--mo-cell);
+  justify-self: center;
+}
+[data-lab="mobius"] .mo-axis {
+  display: grid;
+  place-content: center;
+  font-size: 12px;
+  color: var(--mo-dim);
+}
+[data-lab="mobius"] .mo-layout .mo-cell {
+  position: relative;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--mo-blue);
+  background: var(--mo-soft);
+  border: 2px solid var(--lab-bg);
+}
+[data-lab="mobius"] .mo-cell[data-value="0"] {
+  background: var(--lab-wash);
+  color: var(--mo-dim);
+  font-size: 20px;
+}
+[data-lab="mobius"] .mo-cell[data-value="-1"] {
+  color: var(--mo-hot);
+  background: color-mix(in srgb, var(--lab-hot) 15%, var(--lab-bg));
+}
+[data-lab="mobius"] .mo-cell[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--lab-ink);
+}
+[data-lab="mobius"] .mo-legend {
+  color: var(--mo-dim);
+  font-size: 13px;
+}
+[data-lab="mobius"] .mo-marker::before,
+[data-lab="mobius"] .mo-cell[data-hit="true"]::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  clip-path: polygon(0 0,100% 0,100% 100%);
+  background: var(--mo-hot);
+}
+[data-lab="mobius"] .mo-marker::before {
+  margin-right: 5px;
+}
+[data-lab="mobius"] .mo-cell[data-hit="true"]::after {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+[data-lab="mobius"] .mo-panel {
+  width: min(100%, 420px);
+  justify-self: center;
+  align-self: center;
+}
+[data-lab="mobius"] .mo-strip {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+[data-lab="mobius"] .mo-layout .mo-pick {
+  display: grid;
+  place-content: center;
+  flex: 1 1 0;
+  min-height: 46px;
+  border: 1px solid var(--lab-line);
+  color: var(--mo-dim);
+  font-size: 13px;
+}
+[data-lab="mobius"] .mo-delta {
+  font-size: 15px;
+  color: var(--lab-ink);
+  font-weight: 600;
+}
+[data-lab="mobius"] .mo-pick[aria-checked="true"] {
+  color: var(--mo-blue);
+  border-color: var(--mo-blue);
+  box-shadow: inset 0 -3px var(--mo-blue);
+  background: var(--mo-soft);
+}
+[data-lab="mobius"] .mo-mu,
+[data-lab="mobius"] .mo-point {
+  font-weight: 600;
+  font-size: 15px;
+}
+[data-lab="mobius"] .mo-why,
+[data-lab="mobius"] .mo-divisors,
+[data-lab="mobius"] .mo-hint,
+[data-lab="mobius"] .mo-goal {
+  font-size: 13px;
+  color: var(--mo-dim);
+}
+[data-lab="mobius"] .mo-formula {
+  font-size: 17px;
+  text-align: center;
+  margin: 4px 0;
+  font-weight: 500;
+}
+[data-lab="mobius"] .mo-running {
+  font-size: 15px;
+  color: var(--mo-blue);
+  font-weight: 600;
+}
+[data-lab="mobius"] .mo-trace {
+  margin-top: 6px;
+  border-top: 1px solid var(--lab-line);
+  padding-top: 6px;
+}
+[data-lab="mobius"] .mo-detail {
+  margin-top: 2px;
+}
+[data-lab="mobius"] .mo-current {
+  color: var(--lab-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+[data-lab="mobius"] .mo-local {
+  font-size: 15px;
+  font-weight: 500;
+}
+[data-lab="mobius"] .mo-guide {
+  display: none;
+}
+@container mobius (min-width: 560px) {
+  [data-lab="mobius"] .mo-layout {
+    --mo-cell: clamp(40px, calc((100cqi - 310px) / 6), 46px);
+    grid-template-columns: calc(20px + 6 * var(--mo-cell)) minmax(0,1fr);
+    gap: clamp(20px, 4cqi, 44px);
+    align-items: center;
+  }
+  [data-lab="mobius"] .mo-guide {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--mo-dim);
+  }
+  [data-lab="mobius"] .mo-panel {
+    display: grid;
+    gap: 8px;
+  }
+  [data-lab="mobius"] .mo-strip {
+    margin-bottom: 16px;
+  }
+  [data-lab="mobius"] .mo-layout .mo-pick {
+    min-height: 60px;
+  }
+  [data-lab="mobius"] .mo-formula {
+    margin: 16px 0;
+    background: var(--lab-wash);
+    padding: 12px 0;
+    font-size: 19px;
+  }
+  [data-lab="mobius"] .mo-trace {
+    margin-top: 20px;
+    padding-top: 18px;
+  }
+  [data-lab="mobius"] .mo-detail {
+    margin-top: 10px;
+  }
+}
+@container mobius (min-width: 640px) {
+  [data-lab="mobius"] .mo-why,
+  [data-lab="mobius"] .mo-divisors,
+  [data-lab="mobius"] .mo-hint,
+  [data-lab="mobius"] .mo-goal,
+  [data-lab="mobius"] .mo-guide {
+    font-size: 15px;
+  }
+  [data-lab="mobius"] .mo-running,
+  [data-lab="mobius"] .mo-local,
+  [data-lab="mobius"] .mo-point,
+  [data-lab="mobius"] .mo-mu {
+    font-size: 17px;
+  }
+}
+@media (hover: hover) {
+  [data-lab="mobius"] .mo-cell:hover,
+  [data-lab="mobius"] .mo-pick:hover {
+    border-color: var(--mo-blue);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-lab="mobius"] .mo-cell,
+  [data-lab="mobius"] .mo-pick {
+    transition: background-color 120ms ease, box-shadow 120ms ease;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-lab="mobius"] .mo-marker::before,
+  [data-lab="mobius"] .mo-cell[data-hit="true"]::after {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+  [data-lab="mobius"] .mo-cell[aria-pressed="true"],
+  [data-lab="mobius"] .mo-pick[aria-checked="true"] {
+    border: 2px solid Highlight;
+    text-decoration: underline;
+  }
+}

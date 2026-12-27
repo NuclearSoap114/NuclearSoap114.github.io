@@ -1,0 +1,17 @@
+/* Paper, cobalt and vermilion. All decorative layers are outside the reading flow. */
+html:root {
+  --folio-paper:#f7f6ef; --folio-card:#fffef8; --folio-ink:#101218; --folio-blue:#203bdc; --folio-orange:#ff5022;
+  --folio-line:color-mix(in srgb,var(--folio-ink) 18%,transparent);
+  --folio-muted:color-mix(in srgb,var(--folio-ink) 70%,var(--folio-paper));
+  --type:"Helvetica Neue",Arial,"PingFang SC","Noto Sans CJK SC",sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(.2,.75,.18,1);
+  --primary:var(--folio-blue); --page-bg:var(--folio-paper); --card-bg:var(--folio-card);
+  --reading-text:var(--folio-ink); --reading-muted:var(--folio-muted); --btn-content:var(--folio-blue);
+  --surface-border:var(--folio-line); --btn-regular-bg:color-mix(in srgb,var(--folio-blue) 8%,var(--folio-card));
+  --float-panel-bg:var(--folio-card); --radius-large:12px;
+}
+html:root.dark {
+  --folio-paper:#101323; --folio-card:#1b2033; --folio-ink:#f6f5ed;
+  --folio-blue:#92aaff; --folio-orange:#ff7147;
+}

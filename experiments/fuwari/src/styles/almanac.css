@@ -1,0 +1,113 @@
+html.skip-cover #blog-welcome { display:none!important; }
+#navbar .site-links {gap:clamp(16px,2.5vw,44px);margin-left:3vw}
+#nav-menu-panel a {min-height:44px}
+
+/* Keep the same margins and type measure on both sides of the cover. */
+#blog-welcome { --side:max(5.3vw,(100vw - 1296px)/2) }
+#blog-welcome .welcome-brand {height:var(--nav-height)}
+#blog-welcome .welcome-sound {top:calc((var(--nav-height) - 44px) / 2)}
+#blog-welcome .welcome-eyebrow {letter-spacing:.015em}
+#blog-welcome .welcome-contacts :is(a,button) small {font-size:13px}
+#blog-welcome .welcome-contacts {margin-top:clamp(34px,6.2vh,72px)}
+#blog-welcome #welcome-description {margin-block:19px 38px}
+.notebook-home .cover-links .chart-link {gap:8px}
+.chart-link svg {color:var(--folio-blue)}
+.notebook-home .home-article p {text-wrap:balance}
+#content-wrapper .cover-links a:focus-visible {outline:2px solid var(--folio-blue);outline-offset:4px}
+@media(min-width:1024px) {
+  body:has(.notebook-home) {--cover-height:calc(var(--nav-height) + clamp(294px,min(26vw,38.6vh),420px))}
+  .notebook-home .home-title {padding-bottom:0}
+  .notebook-home .home-title h1 {font-size:clamp(72px,min(7.25vw,11.6vh),112px);margin-block:10px 7px}
+  .notebook-home .home-section-heading {margin-block:clamp(24px,3.5vh,42px) 18px}
+  .notebook-home .home-plate {--plot-height:clamp(178px,min(16.25vw,23.5vh),240px)}
+  .notebook-home .home-plate h3 {margin-top:4px}
+  .notebook-home .home-plate :is(.home-feature-art,.home-note-art) {margin-bottom:16px}
+  .cover-links {margin-top:clamp(19px,2.6vh,30px)}
+  #banner-wrapper .helios {top:43%;height:75%}
+}
+@media(max-width:1023px) {
+  #blog-welcome {--side:4.5vw}
+}
+@media(max-width:720px) {
+  #blog-welcome {--side:20px}
+  #blog-welcome #welcome-description {margin-block:14px 24px}
+  #blog-welcome .welcome-contacts {margin-top:24px}
+  #blog-welcome .welcome-contacts :is(a,button) small {font-size:12px}
+  .notebook-home .cover-links {gap:clamp(14px,5vw,24px)}
+  .notebook-home .chart-link svg {width:18px}
+}
+@media(max-width:700px) {
+  body:has(.notebook-home) {--cover-height:calc(var(--nav-height) + clamp(346px,48svh,404px))}
+  #banner-wrapper .summit-field {height:calc(100% - 194px)}
+}
+@media(max-width:360px) {
+  .notebook-home .cover-links .chart-link {gap:5px}
+  .notebook-home .cover-links {gap:12px}
+  .notebook-home .cover-links .ink-button {gap:7px;padding-inline:12px}
+}
+@media(max-height:620px) {
+  #blog-welcome #welcome-description {margin-block:8px 15px}
+  #blog-welcome .welcome-contacts {margin-top:17px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  ::view-transition-new(root) {animation-duration:.32s}
+  ::view-transition-old(root) {animation-duration:.22s}
+  html.unfolding {overflow:hidden}
+  .unfolding #banner-wrapper, .unfolding #banner-wrapper :is(.summit,.summit-field) {overflow:visible}
+  .unfolding #banner-wrapper .summit:after {opacity:0}
+  .unfolding .home-selection {position:relative;isolation:isolate}
+  .unfolding .home-selection::before {
+    position:absolute;content:"";inset:0 -100vw;z-index:-1;
+    background:var(--folio-paper);pointer-events:none
+  }
+  .unfolding :is(.home-title h1,.byline img,.home-title .signature),
+  .unfolding #banner-wrapper .summit-field > * {transform-origin:top left}
+}
+@media(prefers-reduced-motion:reduce) {
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) {animation:none!important;transition:none!important}
+}
+
+.directory-heading {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.directory-heading a,.compass-link,route-compass a {min-height:44px;display:inline-flex;align-items:center;gap:7px}
+.directory-heading a,route-compass a {color:var(--folio-blue);font-size:14px;font-weight:600}
+.directory-heading span,route-compass .compass-link span:first-child {color:var(--folio-orange);font:normal 21px/1 var(--type)}
+route-compass {
+  border-block:1px solid var(--folio-line);padding-block:5px;display:flex;gap:0 22px;
+  flex-wrap:wrap;align-items:center;margin:0 0 1.8em;
+}
+route-compass[hidden],route-compass a[hidden] {display:none}
+route-compass .quick-pre {display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
+route-compass .quick-pre small {font-size:13px;color:var(--folio-muted)}
+route-compass .quick-pre a {color:var(--folio-ink);font-size:14px;font-weight:500}
+route-compass a:hover,.directory-heading a:hover {text-decoration:underline;text-underline-offset:4px;color:var(--folio-blue)}
+@media(max-width:720px) {
+  route-compass {column-gap:14px;margin-bottom:20px}
+  route-compass .quick-pre {column-gap:12px}
+  route-compass .quick-pre a {font-size:13px}
+}
+#content-wrapper .note-reading mark {
+  color:inherit;
+  background:linear-gradient(transparent 48%,color-mix(in srgb,var(--folio-orange) 23%,transparent) 48%,color-mix(in srgb,var(--folio-orange) 23%,transparent) 94%,transparent 94%);
+  box-decoration-break:clone;
+}
+.note-reading .short-result {display:inline-block;white-space:nowrap}
+#content-wrapper .notebook-card:has(> route-compass) .note-inline-tags {margin-bottom:4px;border-bottom:0;padding-bottom:5px}
+#content-wrapper route-compass {border-top:0}
+#content-wrapper route-compass:has([data-target-route]:not([hidden])) .compass-link {display:none}
+#content-wrapper route-compass [data-target-route]:before {content:"✦";font-size:18px;color:var(--folio-orange)}
+#notebook-index .directory-heading {justify-content:flex-start;gap:clamp(12px,2vw,24px);white-space:nowrap}
+@media (max-width:760px) {
+  #notebook-index .directory-heading {grid-column:1 / -1;justify-content:space-between}
+  #notebook-index .notes-filter {min-width:0}
+}
+@media (min-width:761px) and (max-width:1200px) {
+  #notebook-index .directory-heading a {font-size:13px;gap:4px}
+  #notebook-index .directory-heading h1 {font-size:26px}
+}
+body:has(.notebook-home) #blog-replay.after-tour {
+  position:fixed;top:auto;bottom:max(19px,env(safe-area-inset-bottom));right:auto;
+  left:max(19px,env(safe-area-inset-left));width:auto;padding:0 16px;
+  color:var(--folio-card);background:var(--folio-ink);border-color:transparent;
+}
+body:has(.notebook-home) #blog-replay.after-tour span {display:inline}
+body:has(.notebook-home) #blog-replay.after-tour:hover {background:var(--folio-blue)}

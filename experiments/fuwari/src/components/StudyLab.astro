@@ -1,0 +1,103 @@
+---
+interface Props { lesson?: string }
+const activities: Record<string, [string, string]> = {
+ matrix: ['matrix', '这一列右边能接几种？'],
+ mobius: ['mobius', '把不互质的点减掉'],
+ xor: ['basis', '插入 6，为什么变成了 0？'],
+ replacement: ['pages', '多一个页框，反而多一次缺页？'],
+ bayes: ['bayes', '抽到的次品来自哪条线？'],
+}
+const entry = activities[Astro.props.lesson ?? '']
+const modules=import.meta.glob('../labs/*/demo.ts')
+const available=entry && ('../labs/'+entry[0]+'/demo.ts') in modules
+---
+{available && <study-lab data-pagefind-ignore data-fuwari-only data-activity={entry[0]}>
+  <button type="button" aria-controls="lab-body" aria-expanded="false" class="lab-launch">
+    <span class="lab-stamp" aria-hidden="true">
+      <svg width="34" height="32" viewBox="0 0 34 32" fill="none">
+        {entry[0]==='matrix' && <g>
+          <path d="M2 1h8v8H2zM13 12h8v8h-8zM24 23h8v8h-8z" fill="var(--folio-orange)" />
+          <path d="M13 1h8v8h-8zM24 1h8v8h-8zM24 12h8v8h-8zM2 12h8v8H2zM2 23h8v8H2zM13 23h8v8h-8z" fill="currentColor" />
+        </g>}
+        {entry[0]==='mobius' && <g stroke-width="5" stroke-linecap="round">
+          <path d="M4 3h0M13 3h0M22 3h0M31 3h0M4 12h0M22 12h0M4 20h0M13 20h0M31 20h0M4 29h0M22 29h0" stroke="currentColor" />
+          <path d="M13 12h0M31 12h0M22 20h0M13 29h0M31 29h0" stroke="var(--folio-orange)" />
+        </g>}
+        {entry[0]==='bayes' && <g>
+          <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2"/>
+          <path d="M16 16V2a14 14 0 0 1 12 21Z" fill="var(--folio-orange)"/>
+          <path d="m16 16-12 7" stroke="currentColor" stroke-width="2"/>
+        </g>}
+        {entry[0]==='pages' && <g>
+          <path d="M3 1v22h18M9 5v22h18" stroke="currentColor" stroke-width="2"/>
+          <path d="M14 9h17v21H14Z" fill="var(--folio-orange)"/>
+        </g>}
+        {entry[0]==='basis' && <g>
+          <path d="M2 1h8v8H2zM13 12h8v8h-8zM24 23h8v8h-8z" fill="var(--folio-orange)" />
+          <path d="M13 1h8v8h-8zM24 1h8v8h-8zM24 12h8v8h-8z" fill="currentColor" />
+        </g>}
+      </svg>
+    </span>
+    <span class="lab-caption"><strong>动手算</strong><span>{entry[1]}</span></span>
+    <span class="lab-symbol" aria-hidden="true"></span>
+  </button>
+  <div id="lab-body" hidden>
+    <div role="status" class="lab-loading" hidden></div>
+    <div data-lab={entry[0]}></div>
+  </div>
+</study-lab>}
+<script>
+ import '../scripts/lab'
+</script>
+<style is:global>
+  /* A client navigation can activate styles inside a parsed noscript block. */
+  study-lab:not(:defined), study-lab[hidden] {display:none}
+  study-lab {
+    display:block;
+    --lab-bg:var(--folio-card); --lab-ink:var(--folio-ink); --lab-muted:var(--folio-muted);
+    --lab-blue:var(--folio-blue); --lab-hot:#c63c11;
+    --lab-wash:color-mix(in srgb,var(--lab-blue) 6%,var(--lab-bg));
+    --lab-line:color-mix(in srgb,var(--lab-ink) 20%,var(--lab-bg));
+    border-block:1px solid var(--lab-line);
+    margin:0 0 22px;
+    color:var(--lab-ink);
+  }
+  .dark study-lab {--lab-hot:#ff9061}
+  study-lab .lab-launch {
+    display:flex;width:100%;min-height:68px;text-align:left;align-items:center;
+    gap:clamp(10px,2vw,18px);color:inherit;
+    padding:10px 0; background:transparent;
+  }
+  study-lab .lab-stamp {color:var(--lab-blue);flex:none}
+  study-lab .lab-caption {display:flex;font-size:16px;gap:16px;line-height:1.55;align-items:center;font-weight:650}
+  study-lab .lab-caption strong {font-size:14px;color:var(--lab-blue)}
+  study-lab .lab-symbol {margin-left:auto;position:relative;flex:none;width:32px;height:32px;border:1px solid var(--lab-line);border-radius:50%}
+  study-lab .lab-symbol:before,study-lab .lab-symbol:after {content:'';position:absolute;top:calc(50% - 1px);left:calc(50% - 7px);width:14px;height:2px;background:currentColor}
+  study-lab .lab-symbol:after {transform:rotate(90deg)}
+  study-lab [aria-expanded="true"] .lab-symbol:after {transform:rotate(0)}
+  study-lab .lab-launch:is(:focus-visible,:hover) .lab-symbol {background:var(--lab-ink);color:var(--lab-bg)}
+  study-lab :focus-visible {outline:2px solid var(--lab-blue);outline-offset:3px}
+  study-lab .lab-loading {font-size:14px;font-weight:550;line-height:1.8;color:var(--lab-muted)}
+  study-lab [hidden] {display:none!important}
+  study-lab #lab-body {padding:3px 0 18px;line-height:1.45;font-size:14px}
+  study-lab [data-lab] {min-width:0;width:100%;container-type:inline-size}
+  #content-wrapper route-compass:has(+ study-lab) {margin-bottom:0;border-bottom:none;padding-bottom:8px}
+  @media (max-width:650px) {
+    study-lab .lab-caption {align-items:flex-start;flex-direction:column;gap:0;font-size:14px}
+    study-lab .lab-caption strong {font-size:12px}
+    study-lab .lab-symbol {width:28px;height:28px}
+    study-lab .lab-stamp svg {width:26px}
+  }
+  @media(max-width:370px) {
+    /* Make room for six 40px touch targets without widening the text column. */
+    study-lab {margin-inline:-11px}
+    study-lab .lab-caption span {text-wrap:balance}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    study-lab .lab-symbol:after {transition:transform .24s var(--ease)}
+    study-lab .lab-symbol {transition:background-color .22s,color .22s}
+    study-lab #lab-body:not([hidden]) {animation:lab-in .32s var(--ease)}
+    @keyframes lab-in {from{opacity:0;transform:translateY(-5px)}}
+  }
+  @media print {study-lab {display:none}}
+</style>

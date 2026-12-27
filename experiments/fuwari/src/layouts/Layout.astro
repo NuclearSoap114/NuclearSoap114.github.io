@@ -10,6 +10,7 @@ import "../styles/folio.css";
 import "../styles/folio-motion.css";
 import "../styles/folio-notes.css";
 import "../styles/folio-welcome.css";
+import "../styles/almanac.css";
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
@@ -65,7 +66,7 @@ if (!lang) {
 	lang = `${siteConfig.lang}`;
 }
 const siteLang = lang.replace("_", "-");
-const directNote = /^\/notes\/[^/]+\//.test(Astro.url.pathname);
+const directNote = Astro.url.pathname !== "/";
 
 ---
 
@@ -74,8 +75,15 @@ const directNote = /^\/notes\/[^/]+\//.test(Astro.url.pathname);
 	  data-overlayscrollbars-initialize
 >
 	<head>
+ <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 
 		<title>{pageTitle}</title>
+        <script is:inline>
+          if (location.pathname === '/' && (new URLSearchParams(location.search).has('home') || location.hash || (history.state?.bookOpen && performance.getEntriesByType('navigation')[0]?.type === 'back_forward'))) {
+            document.documentElement.classList.remove('blog-welcome-open');
+            document.documentElement.classList.add('skip-cover');
+          }
+        </script>
 
 		<meta charset="UTF-8" />
 		<meta name="description" content={description || pageTitle}>
@@ -154,7 +162,7 @@ const directNote = /^\/notes\/[^/]+\//.test(Astro.url.pathname);
             </svg>)}
         </div>
         <div id="page-turn" data-blog-overlay aria-hidden="true"><MountainMark /></div>
-        <script is:inline src={url("/swarm-loader.js?v=12")} defer></script>
+        <script is:inline src={url("/swarm-loader.js?v=15")} defer></script>
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
@@ -165,6 +173,7 @@ const directNote = /^\/notes\/[^/]+\//.test(Astro.url.pathname);
 import "../scripts/notebook";
 import "../scripts/folio-motion";
 import "../scripts/home-notebook";
+import "../scripts/route-compass";
 import 'overlayscrollbars/overlayscrollbars.css';
 import {
 	OverlayScrollbars,

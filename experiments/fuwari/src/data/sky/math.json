@@ -1,0 +1,19 @@
+[
+  {"id": "events", "slug": "semester/probability/notes/事件关系与运算", "label": "事件关系与运算", "hook": "只掷一次骰子，掷出 1 和掷出 2 互斥，为什么不对立？", "needs": {}},
+  {"id": "math-79", "slug": "semester/probability/notes/伯努利概型", "label": "伯努利概型", "hook": "抛五次硬币，算恰好三次正面的概率时，为什么要乘以 10？", "needs": {"math-81": "各次抛掷相互独立，算一种正反顺序的概率时可以连乘"}},
+  {"id": "bayes", "slug": "semester/probability/notes/全概率与贝叶斯", "label": "全概率与贝叶斯", "hook": "甲、乙两盒的红球比例为 2/3 和 1/2，等概率选盒摸到红球，它来自甲盒的概率是多少？", "needs": {"math-82": "用乘法公式分别求出选中各盒且抽到红球的概率"}, "aliases": "Bayes 贝叶斯公式"},
+  {"id": "math-81", "slug": "semester/probability/notes/条件概率与独立性", "label": "条件概率与独立性", "hook": "掷一枚骰子，已知点数为偶数，会改变点数不超过 2 的概率吗？", "needs": {"math-82": "把交集概率除以已知事件的概率，再和原概率比较"}},
+  {"id": "math-82", "slug": "semester/probability/notes/概率四大公式", "label": "概率四大公式", "hook": "100 件产品中有 5 件次品，不放回抽出一件次品后，下一件还是次品的概率是多少？", "needs": {"events": "把两次都抽到次品写成两个事件的交集，再用乘法公式"}},
+  {"id": "math-83", "slug": "semester/probability/notes/变量函数的分布", "label": "变量函数的分布", "hook": "标准正态变量平方以后，求分布函数时怎样把正负两边的取值都算进去？", "needs": {"math-84": "将均匀变量翻倍再加一，按新区间长度重算密度", "math-85": "用标准正态分布的对称性合并正负两个端点的查表值"}},
+  {"id": "math-84", "slug": "semester/probability/notes/均匀分布", "label": "均匀分布", "hook": "公交车每 10 分钟一班，乘客均匀随机到站，等 2 到 5 分钟的概率是多少？", "needs": {"math-87": "把常数密度在等待时间区间上积分，得到长度之比"}},
+  {"id": "math-85", "slug": "semester/probability/notes/正态分布", "label": "正态分布", "hook": "正态分布的方差为 4，标准化时为什么要除以 2？", "needs": {"math-87": "标准化后，用两个端点的分布函数值相减求区间概率"}},
+  {"id": "math-86", "slug": "semester/probability/notes/离散型随机变量", "label": "离散型随机变量", "hook": "两次掷骰取较小值，取到 1 的机会为什么是取到 6 的 11 倍？", "needs": {"math-88": "读出分布函数在每个跳跃点的高度差，得到单点概率"}},
+  {"id": "math-87", "slug": "semester/probability/notes/连续型随机变量", "label": "连续型随机变量", "hook": "概率密度可以大于 1，为什么任一区间的概率仍然不超过 1？", "needs": {"math-88": "从分布函数的两端极限推出密度曲线下的总面积为一"}},
+  {"id": "math-88", "slug": "semester/probability/notes/随机变量与分布函数", "label": "随机变量与分布函数", "hook": "用两个分布函数值相减求区间概率，为什么左端点被排除，右端点却保留？", "needs": {"events": "把两个嵌套事件作差，留下左开右闭区间里的结果"}},
+  {"id": "math-89", "slug": "semester/probability/notes/独立性", "label": "随机变量的独立性", "hook": "联合分布表里有一格不等于行和乘列和，为什么不用再查其他格子？", "needs": {"math-91": "先算出两组边缘概率，再逐格核对它们的乘积"}},
+  {"id": "math-90", "slug": "semester/probability/notes/联合分布", "label": "联合分布", "hook": "单位正方形内联合密度为 1，两个变量的和小于 1 对应哪块区域？", "needs": {"math-86": "把单个变量的取值扩成取值对，逐格填概率并核对总和", "math-87": "从区间上的密度积分推广到三角形区域上的二重积分"}},
+  {"id": "math-91", "slug": "semester/probability/notes/边缘分布与条件分布", "label": "边缘与条件分布", "hook": "已知 Y 为零，为什么要把对应列中每一格的概率都除以列和？", "needs": {"math-90": "固定联合分布表中的一列，求和得到对应的边缘概率", "math-82": "把这一列看作已知事件，用交集概率除以列和"}},
+  {"id": "math-92", "slug": "semester/probability/notes/切比雪夫不等式", "label": "切比雪夫不等式", "hook": "均值为 100、方差为 16，落在 90 到 110 之间的概率至少有多大？", "needs": {"mean": "用方差除以 10 的平方，先求偏离均值至少 10 的概率上界"}},
+  {"id": "math-93", "slug": "semester/probability/notes/协方差与相关系数", "label": "协方差与相关系数", "hook": "把协方差换算成相关系数时，为什么要除以两个标准差的乘积？", "needs": {"mean": "算出协方差后，除以两个变量各自标准差的乘积", "math-89": "用独立时联合分布可拆成乘积的性质解释协方差为零"}},
+  {"id": "mean", "slug": "semester/probability/notes/期望与方差", "label": "期望与方差", "hook": "即使两个变量不独立，期望也能相加，求两者之和的方差还得考虑哪一项？", "needs": {"math-86": "按分布律给每个取值和它的平方分别加权求和", "math-87": "用密度作权重，分别积分求出取值及其平方的期望"}, "aliases": "数学期望"}
+]

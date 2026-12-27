@@ -1,0 +1,329 @@
+[data-lab="basis"] .basis-root {
+  --basis-paper: var(--lab-bg, #fffcf6);
+  --basis-text: var(--lab-ink, #162b42);
+  --basis-sub: color-mix(in srgb, var(--lab-muted, #526276) 85%, var(--basis-text));
+  --basis-rule: var(--lab-line, #d7dde4);
+  --basis-blue: var(--lab-blue, #195d9d);
+  --basis-hot: var(--lab-hot, #b7460d);
+  --basis-wash: var(--lab-wash, #edf3f8);
+  --basis-action: color-mix(in srgb, var(--basis-blue) 74%, var(--basis-text));
+  --basis-mark: color-mix(in srgb, var(--basis-hot) 68%, var(--basis-text));
+  container: basis-view / inline-size;
+  color: var(--basis-text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  position: relative;
+  padding: 4px;
+}
+
+[data-lab="basis"] .basis-root * {
+  box-sizing: border-box;
+}
+
+[data-lab="basis"] .basis-choices,
+[data-lab="basis"] .basis-controls,
+[data-lab="basis"] .basis-result,
+[data-lab="basis"] .basis-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+[data-lab="basis"] .basis-choices {
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+[data-lab="basis"] .basis-label {
+  color: var(--basis-sub);
+  margin-right: 6px;
+  font-size: 14px;
+}
+
+[data-lab="basis"] button {
+  appearance: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 42px;
+  min-width: 42px;
+  background: transparent;
+  color: var(--basis-text);
+  font: inherit;
+  line-height: 1.25;
+  font-weight: 550;
+  white-space: nowrap;
+  border-radius: 7px;
+  border: 1px solid var(--basis-rule);
+  padding: 5px 16px;
+  margin: 0;
+}
+
+[data-lab="basis"] .basis-choices button {
+  border-color: transparent;
+  padding-inline: 13px;
+  letter-spacing: 0.16em;
+  color: var(--basis-sub);
+}
+
+[data-lab="basis"] .basis-choices button[aria-pressed="true"] {
+  color: var(--basis-action);
+  background: var(--basis-wash);
+  box-shadow: inset 0 -3px currentColor;
+  font-weight: 700;
+}
+
+[data-lab="basis"] button:focus-visible {
+  outline: 2px solid var(--basis-action);
+  outline-offset: 2px;
+}
+
+[data-lab="basis"] .basis-diagrams {
+  --basis-accent: var(--basis-action);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(16px, 5cqi, 40px);
+}
+
+[data-lab="basis"] .basis-xor {
+  --basis-accent: var(--basis-mark);
+}
+
+[data-lab="basis"] table {
+  display: table;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  width: 100%;
+  margin: 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  font: inherit;
+}
+
+[data-lab="basis"] tr,
+[data-lab="basis"] thead,
+[data-lab="basis"] tbody,
+[data-lab="basis"] th,
+[data-lab="basis"] td {
+  background: none;
+  border: 0;
+  padding: 0;
+  vertical-align: middle;
+  text-align: center;
+  color: inherit;
+  margin: 0;
+}
+
+[data-lab="basis"] th:first-child {
+  width: 36%;
+  text-align: left;
+  padding-left: 8px;
+}
+
+[data-lab="basis"] thead th {
+  height: 35px;
+  border-bottom: 1px solid var(--basis-rule);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--basis-sub);
+  white-space: nowrap;
+}
+
+[data-lab="basis"] thead th:first-child {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--basis-text);
+}
+
+[data-lab="basis"] tbody th {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+[data-lab="basis"] tbody td {
+  height: 39px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+[data-lab="basis"] tbody td:last-child {
+  font-size: 16px;
+  color: var(--basis-sub);
+  border-left: 1px solid var(--basis-rule);
+}
+
+[data-lab="basis"] .basis-empty td {
+  color: var(--basis-sub);
+  font-weight: normal;
+}
+
+[data-lab="basis"] .basis-bit,
+[data-lab="basis"] .basis-slot {
+  background-color: color-mix(in srgb, var(--basis-accent) 11%, var(--basis-paper));
+  color: var(--basis-accent);
+}
+
+[data-lab="basis"] .basis-bit {
+  font-weight: 800;
+  border-inline: 1px solid var(--basis-accent);
+}
+
+[data-lab="basis"] .basis-slot th {
+  box-shadow: inset 3px 0 currentColor;
+  font-weight: 700;
+}
+
+[data-lab="basis"] .basis-total > * {
+  border-top: 2px solid var(--basis-text);
+  font-weight: 700;
+}
+
+[data-lab="basis"] tbody .basis-detail:last-child {
+  text-align: left;
+  padding-left: 11px;
+  font-size: 15px;
+  color: var(--basis-text);
+}
+
+[data-lab="basis"] .basis-note {
+  padding: 9px 12px;
+  margin-top: 14px;
+  min-height: 64px;
+  background: var(--basis-wash);
+  border-left: 3px solid var(--basis-action);
+  gap: 16px;
+}
+
+[data-lab="basis"] .basis-formula,
+[data-lab="basis"] .basis-combo {
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--basis-action);
+}
+
+[data-lab="basis"] .basis-reason {
+  font-size: 14px;
+  text-wrap: balance;
+}
+
+[data-lab="basis"] .basis-result {
+  min-height: 52px;
+  padding-inline: 6px;
+  border-bottom: 1px solid var(--basis-rule);
+}
+
+[data-lab="basis"] .basis-rank,
+[data-lab="basis"] .basis-progress {
+  color: var(--basis-sub);
+  margin-left: auto;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+[data-lab="basis"] .basis-controls {
+  margin-top: 12px;
+}
+
+[data-lab="basis"] .basis-controls button:first-child {
+  padding-inline: 10px;
+}
+
+[data-lab="basis"] .basis-controls button:last-child {
+  color: var(--basis-paper);
+  background: var(--basis-action);
+  border-color: var(--basis-action);
+}
+
+[data-lab="basis"] .basis-controls button[aria-disabled="true"] {
+  background: transparent;
+  color: var(--basis-sub);
+  border-color: var(--basis-rule);
+  border-style: dashed;
+  cursor: default;
+  font-weight: 400;
+}
+
+[data-lab="basis"] .basis-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  [data-lab="basis"] button:not([aria-disabled="true"]):hover {
+    border-color: var(--basis-action);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-lab="basis"] button {
+    transition: border-color 120ms;
+  }
+}
+
+@container basis-view (max-width: 529px) {
+  [data-lab="basis"] .basis-label { display: none; }
+  [data-lab="basis"] .basis-choices {
+    margin-bottom: 8px;
+    gap: 6px;
+  }
+  [data-lab="basis"] .basis-choices button {
+    flex: 1 1 auto;
+    padding-inline: 3px;
+    font-size: clamp(13px, 4.5cqi, 15px);
+    letter-spacing: 0.09em;
+  }
+  [data-lab="basis"] .basis-diagrams {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  [data-lab="basis"] thead th { height: 29px; }
+  [data-lab="basis"] tbody td { height: 31px; font-size: 20px; }
+  [data-lab="basis"] .basis-note {
+    display: block;
+    margin-top: 10px;
+    min-height: 83px;
+    padding: 7px 10px;
+  }
+  [data-lab="basis"] .basis-formula,
+  [data-lab="basis"] .basis-reason {
+    display: block;
+  }
+  [data-lab="basis"] .basis-result {
+    min-height: 46px;
+    font-size: 14px;
+    padding-inline: 2px;
+    gap: 6px;
+  }
+  [data-lab="basis"] .basis-controls {
+    margin-top: 9px;
+    gap: 6px;
+  }
+  [data-lab="basis"] .basis-controls button { padding-inline: 10px; }
+}
+
+@container basis-view (max-width: 309px) {
+  [data-lab="basis"] th:first-child { padding-left: 5px; }
+  [data-lab="basis"] thead th { font-size: 12px; }
+  [data-lab="basis"] tbody th { font-size: 13px; }
+  [data-lab="basis"] .basis-controls button { padding-inline: 7px; }
+  [data-lab="basis"] .basis-choices button { padding-inline: 2px; letter-spacing: 0.04em; }
+  [data-lab="basis"] .basis-result .basis-combo { font-size: 16px; }
+}
+
+@media (forced-colors: active) {
+  [data-lab="basis"] .basis-choices button[aria-pressed="true"] { border: 2px solid; }
+  [data-lab="basis"] .basis-slot th { border-inline-start: 3px solid; }
+}

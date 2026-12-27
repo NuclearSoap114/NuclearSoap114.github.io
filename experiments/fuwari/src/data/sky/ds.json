@@ -1,0 +1,8 @@
+[
+  {"id": "ds-4", "slug": "summer/algorithms/algorithms/树状数组进阶", "label": "树状数组进阶", "hook": "差分数组上改两个点，为什么就能给一整段同时加值？", "needs": {"bit-tree": "把区间改动拆开，用单点修改和前缀查询维护差分"}},
+  {"id": "cartesian", "slug": "summer/algorithms/algorithms/笛卡尔树", "label": "笛卡尔树", "hook": "用数组下标维护中序，用数值维护堆序。新来的节点插在右链的哪里？", "needs": {"mono-stack": "栈里留下当前右链，弹出的最后一个节点成为左儿子"}},
+  {"id": "graph", "slug": "foundations/graph", "label": "BFS 与 DFS", "hook": "一个按距离向外走，一个顺着一条路走到底。什么时候把点标成访问过？", "needs": {}, "aliases": "广度优先 深度优先"},
+  {"id": "topology", "slug": "foundations/topology", "label": "拓扑排序", "hook": "一轮能读好几篇，怎么排才不会错把并行的两条支线连起来？", "needs": {"graph": "用有向图的邻接表找后继，每去掉一个点就更新它们的入度"}, "aliases": "toposort kahn 拓扑排序"},
+  {"id": "bit-tree", "slug": "foundations/bit-tree", "label": "树状数组", "hook": "下标 12 管哪一段？答案就在二进制最低的那个 1 上。", "needs": {"prefix": "把一整段前缀拆成几个互不相交的小区间求和", "bits": "取出最低位的 1，确定这个节点负责的区间长度"}, "aliases": "BIT fenwick"},
+  {"id": "mono-stack", "slug": "foundations/mono-stack", "label": "单调栈", "hook": "一个元素被弹出去以后，为什么以后都用不到它？", "needs": {}}
+]

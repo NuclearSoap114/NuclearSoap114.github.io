@@ -12,6 +12,8 @@ export const noteTopics = [
  {id:'computer-organization',title:'计算机组成原理',description:'数据表示、指令与硬件结构',subjects:['计算机组成原理'],icon:'material-symbols:memory-rounded'},
  {id:'software-engineering',title:'软件工程',description:'需求分析、设计、建模与测试',subjects:['软件工程'],icon:'material-symbols:account-tree-outline-rounded'},
  {id:'probability',title:'概率与统计',description:'随机变量、分布、估计与检验',subjects:['概率论'],icon:'material-symbols:functions-rounded'},
+ {id:'programming',title:'C++ 与 Qt',description:'对象、引用、信号与事件循环',subjects:['C++','Qt'],icon:'material-symbols:code-blocks-outline-rounded'},
+ {id:'sql',title:'SQL 与数据库',description:'分组、连接和窗口函数',subjects:['SQL'],icon:'material-symbols:database-outline'},
  {id:'political-theory',title:'思政理论',description:'毛概与习概的知识整理',subjects:['毛概','习概'],icon:'material-symbols:menu-book-outline-rounded'},
 ];
 export function topicForNote(note: NoteInfo) {
@@ -24,15 +26,16 @@ export function getNoteTopics(notes: Awaited<ReturnType<typeof getNotes>>) {
 }
 export function topicUrl(id:string) { return '/notes/?topic='+encodeURIComponent(id); }
 // Retain the anchor names previously shared in article links.
-export const subjectIds: Record<string,string> = { '算法与竞赛':'algorithms','计算机组成原理':'computer-organization','软件工程':'software-engineering','操作系统':'operating-systems','计算机网络':'networks','概率论':'probability','毛概':'mao-theory','习概':'xi-theory' };
+export const subjectIds: Record<string,string> = { '算法与竞赛':'algorithms','计算机组成原理':'computer-organization','软件工程':'software-engineering','操作系统':'operating-systems','计算机网络':'networks','概率论':'probability','C++':'programming','Qt':'programming','SQL':'sql','毛概':'mao-theory','习概':'xi-theory' };
 export function getNoteTags(note: NoteInfo): string[] {
  const {title,subject}=note.data;
  if(subject!=='算法与竞赛')return [subject];
  const tags=['算法竞赛'];
- if(/DP|背包|最小支配集|状态压缩|树上最大点权路径和/.test(title))tags.push('动态规划');
+ if(/DP|动态规划|转移矩阵|背包|最长公共子序列|石子合并|最小支配集|状态压缩|树上最大点权路径和/.test(title))tags.push('动态规划');
  if(/网络流|最短|Floyd|图论|树上|二叉苹果树|Dinic/.test(title))tags.push('图论');
  if(/树状数组|线性基|笛卡尔树/.test(title))tags.push('数据结构');
  if(/莫比乌斯|欧拉|容斥|数论|整数分块|整除分块|线性筛|矩阵/.test(title))tags.push('数论与组合');
+ if(/数位统计|前缀和/.test(title))tags.push('前缀和');
  if(/概率|期望/.test(title))tags.push('概率与期望');
  if(/复盘/.test(title))tags.push('做题复盘');
  return tags;
@@ -40,7 +43,7 @@ export function getNoteTags(note: NoteInfo): string[] {
 export function getNoteTagCounts(notes: Awaited<ReturnType<typeof getNotes>>) {
  const counts=new Map<string,number>();
  for(const note of notes)for(const tag of getNoteTags(note))counts.set(tag,(counts.get(tag)||0)+1);
- const order=['算法竞赛','动态规划','图论','数据结构','数论与组合','概率与期望','做题复盘','计算机网络','操作系统','计算机组成原理','软件工程','概率论','毛概','习概'];
+ const order=['算法竞赛','动态规划','图论','数据结构','数论与组合','前缀和','概率与期望','做题复盘','计算机网络','操作系统','计算机组成原理','软件工程','概率论','C++','Qt','SQL','毛概','习概'];
  return order.filter(tag=>counts.has(tag)).map(name=>({name,count:counts.get(name)!}));
 }
 export function tagUrl(tag:string) { return '/notes/?tag='+encodeURIComponent(tag); }

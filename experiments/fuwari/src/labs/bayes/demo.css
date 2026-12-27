@@ -1,0 +1,240 @@
+[data-lab="bayes"] {
+  container: bayes / inline-size;
+  color: var(--lab-ink);
+}
+[data-lab="bayes"] .bayes-body,
+[data-lab="bayes"] :where(.bayes-body *) {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[data-lab="bayes"] .bayes-body {
+  --bayes-tint: color-mix(in srgb, var(--lab-blue) 8%, var(--lab-bg));
+  --bayes-mid: color-mix(in srgb, var(--lab-ink) 40%, var(--lab-bg));
+  display: grid;
+  gap: 7px;
+  font-size: 15px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  letter-spacing: normal;
+}
+[data-lab="bayes"] .bayes-body [hidden] { display: none; }
+[data-lab="bayes"] button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  min-width: 40px;
+  min-height: 40px;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+[data-lab="bayes"] button:focus-visible {
+  outline: 2px dashed var(--lab-ink);
+  outline-offset: -4px;
+}
+[data-lab="bayes"] button[aria-disabled="true"] {
+  color: var(--bayes-mid);
+  cursor: default;
+}
+[data-lab="bayes"] .bayes-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+[data-lab="bayes"] .bayes-lead { font-weight: 700; }
+[data-lab="bayes"] .bayes-note { margin-right: auto; }
+[data-lab="bayes"] .bayes-aside::before { content: "，"; }
+[data-lab="bayes"] .bayes-note,
+[data-lab="bayes"] .bayes-batch {
+  display: flex;
+  align-items: baseline;
+}
+[data-lab="bayes"] .bayes-batch { gap: 10px; }
+[data-lab="bayes"] .bayes-note,
+[data-lab="bayes"] .bayes-hint,
+[data-lab="bayes"] .bayes-addition {
+  font-size: 13px;
+  color: var(--lab-muted);
+}
+[data-lab="bayes"] .bayes-symbol::before,
+[data-lab="bayes"] .bayes-name::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  background: var(--lab-hot);
+}
+[data-lab="bayes"] .bayes-reset { color: var(--lab-blue); font-size: 14px; }
+[data-lab="bayes"] .bayes-chart,
+[data-lab="bayes"] .bayes-legend {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+[data-lab="bayes"] .bayes-source {
+  display: grid;
+  grid-template-rows: auto 86px auto auto;
+  gap: 2px;
+  padding: 5px 2px;
+  text-align: center;
+  background: var(--lab-wash);
+  border: 1px solid transparent;
+}
+[data-lab="bayes"] .bayes-source[aria-pressed="true"] {
+  background: var(--bayes-tint);
+  border-color: var(--lab-blue);
+  box-shadow: inset 0 -2px var(--lab-blue);
+}
+[data-lab="bayes"] .bayes-title {
+  font-size: 14px;
+  font-weight: 650;
+}
+[data-lab="bayes"] .bayes-prior { margin-left: 6px; }
+[data-lab="bayes"] .bayes-stack {
+  width: min(95%, 110px);
+  align-self: end;
+  justify-self: center;
+  margin-bottom: 3px;
+}
+[data-lab="bayes"] .bayes-stack svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: var(--bayes-mid);
+}
+[data-lab="bayes"] .bayes-stack path:last-child { fill: var(--lab-hot); }
+[data-lab="bayes"] .bayes-multiply {
+  color: var(--lab-muted);
+  font-size: 14px;
+}
+[data-lab="bayes"] .bayes-count { font-weight: 650; }
+[data-lab="bayes"] .bayes-instruction {
+  text-align: center;
+  color: var(--lab-muted);
+  font-size: 13px;
+  line-height: 1.35;
+  margin-top: -2px;
+}
+[data-lab="bayes"] .bayes-subset { display: grid; gap: 4px; }
+[data-lab="bayes"] .bayes-probability { font-size: 14px; }
+[data-lab="bayes"] .bayes-band {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lab-muted);
+  font-size: 12px;
+}
+[data-lab="bayes"] .bayes-track {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  height: 16px;
+  background: var(--lab-wash);
+  border-radius: 3px;
+}
+[data-lab="bayes"] .bayes-band + .bayes-band .bayes-track {
+  height: 8px;
+}
+[data-lab="bayes"] .bayes-piece,
+[data-lab="bayes"] .bayes-answer .bayes-name::before {
+  background: var(--lab-blue);
+}
+[data-lab="bayes"] .bayes-piece:nth-child(2),
+[data-lab="bayes"] .bayes-answer:nth-child(2) .bayes-name::before {
+  background: repeating-linear-gradient(135deg, var(--lab-hot) 0 3px, transparent 3px 5px),
+    color-mix(in srgb, var(--lab-hot) 24%, var(--lab-bg));
+}
+[data-lab="bayes"] .bayes-piece:nth-child(3),
+[data-lab="bayes"] .bayes-answer:nth-child(3) .bayes-name::before {
+  background: radial-gradient(var(--lab-bg) 1px, transparent 1.2px) 0 0 / 5px 5px var(--lab-muted);
+}
+[data-lab="bayes"] .bayes-answer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+[data-lab="bayes"] .bayes-name { font-size: 13px; }
+[data-lab="bayes"] .bayes-result { font-weight: 650; }
+[data-lab="bayes"] .bayes-controls,
+[data-lab="bayes"] .bayes-readout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+[data-lab="bayes"] .bayes-adjust,
+[data-lab="bayes"] .bayes-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+[data-lab="bayes"] .bayes-stepper {
+  display: grid;
+  grid-template-columns: 40px minmax(40px, auto) 40px;
+  align-items: center;
+  text-align: center;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--lab-line);
+}
+[data-lab="bayes"] .bayes-label,
+[data-lab="bayes"] .bayes-question { font-size: 14px; }
+[data-lab="bayes"] .bayes-value { font-weight: 650; }
+[data-lab="bayes"] .bayes-step {
+  font-size: 19px;
+  color: var(--lab-blue);
+}
+[data-lab="bayes"] .bayes-readout {
+  padding-block: 7px 2px;
+  border-top: 1px solid var(--lab-line);
+}
+[data-lab="bayes"] .bayes-pair + .bayes-pair { box-shadow: -1px 0 var(--lab-line); }
+[data-lab="bayes"] .bayes-equation { font-weight: 650; font-size: 17px; }
+[data-lab="bayes"] .bayes-pair:last-child .bayes-equation { color: var(--lab-blue); }
+@media (hover: hover) {
+  [data-lab="bayes"] button:not([aria-disabled="true"]):hover { background: var(--bayes-tint); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-lab="bayes"] .bayes-piece { transition: width 220ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-lab="bayes"] .bayes-body * { transition: none; }
+}
+@container bayes (max-width: 440px) {
+  [data-lab="bayes"] .bayes-aside::before { content: none; }
+  [data-lab="bayes"] .bayes-aside { margin-left: 14px; }
+  [data-lab="bayes"] .bayes-addition { display: none; }
+  [data-lab="bayes"] .bayes-batch,
+  [data-lab="bayes"] .bayes-note {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  [data-lab="bayes"] .bayes-note { margin-right: 0; }
+}
+@container bayes (max-width: 525px) {
+  [data-lab="bayes"] .bayes-adjust,
+  [data-lab="bayes"] .bayes-pair { flex-direction: column; gap: 3px; }
+  [data-lab="bayes"] .bayes-answer { flex-direction: column; gap: 0; }
+}
+@container bayes (max-width: 360px) {
+  [data-lab="bayes"] .bayes-body { font-size: 14px; }
+  [data-lab="bayes"] .bayes-title,
+  [data-lab="bayes"] .bayes-multiply,
+  [data-lab="bayes"] .bayes-label,
+  [data-lab="bayes"] .bayes-question,
+  [data-lab="bayes"] .bayes-probability { font-size: 13px; }
+  [data-lab="bayes"] .bayes-note,
+  [data-lab="bayes"] .bayes-hint,
+  [data-lab="bayes"] .bayes-instruction { font-size: 12px; }
+  [data-lab="bayes"] .bayes-prior { margin-left: 3px; }
+  [data-lab="bayes"] .bayes-equation { font-size: 14px; }
+}

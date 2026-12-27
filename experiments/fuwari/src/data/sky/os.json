@@ -1,0 +1,9 @@
+[
+  {"id": "pv", "slug": "semester/operating-systems/exercises/pv-操作", "label": "信号量与 PV 操作", "hook": "缓冲区已满，生产者先拿互斥锁再等空位，会把谁挡在外面？", "needs": {"deadlock": "用环路等待解释五个人都先拿左筷子时为什么会死锁"}},
+  {"id": "paging", "slug": "semester/operating-systems/exercises/分页与分段", "label": "分页与分段", "hook": "每页 4 KB，页号 3 映射到页框 7，逻辑地址 0x3A5C 的哪一部分保持不变？", "needs": {}},
+  {"id": "deadlock", "slug": "semester/operating-systems/exercises/死锁与银行家算法", "label": "死锁与银行家算法", "hook": "P1 的请求没超过可用资源，为什么还要在试分配后再找一遍安全序列？", "needs": {}},
+  {"id": "os-63", "slug": "semester/operating-systems/exercises/磁盘调度", "label": "磁盘调度", "hook": "C-SCAN 从 199 号柱面回到 0 号，这段路要算进寻道距离吗？", "needs": {}},
+  {"id": "os-64", "slug": "semester/operating-systems/exercises/进程调度算法", "label": "进程调度", "hook": "新进程只要 3 个时间单位，当前进程还剩 4 个，SRTF 会让谁先跑？", "needs": {}},
+  {"id": "replacement", "slug": "semester/operating-systems/exercises/页面置换算法", "label": "页面置换", "hook": "同一串页面请求，采用 FIFO 时为什么多给一个页框反而多缺一次页？", "needs": {"paging": "检查页框中有没有请求的页，若缺页且无空框才需要置换"}},
+  {"id": "os-69", "slug": "semester/operating-systems/review/补充题型与进阶考点", "label": "CPU 与 I/O 调度", "hook": "A 在第 80 毫秒完成 I/O，为什么正在运行的 C 要让出 CPU？", "needs": {"os-64": "按抢占式调度画甘特图，记下 C 被打断时还要运行多久"}}
+]

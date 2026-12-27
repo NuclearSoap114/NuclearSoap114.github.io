@@ -1,0 +1,12 @@
+[
+  {"id": "cpp-objects", "slug": "code/cpp-objects", "label": "对象与引用", "hook": "只改了一次半径，为什么打印出两个 10？", "needs": {}, "aliases": "C++ 类 对象 引用 Circle"},
+  {"id": "cpp-copy", "slug": "code/cpp-copy", "label": "复制与赋值", "hook": "等号左右都是同一种对象。什么时候多出一个对象，什么时候只是改了值？", "needs": {"cpp-objects": "分清多一个名字和多一份对象，再看等号左边的对象是否已经存在"}, "aliases": "C++ 构造函数 拷贝 析构"},
+  {"id": "cpp-slice", "slug": "code/cpp-slice", "label": "对象切片", "hook": "小黑过了生日。引用、指针和副本，谁还说它两岁？", "needs": {"cpp-copy": "先看赋值改了谁，再看复制成基类对象时保留了哪一部分"}, "aliases": "C++ 派生类 基类 继承"},
+  {"id": "cpp-virtual", "slug": "code/cpp-virtual", "label": "虚函数", "hook": "写了 virtual，为什么同一段程序会从「父子父」变成「父父父」？", "needs": {"cpp-slice": "把引用改成值时发生切片，调用看到的实际对象也变了"}, "aliases": "C++ 多态 虚函数 override"},
+  {"id": "qt-loop", "slug": "code/qt-loop", "label": "Qt 事件循环", "hook": "程序走到 exec() 这一行后，后面的代码什么时候才执行？", "needs": {}, "aliases": "Qt exec 应用程序"},
+  {"id": "disconnect", "slug": "code/disconnect", "label": "断开一个槽", "hook": "一个按钮连了两个槽。只关掉报名提示，怎么把日志留下？", "needs": {}, "aliases": "Qt 信号 槽 disconnect"},
+  {"id": "qt-events", "slug": "code/qt-events", "label": "事件的顺序", "hook": "先投递的事件，为什么要等到第二个事件处理完才出现？", "needs": {"qt-loop": "先找到开始处理排队事件的那一行，再推两个事件到达的顺序"}, "aliases": "Qt sendEvent postEvent"},
+  {"id": "sql-group", "slug": "code/sql-group", "label": "分组与计数", "hook": "把几行合成一组时，空值和根本没出现的行有什么区别？", "needs": {}, "aliases": "SQL COUNT WHERE GROUP BY NULL MySQL"},
+  {"id": "ranking", "slug": "code/ranking", "label": "并列排名", "hook": "图论榜单上两个 5 并列第一，紧接着的 4 排第几？", "needs": {"sql-group": "对比合并成一行的分组统计，窗口函数给分组里的每一行排名"}, "aliases": "SQL RANK 窗口函数 MySQL"},
+  {"id": "left-join", "slug": "code/left-join", "label": "左连接计数", "hook": "小何没做过练习，怎么报表上显示 1 次？", "needs": {"sql-group": "先看 COUNT(*) 和 COUNT(列) 各自数了什么，再找左连接补上的空值"}, "aliases": "SQL LEFT JOIN ON WHERE MySQL"}
+]

@@ -75,6 +75,8 @@
     if (phase === 'loading' || phase === 'playing') return;
     const id = ++serial;
     phase = 'loading';
+    replay.classList.remove('after-tour');
+    window.__blogSwarmTour = !!film && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     replay.hidden = true;
     prepareSound();
     let releaseEntrance;
@@ -82,7 +84,10 @@
     if (first) {
       entered = true;
       enter.disabled = true;
-      if (film) film.disabled = true;
+      if (film) {
+        history.replaceState({...history.state, bookOpen:true}, '');
+        film.disabled = true;
+      }
       mute.disabled = true;
       enter.querySelector('span').textContent = '正在准备…';
       gate.setAttribute('aria-busy', 'true');
@@ -103,7 +108,7 @@
       if (id !== serial) return;
       window.__blogSwarmManualStart = true;
       if (!window.__swarmRebuild) {
-        enginePromise ||= load('vendor/swarm-blog.js?v=8').catch(error => { enginePromise = null; throw error; });
+        enginePromise ||= load('vendor/swarm-blog.js?v=9').catch(error => { enginePromise = null; throw error; });
         await enginePromise;
       }
       if (id !== serial) return;
@@ -159,6 +164,7 @@
     // The alternate edition has its own layout and no film button.
     if (film) {
       const contacts = gate.querySelector('.welcome-contacts');
+      if (document.documentElement.classList.contains('skip-cover')) hideGate();
       contacts.before(gate.querySelector('.entry-actions'));
       status.before(contacts);
     }
@@ -199,6 +205,68 @@
         setTimeout(() => ctx.close().catch(() => {}), 1100);
       } catch (_) {}
     }
+    // Measure the two layouts once. Move each piece into the masthead
+    // independently, keeping the sun round and only one copy of the type.
+    async function foldCover(id) {
+      const root = document.documentElement;
+      const animations = [];
+      const playPart = (node, keys, options) => {
+        const a = node.animate(keys, options);
+        animations.push(a);
+        return a.finished.catch(() => {});
+      };
+      const move = {duration:670, easing:'cubic-bezier(.56,.025,.16,1)'};
+      const pairs = [
+        ['#welcome-title', '.home-title h1'],
+        ['.welcome-avatar', '.byline img'],
+        ['#welcome-description', '.home-title .signature'],
+        ...['.helios','.summit-peak','.summit-base','.summit-haze','.sky-marks'].map(name =>
+          ['.welcome-scene '+name, '#banner-wrapper '+name])
+      ];
+      try {
+        const controls = gate.querySelectorAll('.welcome-eyebrow,.entry-actions,.welcome-brand-note,.welcome-contacts,.welcome-sound');
+        await Promise.all(Array.from(controls, node => playPart(node, [{opacity:1},{opacity:0}], {duration:120,fill:'forwards'})));
+        if (id !== serial) return;
+        const bounds = pairs.map(([start,end]) => {
+          const before = gate.querySelector(start);
+          const after = document.querySelector(end);
+          if (!before || !after) return null;
+          const a = before.getBoundingClientRect(), b = after.getBoundingClientRect();
+          if (!a.width || !b.width || !b.height) return null;
+          const transform = getComputedStyle(after).transform;
+          const sx = a.width/b.width, sy = start==='#welcome-description' ? sx : a.height/b.height;
+          const offset = 'translate3d('+(a.left-b.left)+'px,'+(a.top-b.top)+'px,0) scale('+sx+','+sy+')';
+          return {node:after, from:(transform==='none'?'':transform+' ')+offset, to:transform};
+        }).filter(Boolean);
+        const banner = document.getElementById('banner-wrapper');
+        const rect = banner.getBoundingClientRect();
+        const drop = Math.max(0,innerHeight-rect.bottom);
+        root.classList.add('unfolding');
+        hideGate();
+        for (const {node,from,to} of bounds) {
+          playPart(node,[{transform:from},{transform:to}],move);
+        }
+        const finishing = playPart(banner,[
+          {clipPath:'inset(-'+rect.top+'px 0 -'+drop+'px)'},
+          {clipPath:'inset(0px 0 0px)'}
+        ],move);
+        for (const row of document.querySelectorAll('.home-feed > :not(.home-intro),.footer')) {
+          playPart(row,[{transform:'translateY('+drop+'px)'},{transform:'translateY(0px)'}],move);
+        }
+        for (const control of document.querySelectorAll('#navbar .site-links,#navbar .card-base > div.flex,.byline p,.cover-links')) {
+          playPart(control,[{opacity:0},{opacity:1}],{duration:265,delay:288,fill:'backwards'});
+        }
+        await finishing;
+      } finally {
+        for (const a of animations) a.cancel();
+        root.classList.remove('unfolding');
+        if (id===serial) {
+          hideGate();
+          phase = 'reading';
+          showReplay();
+        }
+      }
+    }
     async function openBook() {
       if (phase !== 'welcome') return;
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -206,7 +274,18 @@
       const id = ++serial;
       entered = true;
       phase = 'loading';
-      if (film) chime();
+      if (film) {
+        history.replaceState({...history.state, bookOpen:true}, '');
+        chime();
+      }
+      if (film && !reduced && gate.animate && document.querySelector('.home-title') && document.getElementById('banner-wrapper')) {
+        enter.disabled = mute.disabled = film.disabled = true;
+        await foldCover(id);
+        if (id !== serial) return;
+        const main = document.querySelector('main');
+        if (main) { main.tabIndex = -1; main.focus({preventScroll:true}); }
+        return;
+      }
       if (!reduced) {
         enter.disabled = mute.disabled = film.disabled = true;
         document.documentElement.classList.add('folio-entering');
@@ -270,6 +349,16 @@
       if (phase === 'loading') return skipPreparation();
       activeApp = null;
       if (phase === 'playing') phase = 'reading';
+      if (film && event.detail?.completed && window.scrollY > innerHeight / 2) {
+        replay.classList.add('after-tour');
+        const dock = () => {
+          if (window.scrollY < innerHeight / 2 || !replay.classList.contains('after-tour')) {
+            replay.classList.remove('after-tour');
+            window.removeEventListener('scroll', dock);
+          }
+        };
+        window.addEventListener('scroll', dock, {passive:true});
+      }
       showReplay(!!event.detail?.restoreFocus);
     });
   }
@@ -278,6 +367,7 @@
     bound = true;
     window.swup.hooks.on('visit:start', () => {
       document.documentElement.classList.remove('folio-entering');
+      replay.classList.remove('after-tour');
       navigating = true;serial++;replay.hidden = true;activeApp = null;
       closePreparedAudio();
       window.__swarmRebuild?.stop(false);

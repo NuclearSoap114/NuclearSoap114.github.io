@@ -1,0 +1,17 @@
+[
+  {"id": "arch-38", "slug": "semester/computer-organization/topics/数制、机器数、补码与浮点数", "label": "机器数与补码", "hook": "用 8 位补码算 127 + 1，为什么结果看起来是 −128？", "needs": {}},
+  {"id": "cache", "slug": "semester/computer-organization/topics/存储器基础与-cache", "label": "存储器与 Cache", "hook": "一片 16K × 8 位的芯片，为什么需要 14 根地址线和 8 根数据线？", "needs": {}, "aliases": "高速缓存"},
+  {"id": "arch-40", "slug": "semester/computer-organization/topics/存储系统设计与地址译码", "label": "字扩展与位扩展", "hook": "同样两片 8K × 8 的芯片，接成 8K × 16 和 16K × 8 有什么区别？", "needs": {"cache": "按芯片的存储单元数，算出片内寻址需要几根线", "arch-44": "对照 CPU 数据总线的宽度，判断几片芯片要并联"}},
+  {"id": "arch-41", "slug": "semester/computer-organization/topics/指令系统与寻址方式", "label": "指令格式与寻址", "hook": "取同一个操作数，为什么一次间接寻址比直接寻址多读一次主存？", "needs": {}},
+  {"id": "arch-42", "slug": "semester/computer-organization/topics/cpu-结构、寄存器与指令执行", "label": "寄存器与指令执行", "hook": "执行 ADD X 时，地址 X 和从主存读出的数分别送进哪个寄存器？", "needs": {"arch-41": "按直接寻址解释 X，才能写出先送地址再取数的步骤"}},
+  {"id": "arch-43", "slug": "semester/computer-organization/topics/控制器与微程序设计", "label": "微程序与微指令", "hook": "给 7 条互斥的微命令分配 3 位编码，剩下的一种编码用来做什么？", "needs": {"arch-42": "以取指时把 PC 的值送到 MAR 为例，找出所需的控制信号"}},
+  {"id": "arch-44", "slug": "semester/computer-organization/topics/总线与总线性能分析", "label": "总线周期与带宽", "hook": "32 位总线每拍传一次，频率为 50 MHz 时每秒能传多少字节？", "needs": {}},
+  {"id": "arch-45", "slug": "semester/computer-organization/topics/输入输出系统、中断与-dma", "label": "中断与 DMA", "hook": "用 DMA 把整块数据从磁盘搬到主存，CPU 还要做哪些事？", "needs": {"arch-44": "看谁拿到总线控制权，就能判断谁在向主存传数据"}},
+  {"id": "arch-117", "slug": "semester/computer-organization/notes/cpu-与指令周期", "label": "指令周期与断点", "hook": "把中断服务程序的入口地址写入 PC 前，为什么要先把原来的 PC 值压栈？", "needs": {"arch-42": "取指后 PC 指向下一条指令，响应中断时要保存这个地址"}},
+  {"id": "arch-118", "slug": "semester/computer-organization/notes/cache-映射方式", "label": "Cache 映射", "hook": "64 行 Cache 从直接映射改成四路组相联，索引会少几位？", "needs": {"cache": "先用容量和块大小算出总行数，再按相联度分组"}},
+  {"id": "arch-119", "slug": "semester/computer-organization/notes/io-方式与中断", "label": "DMA 计时与中断返回", "hook": "每秒传 200 万字节，每字节占用总线 40 纳秒，DMA 占去了多少时间？", "needs": {"arch-45": "按周期窃取的规则，把每次传送折算成占用总线的时间", "arch-117": "画中断返回流程时，要把栈中保存的断点送回 PC"}},
+  {"id": "arch-120", "slug": "semester/computer-organization/notes/存储器与-3-8-译码器", "label": "3-8 译码器片选", "hook": "16 位地址的高两位为 00，接着三位为 001，选中的 2 KB 芯片覆盖哪段地址？", "needs": {"arch-40": "固定用于片选的高位，再把片内地址分别填成全零和全一"}},
+  {"id": "arch-121", "slug": "semester/computer-organization/notes/总线波形图", "label": "总线时序波形", "hook": "全互锁异步通信传完数据后，请求信号和应答信号谁先撤销？", "needs": {"arch-44": "区分时钟定时和握手应答，才能标出数据何时有效"}},
+  {"id": "arch-122", "slug": "semester/computer-organization/notes/指令寻址方式", "label": "有效地址计算", "hook": "变址寄存器的值为 1000H，形式地址为 20H，该去哪里读操作数？", "needs": {"arch-41": "区分形式地址和操作数，按寻址方式列出有效地址公式"}},
+  {"id": "arch-124", "slug": "semester/computer-organization/notes/运算方法", "label": "IEEE 754 编码", "hook": "把 −12.625 写成单精度浮点数，阶码为什么是 130？", "needs": {"arch-38": "先将二进制数规格化，读出真指数后再加上阶码偏置"}}
+]

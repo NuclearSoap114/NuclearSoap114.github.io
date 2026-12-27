@@ -1656,14 +1656,14 @@
 <div class="rulers"></div>
 <div class="hud">
   <div class="dots"></div>
-  <div class="txt"><span class="status">Scanning page…</span></div>
+  <div class="txt"><span class="status">正在准备…</span></div>
   <div class="bar"><i></i></div>
-  <button data-a="tour" title="Auto-scroll while the swarm builds">Tour</button>
-  <button data-a="speed" title="Build speed">1×</button>
+  <button data-a="tour" title="自动滚动页面">自动滚动</button>
+  <button data-a="speed" title="播放速度">1×</button>
   <button data-a="sound" class="snd" title="Sound (M)"></button>
   <button data-a="live" class="pri" hidden title="Fade back to the real page">Go live</button>
   <button data-a="replay" hidden title="Wipe and rebuild again">Replay</button>
-  <button data-a="close" class="x" title="Exit (Esc)">✕</button>
+  <button data-a="close" class="x" aria-label="退出动画" title="退出动画 (Esc)">✕</button>
 </div>`;
       const $ = (s) => root.querySelector(s);
       this.bg = $(".bg");
@@ -3496,7 +3496,7 @@
     constructor() {
       this.dead = false;
       this.t0 = performance.now();
-      this.tour = false;
+      this.tour = Boolean(window.__blogSwarmTour);
       this.tourV = 0;
       this.tourAcc = 0;
       this.speeds = [1, 2, 3];
@@ -3536,6 +3536,7 @@
       this.engine.onStart = () => this.view.intro.classList.add("gone");
       this.engine.onComplete = () => this.onComplete();
       this.bind();
+      this.renderTourBtn();
       this.last = performance.now();
       this.raf = requestAnimationFrame((t) => this.frame(t));
       await nextFrame();
@@ -3654,8 +3655,7 @@
         else if (a === "replay") restart();
         else if (a === "tour") {
           this.tour = !this.tour;
-          b.classList.toggle("on", this.tour);
-          b.textContent = this.tour ? "Touring" : "Tour";
+          this.renderTourBtn();
           if (this.tour) this.engine.start();
         } else if (a === "sound") {
           if (this.sfx.on && this.sfx.blocked) this.sfx.resume();
@@ -3675,6 +3675,14 @@
       setTimeout(() => this.renderSoundBtn(), 80);
     }
 
+    renderTourBtn() {
+      const b = this.view.root.querySelector('[data-a="tour"]');
+      b.classList.toggle("on", this.tour);
+      b.setAttribute("aria-pressed", String(this.tour));
+      b.textContent = "自动滚动";
+      b.title = this.tour ? "暂停自动滚动" : "开启自动滚动";
+    }
+
     renderSoundBtn() {
       const b = this.view.root.querySelector('[data-a="sound"]');
       if (!b || !this.sfx) return;
@@ -3686,7 +3694,7 @@
       b.classList.toggle("tap", tap);
       const waves = '<path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8"/>';
       const mute = '<path d="M11 6l4 4M15 6l-4 4"/>';
-      b.innerHTML = `${SPK_ICON}${key === "off" ? mute : waves}</svg>${tap ? "<span>Tap for sound</span>" : ""}`;
+      b.innerHTML = `${SPK_ICON}${key === "off" ? mute : waves}</svg>${tap ? "<span>点按开启</span>" : ""}`;
       b.title = key === "off" ? "开启声音 (M)" : tap ? "点击页面启用声音" : "关闭声音 (M)";
       b.setAttribute("aria-label", b.title);
       b.setAttribute("aria-pressed", String(this.sfx.on));
@@ -3740,13 +3748,13 @@
       const total = E.tasks.length;
       const done = E.doneCount;
       if (this.complete) return;
-      if (!E.started) v.status.innerHTML = `<b>${E.cursors.length}</b> agents ready<span class="sep"></span>${total.toLocaleString()} layers`;
+      if (!E.started) v.status.innerHTML = `<b>${E.cursors.length}</b> 个光标<span class="sep"></span>${total.toLocaleString()} 层`;
       else {
         const pend = E.tasks.length - done;
         const below = E.tasks.some((t) => t.state === "wait" && t.layer === "world" && t.gate > E.frontier);
         v.status.innerHTML =
-          `<b>${workers}</b> agents<span class="sep"></span><b>${done.toLocaleString()}</b> / ${total.toLocaleString()} layers` +
-          (below && pend && !this.tour && E.backlog() === 0 ? `<span class="sep"></span>scroll to keep building` : "");
+          `<b>${workers}</b> 个光标<span class="sep"></span><b>${done.toLocaleString()}</b> / ${total.toLocaleString()} 层` +
+          (below && pend && !this.tour && E.backlog() === 0 ? `<span class="sep"></span>向下滚动继续` : "");
       }
       v.barFill.style.width = total ? `${(done / total) * 100}%` : "0%";
       const busy = E.cursors.filter((c) => c.task).slice(-5);
