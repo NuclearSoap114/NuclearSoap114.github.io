@@ -10,7 +10,7 @@
 
 - [算法与竞赛](https://nuclearsoap114.github.io/stars/?area=algo) 把数据结构和算法放在同一张图上。
 - [迷宫 BFS](https://nuclearsoap114.github.io/stars/?star=maze&order=1) 展示如何从目标倒查先修。沿这条路线进入文章，文末的“接着读”会保留目标。
-- [算法路线](https://nuclearsoap114.github.io/algorithm/) 按章节排列。每章有一道自测和两道外站练习。手动勾选的已读记录保存在当前浏览器的本地存储里。
+- [算法路线](https://nuclearsoap114.github.io/algorithm/) 按章节排列。每章有一道自测和两道外站练习。点序号或文末按钮标记已读。再次打开路线时，页首的“上次标记”会带你回到最近勾选的那篇。进度只保存在当前浏览器。
 
 ## 本地运行
 
@@ -36,7 +36,7 @@ npm run preview
 | 站点信息、菜单、关于页 | `config.ts`、`content/spec/about.md` |
 | 欢迎页与动画 | `components/WelcomeGate.astro`、`styles/welcome.css`、`../public/swarm-loader.js` |
 | 首页排版与星点布局 | `pages/index.astro`、`components/BookAtlas.astro`、`scripts/star-layout.ts` |
-| 学科、专题及标题别名 | `data/shelves.ts`、`data/sky/*.json`、`utils/note-search.ts` |
+| 学科、专题及标题别名 | `data/shelves.ts`、`data/sky/*.json`、`utils/atlas.ts`、`utils/lesson-terms.ts` |
 | 章节、章末自测和练习 | `data/course.json`、`data/checkpoints.json`、`data/drills.json` |
 | 文章内演算 | `data/activities.ts`、`labs/`、`components/StudyLab.astro` |
 | 博客记录和其他文章 | `content/posts/`，格式见 `markdown-extended.md` |

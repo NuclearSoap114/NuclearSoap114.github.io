@@ -26,10 +26,10 @@ const { directNote = false } = Astro.props;
           <span data-fuwari-only class="level-bars">{[1,2,3,4,5].map(i=><i style={'--n:'+i}/>)}</span>
           <span class="welcome-switch" aria-hidden="true"></span>
         </label>
-        <div class="entry-actions">
-        <button id="welcome-enter" class="welcome-enter" type="button"><span>进入博客</span><Icon name="material-symbols:arrow-forward-rounded" /></button>
+        <form class="entry-actions" action="/" method="get" data-no-swup>
+        <button id="welcome-enter" class="welcome-enter" type="submit" name="home" value="1"><span>进入博客</span><Icon name="material-symbols:arrow-forward-rounded" /></button>
         <button id="welcome-film" type="button" data-fuwari-only><Icon name="material-symbols:play-arrow-rounded"/>光标搭建动画</button>
-        </div>
+        </form>
         <p id="welcome-status" class="welcome-status" role="status" aria-live="polite"></p>
       </div>
       <div class="welcome-art" aria-hidden="true">

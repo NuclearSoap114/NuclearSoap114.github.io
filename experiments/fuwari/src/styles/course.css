@@ -14,7 +14,13 @@
 .course-desk h1 {font-size:clamp(52px,5.2vw,82px);line-height:1.17;font-weight:740;letter-spacing:-.055em;margin-left:-.04em}
 .course-desk h1 span {display:inline-block;width:.21em;height:.21em;background:var(--accent);border-radius:50%;margin-left:.12em}
 .course-desk p {margin-top:21px;font-size:clamp(16px,1.3vw,19px);line-height:1.85;max-width:30em;text-wrap:pretty}
-.course-keys {display:flex;align-items:center;gap:26px;font-size:14px;margin-top:10px}
+.course-desk .course-help {display:block;text-wrap:pretty}
+.course-desk [data-resume]:not([hidden]) {display:flex;align-items:center;gap:.5em;width:fit-content;max-width:100%;color:var(--blue)}
+.course-desk [data-resume] span {flex:none;font-size:.86em;color:var(--mute)}
+.course-desk [data-resume] strong {font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.course-desk [data-resume] svg {height:1em;width:1em;flex:none}
+.course-desk [data-resume]:hover strong {text-decoration:underline;text-underline-offset:4px}
+.course-keys {display:flex;align-items:center;flex-wrap:wrap;gap:0 clamp(15px,2vw,26px);font-size:14px;margin-top:10px}
 .course-keys span {color:var(--mute)}
 .course-keys a,.algorithm-course .course-home {display:inline-flex;align-items:center;gap:7px;color:var(--blue);font-weight:600;min-height:44px}
 .course-keys svg,.course-home svg {height:19px;width:19px}
@@ -58,7 +64,9 @@
 .lesson-done[aria-pressed=true] span {visibility:hidden}
 .unit-read {display:block;min-width:0;padding:19px 0}
 .unit-read strong {display:block;font-size:clamp(17px,1.35vw,21px);font-weight:630;letter-spacing:-.01em;text-wrap:pretty;line-height:1.55}
-.unit-read i {display:inline-block;width:14px;height:14px;background:var(--accent);clip-path:polygon(41% 0,59% 0,59% 29%,79% 9%,92% 22%,72% 41%,100% 41%,100% 59%,72% 59%,92% 79%,79% 92%,59% 72%,59% 100%,41% 100%,41% 72%,21% 92%,8% 79%,28% 59%,0 59%,0 41%,28% 41%,8% 22%,21% 9%,41% 29%);margin-left:.6em}
+.course-lab i,.unit-read i {display:inline-block;width:14px;height:14px;background:var(--accent);clip-path:polygon(41% 0,59% 0,59% 29%,79% 9%,92% 22%,72% 41%,100% 41%,100% 59%,72% 59%,92% 79%,79% 92%,59% 72%,59% 100%,41% 100%,41% 72%,21% 92%,8% 79%,28% 59%,0 59%,0 41%,28% 41%,8% 22%,21% 9%,41% 29%);margin-left:.6em}
+.course-lab {display:inline-flex;align-items:center;gap:6px}
+.course-lab i {margin:0;width:1em;height:1em}
 .unit-read small {display:block;font-size:15px;font-weight:400;color:var(--mute);margin-top:4px;line-height:1.65;text-wrap:pretty}
 .unit-graph svg {width:24px;height:18px}
 .checkpoint {margin-top:10px}
@@ -87,7 +95,7 @@
  .course-desk {display:block;position:relative;padding-top:3px;padding-bottom:15px}
  .course-desk h1{font-size:clamp(34px,8.9vw,49px)}
  .course-desk p {margin:22px 0 0;font-size:15px;max-width:none}
- .course-keys {font-size:13px;margin-top:3px;gap:22px}
+ .course-keys {font-size:13px;margin-top:3px;gap:0 clamp(10px,4vw,22px)}
  .sort-print {width:min(36vw,162px);position:absolute;top:-2px;right:0}
  .sort-print button {min-height:44px}
  .sort-print button>span {display:none}

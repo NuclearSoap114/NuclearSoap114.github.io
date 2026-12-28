@@ -1,8 +1,9 @@
 import {subjects,shelves,bookKey,fullMap,type Shelf,type Entry} from '../data/shelves'
+import {lessonSearch} from '../utils/lesson-terms'
 import {Topics} from './zoom-names'
 import {LensNames} from './in-ink'
 import {geometry,readingPage,titleWidth,arc,type TextBox} from './reading-layout'
-import {drawPage,magnify,type Caption,type Vec,type Page} from './star-layout'
+import {drawPage,magnify,fitMarks,type Caption,type Vec,type Page} from './star-layout'
 import {skyLink,type Lesson} from '../data/fields'
 
 const make = <T extends keyof HTMLElementTagNameMap>(tag:T, text='', cls='') => {
@@ -12,7 +13,6 @@ const make = <T extends keyof HTMLElementTagNameMap>(tag:T, text='', cls='') => 
   return node
 }
 const graphic = <T extends keyof SVGElementTagNameMap>(tag:T) => document.createElementNS('http://www.w3.org/2000/svg',tag)
-const normalize = (s:string)=>s.normalize('NFKC').toLowerCase().replace(/[\s、·]+/g,'')
 const narrow = matchMedia('(max-width:760px), (max-height:520px) and (orientation:landscape)')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const realMouse = matchMedia('(any-hover:hover) and (any-pointer:fine)')
@@ -96,6 +96,13 @@ class BookAtlas extends HTMLElement {
           const caption=note.title==='TCP 协议'?note.title+' · '+(note.id==='tcp'?'首部字段':'时序习题'):note.title
           const link=make('a',caption,'title-link')
           link.href=articleUrl(note)
+          if(note.practice){
+            const icon=make('i','','lab-symbol')
+            icon.setAttribute('role','img')
+            icon.setAttribute('aria-label','动手算')
+            icon.title='动手算'
+            link.append(icon)
+          }
           row.append(link)
           if(note.parents.length || note.after.length) {
             const more=make('a','','trail-link')
@@ -116,6 +123,22 @@ class BookAtlas extends HTMLElement {
           across.onclick=()=>{
             change(area,'')
             input.focus({preventScroll:true})
+          }
+          empty.append(across)
+        }
+        if(query){
+          const across=make('button',inHome?'搜全站正文':'在所有学科中查找')
+          across.type='button'
+          across.onclick=event=>{
+            event.stopPropagation()
+            // Keep the query in memory. Do not send the search text in a URL.
+            const handled=!window.dispatchEvent(new CustomEvent('notebook:search',{
+              detail:query,cancelable:true
+            }))
+            if(!handled){
+              across.textContent='前往笔记目录'
+              across.onclick=()=>location.assign('/notes/')
+            }
           }
           empty.append(across)
         }
@@ -175,13 +198,13 @@ class BookAtlas extends HTMLElement {
     const brighten=(key:string,id='',lane='')=>{
       if(active===key && peer===id && focusLane===lane)return
       active=key;peer=id;focusLane=lane
+      const n=catalogue.get(id)
+      const related = new Set(n?[...n.parents,...n.after,id]:[])
       if(!area && mouseIn) {
-        topics.show(page,key,pointer)
+        topics.show(page,key,pointer,related,target,aim)
         topics.emphasize(lane,id)
       }else topics.clear()
       this.toggleAttribute('data-looking',!!key)
-      const n=catalogue.get(id)
-      const related = new Set(n?[...n.parents,...n.after,id]:[])
       for (const [i,p] of page.pins.entries()){
         const dot=points[i]
         const near=related.has(p.note.id)
@@ -249,11 +272,14 @@ class BookAtlas extends HTMLElement {
       const coords=projected
       // Most of the sky sits outside the lens and can keep its SVG state.
       const changed=new Set<string>()
-      for (let i=0;i<page.pins.length;i++){
-        const p=page.pins[i]
+      const frame=page.pins.map(p=>{
         const last=origin.get(p.note.id)
         const xy=last&&mix<1 ? {x:last.x+(p.x-last.x)*mix,y:last.y+(p.y-last.y)*mix} : p
-        const v=zoom?magnify(xy,cursor,zoom,page):{x:xy.x,y:xy.y,k:1}
+        return zoom?magnify(xy,cursor,zoom,page):{x:xy.x,y:xy.y,k:1}
+      })
+      if(zoom && !named)fitMarks(page,frame)
+      for (let i=0;i<page.pins.length;i++){
+        const p=page.pins[i],v=frame[i]
         const drawn=coords.get(p.note.id)
         if(drawn && drawn.x===v.x && drawn.y===v.y && drawn.k===v.k)continue
         coords.set(p.note.id,v)
@@ -270,8 +296,8 @@ class BookAtlas extends HTMLElement {
         paths[i].setAttribute('d','M'+a.x.toFixed(2)+' '+a.y.toFixed(2)+'L'+b.x.toFixed(2)+' '+b.y.toFixed(2))
       }
       tipFor(peer)
-      if(!overName){
-        if(!named && mouseIn && (area||focusLane||peer) && (zoom>.4||reduced.matches))names.draw(t,page,coords,pointer??cursor,active,peer,focusLane,topics.boxes)
+      if(!overName&&!holding){
+        if(!named && mouseIn && (area||focusLane||peer) && (peer||zoom>.4||reduced.matches))names.draw(t,page,coords,pointer??cursor,active,peer,focusLane,topics.boxes)
         else names.clear()
       }
       moving=progress<1
@@ -313,6 +339,11 @@ class BookAtlas extends HTMLElement {
       names.clear()
       tip.hidden=true
       const old=page
+      // Measure interactive captions only after releasing the static directory layout.
+      if(!this.hasAttribute('data-ready')){
+        for(const link of areaTags)link.setAttribute('href',fullMap(link.dataset.area as Shelf))
+        this.setAttribute('data-ready','')
+      }
       const bounds:Caption[]=buttons.map(b=>({
         key:b.dataset.area??b.dataset.lane!,w:b.offsetWidth,h:b.offsetHeight,x:0,y:0
       }))
@@ -349,16 +380,15 @@ class BookAtlas extends HTMLElement {
       }
       setInk()
       request()
-      this.setAttribute('data-ready','')
     }
     const update=(animate=true)=>{
       const scoped=!!area
       this.toggleAttribute('data-focused',scoped)
       region=area?items.filter(n=>n.area===area):items
-      const words=query.split(/\s+/).filter(Boolean).map(normalize)
+      const matches=lessonSearch(query)
       const lanes=new Set(region.map(n=>n.lane))
       if(!lanes.has(group))group=''
-      shown=region.filter(n=>(!group||group===n.lane)&&words.every(q=>normalize(n.title+n.label+n.section+n.lane+n.aliases).includes(q)))
+      shown=region.filter(n=>(!group||group===n.lane)&&matches([n.title,n.label,n.section,n.lane,n.aliases].join(' ')))
       named=!!area&&!!shown.length&&(!!group||!!query||lanes.size===1)&&shown.length<=22
       this.toggleAttribute('data-part',named)
       find('.mouse-hint').textContent=!shown.length?'换个关键词试试':named?'点篇名阅读，点相连的星看先修':area?'点专题放大，点篇名阅读':'移近看专题，点学科放大'
@@ -457,7 +487,7 @@ class BookAtlas extends HTMLElement {
       const now=performance.now()
       const finger={x:e.clientX,y:e.clientY}
       clearTimeout(delay)
-      if(!resume&&!named&&!over&&mouseIn&&lastMove&&(holding||now-lastMove>100)&&names.approaches(settled,finger)){
+      if(!resume&&!named&&!over&&mouseIn&&lastMove&&(holding||overName||now-lastMove>100)&&names.approaches(settled,finger)){
         holding=true
         delay=window.setTimeout(()=>move(e,true),210)
         return
@@ -480,7 +510,9 @@ class BookAtlas extends HTMLElement {
       const hit=noteAt(pointer)
       if(!hit.p)return
       const label=pointed.closest<HTMLElement>('[data-area],[data-lane]')
-      target=hit.d<9?{x:hit.p.x,y:hit.p.y}:{x,y}
+      // Snap across the entire clickable disc. Even its outermost pixel
+      // should stay over the same note when the lens has finished moving.
+      target=hit.d<pointRadius()?{x:hit.p.x,y:hit.p.y}:{x,y}
       if(!mouseIn)cursor={...target}
       mouseIn=true
       if(named){
@@ -497,7 +529,8 @@ class BookAtlas extends HTMLElement {
       aim=reduced.matches||!key?0:direct&&!area?.33:1
       const body=!picked&&hit.d<pointRadius()?hit.p.note.id:''
       const mark = projected.get(hit.p.note.id)
-      if(body && mark && zoom>0 && Math.hypot(mark.x-hit.p.x,mark.y-hit.p.y)>2) {
+      if(body && mark && zoom>0 && (Math.hypot(mark.x-hit.p.x,mark.y-hit.p.y)>2 ||
+          Math.hypot(x-hit.p.x,y-hit.p.y)>=pointRadius()-.1)) {
         // Catch an enlarged neighbour where the reader aimed. If we centre
         // the lens again now, the selected star runs away from the pointer.
         target={...cursor}

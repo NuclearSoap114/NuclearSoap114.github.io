@@ -56,6 +56,7 @@
 
 .note-reading table { display:block;max-width:100%;overflow-x:auto; }.note-reading th,.note-reading td { min-width:88px; }.note-reading .katex-display { max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:6px; }
 note-directory { display:block; }
+#notebook-index:not([data-ready]) :is(.notes-filter,#notes-toggle,#topic-options,#category-options,#tag-options){display:none!important}
 
 .note-reading .note-anchor { height:0;scroll-margin-top:100px; }.note-reading hr { margin:1.75em 0; }.note-reading h2 { margin-top:1.8em; }
 

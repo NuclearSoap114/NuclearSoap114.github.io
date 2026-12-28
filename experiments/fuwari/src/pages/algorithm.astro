@@ -23,9 +23,13 @@ const pad=(n:number)=>String(n).padStart(2,'0')
   <header class="course-desk">
    <div>
     <h1>算法路线<span aria-hidden="true"></span></h1>
-    <p>刚开始学，从第一章往下读。卡在某一道题，点篇名旁的分支图，可以倒着找缺的那一步。</p>
+    <p><span data-course-start>刚开始学，从第一章往下读。</span>
+     <a data-resume hidden><span>上次标记</span><strong></strong><Icon name="material-symbols:arrow-downward-rounded"/></a>
+     <span class="course-help">卡住了，点篇名右边的分支图查先修。</span>
+    </p>
     <div class="course-keys">
      <span>{parts.length} 章 · {sequence.length} 篇</span>
+     <span class="course-lab"><i aria-hidden="true"></i>动手算</span>
      <a href="/stars/?area=algo">算法星图 <Icon name="material-symbols:arrow-outward-rounded"/></a>
     </div>
    </div>
@@ -64,7 +68,7 @@ const pad=(n:number)=>String(n).padStart(2,'0')
         <span>{pad(j+1)}</span>
         <Icon name="material-symbols:check-rounded"/>
        </button>
-       <a class="unit-read" href={n.url}><strong>{n.title}{exercises.includes(n.id)&&<i aria-label="动手算" title="动手算"></i>}</strong>
+       <a class="unit-read" href={n.url}><strong>{n.title}{exercises.includes(n.id)&&<i role="img" aria-label="动手算" title="动手算"></i>}</strong>
         {n.hook&&<small>{n.hook}</small>}
        </a>
        {(Object.keys(n.needs).length||n.after.length)>0&&<a class="unit-graph" href={skyLink(n.id)} aria-label={n.label+'的先修与后续'} title="查看先修与后续">
@@ -92,7 +96,7 @@ const pad=(n:number)=>String(n).padStart(2,'0')
    )}
    <footer id="sources">
     <h2>关于这条路线</h2>
-    <p>章节顺序方便从头读，同章的两篇也可以只挑一篇。星图里的箭头表示这篇确实用到了另一篇的做法。圆圈内的序号可以点，勾选结果只保存在当前浏览器。</p>
+    <p>章节顺序方便从头读，同章的两篇也可以只挑一篇。星图里的箭头表示这篇确实用到了另一篇的做法。点序号标记已读，再点一次就能取消。勾选只保存在当前浏览器。下次打开路线，点页首的“上次标记”就能回到最近勾选的那一篇。</p>
     <p>选题参考 <a href="https://oi-wiki.org/contest/roadmap/" target="_blank" rel="noopener noreferrer">OI Wiki 学习路线 ↗</a>，结合博客里的题解重新编排。补写的文章在文内列出具体参考页。每章有一道练习和一道进阶题，链接会打开 AtCoder 或 CSES 的英文原题。新文章的程序按 C++17 编写。旧集训笔记里见到 <code>&lt;bits/stdc++.h&gt;</code>，可以用 GNU C++17 编译。Mac 自带的编译器一般没有这个头文件，要换成实际用到的标准头文件。</p>
     <a class="course-home" href="/?home"><Icon name="material-symbols:arrow-back-rounded"/>返回首页</a>
    </footer>

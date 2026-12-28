@@ -1,6 +1,7 @@
 import {shelves,shelfOf,fullMap,lane,type Shelf} from '../data/shelves'
 import { fields, skies, skyLink, type Lesson } from '../data/fields'
 import { lineage } from '../utils/order'
+import { lessonSearch } from '../utils/lesson-terms'
 import { fieldSky, nearSky, renderChart } from './constellations'
 
 const el = <T extends HTMLElement=HTMLElement>(id: string) => document.getElementById(id) as T
@@ -188,13 +189,12 @@ function showLesson(node:Lesson, record=true, end?:Lesson) {
   })
 }
 
-const normalize = (s:string) => s.normalize('NFKC').toLowerCase().replace(/[\s·、，/:：-]/gu,'')
-const searchable = new Map(lessons.map(n=>[n.id,normalize([
+const searchable = new Map(lessons.map(n=>[n.id,[
   n.title,n.label,n.section,n.aliases,n.subject,fields[n.field],skyFor(n).name,n.hook,lane(n),shelves[shelfOf(n)]
-].join(' '))]))
+].join(' ')]))
 function fillList() {
   const route = mode === 'route'
-  const words = query.value.trim().split(/\s+/).map(normalize).filter(Boolean)
+  const matches = lessonSearch(query.value)
   const family = route ? lineage(routeFor,index) : new Set<string>()
   const branch = route && routeFor!==goal
   const panel = document.createDocumentFragment()
@@ -232,7 +232,7 @@ function fillList() {
   }
   for (const n of lessons) {
     if (route ? !family.has(n.id) : (filter && shelfOf(n)!==filter) ||
-        !words.every(q=>searchable.get(n.id)!.includes(q))) continue
+        !matches(searchable.get(n.id)!)) continue
     count++
     if (previous !== n.level) {
       previous=n.level
@@ -539,6 +539,16 @@ window.addEventListener('popstate',e=>{
   if(panorama.open) panorama.close()
   restore()
 })
+window.addEventListener('notebook:search',event=>{
+  const value=(event as CustomEvent).detail
+  if(typeof value!=='string'||!value.trim())return
+  event.preventDefault()
+  query.value=value
+  filter=''
+  resultPosition=0
+  openList('all')
+})
+document.documentElement.classList.add('sky-ready')
 const target = new URLSearchParams(location.search).get('star')
 if(!target && history.state?.openListOnReturn?.mode==='all') resumeList(history.state.openListOnReturn)
 else if(target && index.has(target)) restore()

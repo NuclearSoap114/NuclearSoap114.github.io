@@ -190,6 +190,19 @@ $: notice =
 		: "");
 
 onMount(() => {
+	const fromShelf = (event: Event) => {
+		const value = (event as CustomEvent).detail;
+		if (typeof value !== "string" || !value.trim()) return;
+		event.preventDefault();
+		keyword = value;
+		composing = false;
+		const input = desktopInput.getClientRects().length ? desktopInput : mobileInput;
+		input.value = value;
+		panel.classList.remove(closedClass);
+		window.scrollTo({ top: 0, behavior: "instant" });
+		input.focus({ preventScroll: true });
+	};
+	window.addEventListener("notebook:search", fromShelf);
 	// Layout also closes the panel on outside clicks and navigation.
 	const observer = new MutationObserver(() => {
 		expanded = !panel.classList.contains(closedClass);
@@ -200,6 +213,7 @@ onMount(() => {
 		requestId++;
 		clearTimeout(debounce);
 		observer.disconnect();
+		window.removeEventListener("notebook:search", fromShelf);
 	};
 });
 </script>

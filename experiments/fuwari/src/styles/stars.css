@@ -317,6 +317,12 @@ body:has(dialog[open]) {overflow:hidden}
   ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*),*,*::before,*::after {animation:none!important;transition:none!important}
 }
 
+:root:not(.sky-ready) :is(#find,#explore,.sky-footer,#back-shelf),
+:root.sky-ready #sky-wait,:root:not(.reading-star) #sky-wait {display:none}
+#sky-wait {padding:1.5rem 0;max-width:38em;margin:0}
+#sky-wait h1 {color:var(--ink);font-weight:680;font-size:clamp(28px,4vw,48px);line-height:1.35;margin:1em 0 .5em}
+#sky-wait p {margin-top:1em;line-height:1.8}
+#sky-wait a {text-decoration:underline;text-underline-offset:4px}
 :root:not(.reading-star) :is(#explore,.sky-footer,#skies,.identity>span),
 :root.reading-star #sky-overview {display:none}
 :root:not(.reading-star) .sky-header {border-bottom:1px solid var(--hair)}

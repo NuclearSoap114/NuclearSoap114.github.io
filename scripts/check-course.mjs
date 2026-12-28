@@ -2,7 +2,9 @@
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { geometry, readingPage } from '../experiments/fuwari/src/scripts/reading-layout.ts'
-import { drawPage, magnify } from '../experiments/fuwari/src/scripts/star-layout.ts'
+import { lessonSearch } from '../experiments/fuwari/src/utils/lesson-terms.ts'
+import { findTitles } from '../experiments/fuwari/src/utils/note-search.ts'
+import { drawPage, fitMarks, magnify } from '../experiments/fuwari/src/scripts/star-layout.ts'
 
 const read=path=>readFileSync(path,'utf8')
 const course=JSON.parse(read('experiments/fuwari/src/data/course.json'))
@@ -17,6 +19,18 @@ assert.deepEqual(headers,points.map(({id,url,title,label,aliases,section,lane,or
   ({id,url,title,label,aliases,section,lane,order})),'Search and atlas disagree')
 const ids=new Map(stars.map(n=>[n.id,n]))
 const articles=new Set(points.map(p=>p.url))
+for (const [q,id] of [
+  ['网络流','flow'],['深度优先搜索','graph'],['01背包','knapsack'],['0-1 背包','knapsack'],
+  ['ＢＩＴ','bit-tree'],['读入输出','read-loop'],['A*','astar'],['C++','read-loop']
+]) {
+  const match=lessonSearch(q)
+  const point=points.find(n=>n.id===id)
+  assert(match([point.title,point.label,point.section,point.lane,point.aliases].join(' ')), 'Shelf search lost '+q)
+  assert(findTitles(headers,q).some(hit=>hit.url===point.url),'Title search lost '+q)
+}
+for (const [term,other] of [['DP','UDP'],['BIT','bitmask'],['ST','s-t']]) {
+  assert(!lessonSearch(term)(other),term+' should not match '+other)
+}
 const same=(a,b,why)=>assert.deepEqual([...a].sort(),[...b].sort(),why)
 const rows=[...index.matchAll(/<a class="notes-row"[^]*?href="([^"]+)"/g)].map(m=>m[1])
 assert.equal(rows.length,points.length,'The home map must include every public note')
@@ -93,13 +107,28 @@ for(const [w,h] of [[280,313],[350,467],[528,168],[760,600],[1032,340],[1288,462
   }
   assert.equal(sheet.pins.length,points.length)
   assert.equal(sheet.links.length,stars.reduce((sum,n)=>sum+n.after.length,0))
-  for(const mouse of [{x:0,y:0},{x:w/2,y:h/2},{x:w,y:h}]){
+  // Test both directions. The incoming node can be under a fixed heading
+  // even if the initial map and every outgoing node look correct.
+  for(const {start,end} of sheet.links){
+    for(const [from,to] of [[start,end],[end,start]]){
+      const {x,y}=magnify(to,from,1,sheet)
+      assert(!labels.some(box=>Math.abs(x-box.x)<box.w/2&&Math.abs(y-box.y)<box.h/2),
+        'Lens hid '+to.note.id+' when pointing at '+from.note.id+' at '+w)
+    }
+  }
+  for(const mouse of [{x:0,y:0},{x:w/2,y:h/2},{x:w,y:h},...sheet.pins.filter(p=>p.note.id==='lca'||p.note.id==='graph')]){
     const fixed=magnify(mouse,mouse,1,sheet)
     assert.equal(fixed.x,mouse.x)
     assert.equal(fixed.y,mouse.y)
-    for(const p of sheet.pins){
-      const {x,y,k}=magnify(p,mouse,1,sheet)
-      assert(x>=0&&y>=0&&x<=w&&y<=h&&k>=1,'Lost point at the edge of the lens')
+    const frame=sheet.pins.map(p=>magnify(p,mouse,1,sheet))
+    fitMarks(sheet,frame)
+    const radii=sheet.pins.map((p,i)=>frame[i].k*p.r*(!p.note.practice&&p.note.parents.length+p.note.after.length>=4?1.44:1))
+    for(const [i,{x,y,k}] of frame.entries()){
+      assert(x>=0&&y>=0&&x<=w&&y<=h&&k>0,'Lost point at the edge of the lens')
+      for(let j=0;j<i;j++) {
+        const separation=Math.hypot(x-frame[j].x,y-frame[j].y)
+        assert(separation+.001>=radii[i]+radii[j],'Lens overlapped two points at '+w)
+      }
     }
   }
 }

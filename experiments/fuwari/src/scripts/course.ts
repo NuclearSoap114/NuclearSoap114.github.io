@@ -17,6 +17,10 @@ class ReadMark extends HTMLElement {
     const {signal}=life
     const buttons=[...this.querySelectorAll<Clicker>('[data-mark]')]
     const stat=this.querySelector<HTMLElement>('[data-counter]')
+    const resume=this.querySelector<HTMLAnchorElement>('[data-resume]')
+    const start=this.querySelector<HTMLElement>('[data-course-start]')
+    const titles=new Map(buttons.map(button=>[button.dataset.mark!,
+      button.closest('[data-lesson-row]')?.querySelector('strong')?.textContent||'']))
     const refresh=(ids=readMarks())=>{
       let counter=0
       for (const button of buttons) {
@@ -26,7 +30,24 @@ class ReadMark extends HTMLElement {
         button.setAttribute('aria-pressed',String(checked))
         button.title=checked?'取消已读':'标记已读'
         const word=button.querySelector('span[data-word]')
-        if(word)word.textContent=checked?'已读':'标记已读'
+        if(word){
+          word.setAttribute('aria-live','polite')
+          word.textContent=checked?'已读':'标记已读'
+        }
+        else button.setAttribute('aria-label',button.title+'《'+titles.get(button.dataset.mark!)+'》')
+      }
+      if(resume && start){
+        // The set retains mark order. Unchecking or retiring a lesson naturally
+        // restores the previous bookmark without recording page visits.
+        const last=[...ids].reverse().find(id=>titles.has(id))
+        resume.hidden=!last
+        start.hidden=!!last
+        if(last){
+          const title=titles.get(last)!
+          resume.href='#lesson-'+last
+          resume.querySelector('strong')!.textContent=title
+          resume.title='回到上次标记的《'+title+'》'
+        }else resume.removeAttribute('href')
       }
       if(stat) {
         stat.parentElement!.hidden=false
@@ -44,7 +65,11 @@ class ReadMark extends HTMLElement {
       try{localStorage.setItem(key,JSON.stringify([...current]))}
       catch{
         if(stat)stat.textContent='当前浏览器无法保存记录'
-        else button.title='仅本页有效，浏览器无法保存记录'
+        else {
+          button.title='浏览器无法保存记录，重新打开时会恢复原状态'
+          const word=button.querySelector('span[data-word]')
+          if(word)word.textContent=(current.has(id)?'已读':'未读')+'（仅本页有效）'
+        }
       }
     },{signal})
     window.addEventListener('storage',restore,{signal})

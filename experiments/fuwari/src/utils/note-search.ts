@@ -1,4 +1,5 @@
 import type { Entry } from "../data/shelves";
+import { compact, fold, lessonTerms, matchTerm } from "./lesson-terms.ts";
 
 export type NoteTitle = Pick<
 	Entry,
@@ -11,32 +12,6 @@ export type Hit = {
 	caption?: string;
 	excerpt?: string;
 };
-
-const alternateNames: Record<string, string> = {
-	"read-loop": "读入输出 标准输入输出 I/O",
-	dp: "dynamic programming",
-	knapsack: "01背包 0-1背包",
-	prefix: "prefix sum 一维前缀和",
-	"bit-tree": "Fenwick tree",
-	graph: "广搜 深搜 广度优先搜索 深度优先搜索",
-	flow: "网络流",
-	"tree-dp": "树上DP 树形动态规划",
-	dijkstra: "迪杰斯特拉 迪克斯特拉",
-};
-
-const fold = (text: string) => text.normalize("NFKC").toLowerCase().trim();
-const compact = (text: string) => fold(text).replace(/[\s、·,:?!_—-]+/g, "");
-
-// "DP" must not turn up "UDP". Test the original spacing for abbreviations.
-function matchTerm(word: string, normalize = compact) {
-	if (/^[a-z]{2,3}$/.test(word)) {
-		const token = new RegExp(`(^|[^a-z])${word}($|[^a-z])`);
-		return (text: string) => token.test(fold(text));
-	}
-	if (word.includes("*") || word.includes("+"))
-		return (text: string) => fold(text).includes(word);
-	return (text: string) => normalize(text).includes(word);
-}
 
 // Pagefind returns readable Unicode paths, the public catalogue encodes slugs.
 // Distinct notes can share a title, e.g. TCP notes and TCP exercises.
@@ -52,29 +27,29 @@ function pageKey(url: string) {
 export function findTitles(notes: NoteTitle[], query: string): Hit[] {
 	const needle = compact(query);
 	if (!needle) return [];
-	const words = query.split(/\s+/).map(compact).filter(Boolean);
 	const matches = matchTerm(needle);
-	const tests = words.map((word) => matchTerm(word));
+	const tests = lessonTerms(query);
 
 	function rank(note: NoteTitle) {
+		// Check the original tokens before scoring compact forms (ST vs s-t).
+		const aliases = note.aliases.split(/\s+/);
+		const fields = [note.title, note.label, note.lane, ...aliases];
+		const exactId = compact(note.id) === needle;
+		if (!exactId && !tests.every((test) => fields.some(test))) return 0;
 		const title = compact(note.title);
 		const label = compact(note.label);
 		if (title === needle) return 9;
-		if (label === needle || compact(note.id) === needle) return 8;
+		if (label === needle || exactId) return 8;
 		if (title.startsWith(needle) && matches(note.title)) return 7;
 		if (matches(note.title) || matches(note.label)) return 6;
 
-		const names = `${note.aliases} ${alternateNames[note.id] ?? ""}`;
-		const aliases = names.split(/\s+/).map(compact);
-		if (aliases.includes(needle)) return 5;
+		if (aliases.some((alias) => compact(alias) === needle)) return 5;
 		if (compact(note.lane) === needle) return 4;
 		if (aliases.some(matches)) return 3;
-		// Keep English abbreviations from crossing word boundaries.
-		if (words.length > 1) {
-			if (compact(names).includes(needle)) return 3;
-			const fields = [note.title, note.label, note.lane, ...aliases];
+		if (tests.length > 1) {
+			if (compact(note.aliases).includes(needle)) return 3;
 			if (fields.some((field) => tests.every((test) => test(field)))) return 2;
-			if (tests.every((test) => fields.some(test))) return 1;
+			return 1;
 		}
 		return 0;
 	}

@@ -315,7 +315,11 @@
         document.documentElement.classList.remove('folio-entering');
       }
     }
-    enter.addEventListener('click', openBook);
+    // The primary cover submits to /?home=1 if this script cannot load.
+    enter.addEventListener('click', event => {
+      event.preventDefault();
+      openBook();
+    });
     film?.addEventListener('click', () => play(true));
     replay.addEventListener('click', () => play());
     const qq = document.getElementById('welcome-qq');
@@ -342,11 +346,17 @@
     }, true);
     gate.addEventListener('keydown', event => {
       if (phase === 'loading') event.stopPropagation();
-      if (event.key !== 'Tab' || gate.hidden) return;
-      const controls = [...gate.querySelectorAll('a[href],button:not(:disabled),input:not(:disabled)')];
-      const first = controls[0], last = controls.at(-1);
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === gate)) { event.preventDefault();last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault();first.focus(); }
+      if (event.key !== 'Tab' || gate.hidden || event.ctrlKey || event.metaKey || event.altKey) return;
+      // WebKit may skip every button when full keyboard access is off.
+      // Keep the modal's visible controls in reading order in either direction.
+      const controls = [...gate.querySelectorAll('a[href],button:enabled,input:enabled:not([type=hidden])')]
+        .filter(control => control.getClientRects().length);
+      if (!controls.length) return;
+      const current = controls.indexOf(document.activeElement);
+      const next = event.shiftKey ? (current <= 0 ? controls.length - 1 : current - 1)
+                                  : (current + 1) % controls.length;
+      event.preventDefault();
+      controls[next].focus();
     });
     if (!gate.hidden) gate.focus({preventScroll:true});
     window.addEventListener('blog:swarm-sound', event => {

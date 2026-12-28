@@ -1,15 +1,22 @@
+import { lessonSearch } from '../utils/lesson-terms';
+
 function openNoteAnchor() {
  if(!location.hash)return;
  let id:string;
  try {id=decodeURIComponent(location.hash.slice(1));} catch {return;}
  const target=document.getElementById(id);
- if(target instanceof HTMLDetailsElement)target.open=true;
+ if(id==='development' && target){
+  // The atlas groups C++ / Qt and SQL together. Keep their separate
+  // directory headings, and open both when entering via that shelf.
+  for(const group of document.querySelectorAll<HTMLDetailsElement>('[data-topic-section="programming"] details, [data-topic-section="sql"] details'))group.open=true;
+ }
+ else if(target instanceof HTMLDetailsElement)target.open=true;
  else if(target)for(const group of target.closest('[data-topic-section]')?.querySelectorAll<HTMLDetailsElement>('details')||[])group.open=true;
 }
 class NoteDirectory extends HTMLElement {
  private initialized=false;
  connectedCallback(){
-  if(this.initialized)return;this.initialized=true;
+  if(this.initialized)return;
   const input=this.querySelector<HTMLInputElement>('#notes-query');if(!input)return;
   const rows=[...this.querySelectorAll<HTMLAnchorElement>('[data-note]')];
   const tagButtons=[...this.querySelectorAll<HTMLButtonElement>('[data-filter-tag]')];
@@ -25,7 +32,10 @@ class NoteDirectory extends HTMLElement {
    const noteDirectory={where,open:groups.filter(g=>g.open).map(g=>g.id)};
    history.replaceState({...history.state,url:where,noteDirectory},'',where);
   }
-  input.value=params.get('q')||'';
+  // Native controls can already have been used while this module was loading.
+  const savedQuery=params.get('q')||'';
+  const edited=!!input.value&&input.value!==savedQuery;
+  if(!input.value)input.value=savedQuery;
   const tagSelection=this.querySelector('[data-tag-selection]');
   let activeCategory=params.get('category')||'',activeTag=params.get('tag')||'',activeTopic=params.get('topic')||'';
   if(!categoryButtons.some(b=>b.dataset.filterCategory===activeCategory))activeCategory='';
@@ -42,19 +52,22 @@ class NoteDirectory extends HTMLElement {
    toggle.addEventListener('click',()=>setFiltersOpen(this.classList.contains('filters-closed')));
   }
   const apply=(updateUrl=false)=>{
-   const words=input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);let count=0;
+   const search=lessonSearch(input.value);let count=0;
    for(const row of rows){
     const tags:string[]=JSON.parse(row.dataset.tags||'[]');
-    row.hidden=!!(activeTopic&&row.dataset.topic!==activeTopic)||!!(activeCategory&&row.dataset.category!==activeCategory)||!!(activeTag&&!tags.includes(activeTag))||!words.every(w=>((row.dataset.search||'')+' '+(row.dataset.sections||'')).toLowerCase().includes(w));
+    row.hidden=!!(activeTopic&&row.dataset.topic!==activeTopic)||!!(activeCategory&&row.dataset.category!==activeCategory)||!!(activeTag&&!tags.includes(activeTag))||!search((row.dataset.search||'')+' '+(row.dataset.sections||''));
     if(!row.hidden)count++;
    }
-   const filtered=words.length>0||!!activeTag||!!activeCategory||!!activeTopic;
+   const filtered=!!input.value.trim()||!!activeTag||!!activeCategory||!!activeTopic;
    for(const group of this.querySelectorAll<HTMLElement>('.notes-subject, [data-topic-section]')){
     const matches=group.querySelectorAll('[data-note]:not([hidden])').length;
     const total=group.querySelector('summary span, h2 small');
     if(total)total.textContent=String(matches)+' 篇';
     group.hidden=filtered&&!matches;
-    if(group instanceof HTMLDetailsElement)group.open=filtered&&matches>0;
+    if(group instanceof HTMLDetailsElement){
+     if(!updateUrl&&Array.isArray(restore?.open))group.open=!group.hidden&&(group.open||restore.open.includes(group.id));
+     else if(filtered||updateUrl)group.open=filtered&&matches>0;
+    }
    }
    for(const button of tagButtons)button.setAttribute('aria-pressed',String(button.dataset.filterTag===activeTag));
    for(const button of categoryButtons)button.setAttribute('aria-pressed',String(button.dataset.filterCategory===activeCategory));
@@ -81,12 +94,13 @@ class NoteDirectory extends HTMLElement {
   for(const button of categoryButtons)button.addEventListener('click',()=>{activeCategory=button.dataset.filterCategory||'';if(activeCategory)activeTopic='algorithms';apply(true);});
   for(const button of topicButtons)button.addEventListener('click',()=>{activeTopic=button.dataset.filterTopic||'';activeCategory='';activeTag='';apply(true);});
   this.querySelector('#notes-clear')?.addEventListener('click',()=>{activeTag='';activeCategory='';activeTopic='';input.value='';apply(true);input.focus();});
-  apply();
-  if(restore&&Array.isArray(restore.open))for(const group of groups)group.open=restore.open.includes(group.id);
+  apply(edited);
   openNoteAnchor();
   this.addEventListener('click',event=>{
    if((event.target as HTMLElement).closest('[data-note]'))remember(new URL(location.href));
   },{capture:true});
+  this.initialized=true;
+  this.setAttribute('data-ready','');
  }
 }
 if(!customElements.get('note-directory'))customElements.define('note-directory',NoteDirectory);

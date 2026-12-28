@@ -53,6 +53,8 @@ export type Pin = Vec & {note:Entry; r:number; ax:number; ay:number; group:strin
 export type Link = {start:Pin;end:Pin}
 export type Page = {pins:Pin[]; links:Link[]; width:number; height:number; labels:Caption[]}
 
+const paintedRadius=(p:Pin)=>p.r*(!p.note.practice&&p.note.parents.length+p.note.after.length>=4?1.44:1)
+
 export function drawPage(items:Entry[],width:number,height:number,labels:Caption[],area:Shelf|undefined,detail:boolean):Page{
   const grid=width/height < 1.26 ? upright : spread
   const compact=width<590
@@ -111,7 +113,7 @@ export function drawPage(items:Entry[],width:number,height:number,labels:Caption
     }
   }
   // A glint extends beyond its equivalent disc. Reserve its actual tips.
-  const footprint=pins.map(p=>p.r*(!p.note.practice&&p.note.parents.length+p.note.after.length>=4?1.44:1))
+  const footprint=pins.map(paintedRadius)
   // Stagger the margins so a crowded group keeps a curved outside contour.
   // These insets are stable between visits and leave the small map readable.
   const room=area?0:Math.min(1,width/860)
@@ -222,5 +224,45 @@ export function magnify(p:Vec, centre:Vec, power:number, page:Page) {
   const fraction = Math.max(d/radius, dx/(dx>0?page.width-centre.x:-centre.x||-1),
     dy/(dy>0?page.height-centre.y:-centre.y||-1))
   const weight=power*Math.max(0,1-fraction)**2
-  return {x:p.x+dx*weight*1.75,y:p.y+dy*weight*1.75,k:1+weight*1.08}
+  if(!weight)return {x:p.x,y:p.y,k:1}
+  // A smooth bound on travel keeps neighbouring points in order even at a
+  // caption's corners, where the direction of its nearest face changes.
+  let clearance=Infinity
+  for(const box of page.labels){
+    const u=Math.max(0,Math.abs(box.x-p.x)-box.w/2)
+    const v=Math.max(0,Math.abs(box.y-p.y)-box.h/2)
+    clearance=Math.min(clearance,u*u+v*v)
+  }
+  const room=Math.max(0,Math.sqrt(clearance)-6)*.62
+  const ideal=weight*1.75
+  const travel=!d||room===Infinity?ideal:ideal*room/Math.hypot(room,d*ideal)
+  return {x:p.x+dx*travel,y:p.y+dy*travel,k:1+weight*1.08}
+}
+
+// At a crowded fork allow the ink to shrink instead of moving a hit target.
+// Each adjustment only reduces sizes, so no pair needs a second pass.
+export function fitMarks(page:Page,frame:(Vec&{k:number})[]){
+  const radii=page.pins.map(paintedRadius)
+  for(let i=0;i<frame.length;i++){
+    const a=frame[i]
+    if(a.k>1){
+      let room=Math.min(a.x,page.width-a.x,a.y,page.height-a.y)
+      for(const box of page.labels){
+        const edge=Math.max(Math.abs(box.x-a.x)-box.w/2,Math.abs(box.y-a.y)-box.h/2)
+        room=Math.min(room,edge)
+      }
+      a.k=Math.min(a.k,Math.max(1,room-.6)/radii[i])
+    }
+    for(let j=0;j<i;j++){
+      const b=frame[j]
+      if(a.k===1&&b.k===1)continue
+      const dx=a.x-b.x,dy=a.y-b.y
+      const size=a.k*radii[i]+b.k*radii[j]
+      const squared=dx*dx+dy*dy
+      if(squared>=size*size)continue
+      const scale=Math.sqrt(squared)/size
+      a.k*=scale
+      b.k*=scale
+    }
+  }
 }

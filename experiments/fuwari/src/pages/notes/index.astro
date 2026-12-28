@@ -5,6 +5,7 @@ import { getNotes,noteHeadings,noteUrl,getNoteTopics,getNoteTags,getNoteTagCount
 import '../../styles/notebook.css';
 import {atlas} from '../../utils/atlas'
 import {courseOf} from '../../data/course'
+import {bookKey} from '../../data/shelves'
 const notes=await getNotes();
 const {byUrl}=atlas(notes)
 const step = (slug:string)=>courseOf.get(byUrl.get(noteUrl(slug))!.id)?.position??0
@@ -13,6 +14,10 @@ const tags=getNoteTagCounts(notes);
 const categories=getAlgorithmCategories(notes);
 // Index only public section titles. The navbar handles full-text Pagefind queries.
 const sectionTitles=new Map(notes.map(note=>[note.id, [...new Set(noteHeadings(note.body))].join(' ')]));
+function searchText(note: typeof notes[number], topic:string) {
+ const {label,lane,aliases}=bookKey(byUrl.get(noteUrl(note.slug))!);
+ return [note.data.title,note.data.subject,note.data.section,topic,...getNoteTags(note),label,lane,aliases].join(' ');
+}
 function groupsFor(topic: typeof topics[number]) {
  const entries=notes.filter(n=>topic.subjects.includes(n.data.subject));
  if(topic.id==='algorithms'){
@@ -46,9 +51,10 @@ function groupsFor(topic: typeof topics[number]) {
   <p id="notes-empty" class="notebook-card notes-empty" hidden>没有找到符合条件的笔记，可以换个关键词或清除筛选。</p>
   {topics.map(topic=><section class="notes-series notes-topic-section" data-topic-section={topic.id}>
    {topic.id==='algorithms'&&<span id="summer" class="note-legacy-anchor"/>}{topic.id==='networks'&&<span id="semester" class="note-legacy-anchor"/>}
+   {topic.id==='programming'&&<span id="development" class="note-legacy-anchor"/>}
    <h2 id={topic.id}>{topic.title}<small>{topic.count} 篇</small></h2>
    {groupsFor(topic).map(group=><details class="notes-subject" id={group.id}><summary>{group.name}<span>{group.entries.length} 篇</span></summary>
-    <div class="notes-section">{group.entries.length===0&&<p class="notes-empty-group">暂时没有公开笔记。</p>}{group.entries.map(n=><a class="notes-row" data-tags={JSON.stringify(getNoteTags(n))} data-topic={topic.id} data-category={topic.id==='algorithms'?n.data.section:''} data-note data-sections={sectionTitles.get(n.id)} data-search={`${n.data.title} ${n.data.subject} ${n.data.section} ${topic.title} ${getNoteTags(n).join(' ')}`} href={noteUrl(n.slug)}>{n.data.title}</a>)}</div>
+    <div class="notes-section">{group.entries.length===0&&<p class="notes-empty-group">暂时没有公开笔记。</p>}{group.entries.map(n=><a class="notes-row" data-tags={JSON.stringify(getNoteTags(n))} data-topic={topic.id} data-category={topic.id==='algorithms'?n.data.section:''} data-note data-sections={sectionTitles.get(n.id)} data-search={searchText(n,topic.title)} href={noteUrl(n.slug)}>{n.data.title}</a>)}</div>
    </details>)}
   </section>)}
  </note-directory>

@@ -23,7 +23,7 @@
   font-size:clamp(26px,2.2vw,35px);color:inherit;display:flex;gap:12px;align-items:center;
   font-weight:730;letter-spacing:-.04em;line-height:1.2;outline:0;white-space:nowrap
 }
-.ink-mark,.book-symbols .lab-symbol {
+.ink-mark,.book-symbols .lab-symbol,.book-line .lab-symbol {
   display:inline-block;flex:none;width:.95em;height:.95em;background:var(--ember);
   clip-path:polygon(41% 0,59% 0,59% 29%,79% 9%,92% 22%,72% 41%,100% 41%,100% 59%,72% 59%,92% 79%,79% 92%,59% 72%,59% 100%,41% 100%,41% 72%,21% 92%,8% 79%,28% 59%,0 59%,0 41%,28% 41%,8% 22%,21% 9%,41% 29%);
 }
@@ -67,8 +67,18 @@
 .ledger-ink .book-wire.follow {stroke:var(--ember);opacity:1;stroke-width:1.9}
 .ledger-ink .book-dot.partner {fill:var(--ember);opacity:1}
 .ledger-ink .book-dot.current {fill:var(--ember);stroke:var(--paper);stroke-width:1.4}
-.sky-book:not([data-ready]) .ledger-labels {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
-.sky-book:not([data-ready]) .ledger-labels a{position:relative;transform:none}
+.sky-book:not([data-ready]) .ledger-labels {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;
+ column-gap:clamp(18px,5vw,72px);overflow:auto
+}
+.sky-book:not([data-ready]) .ledger-labels a {
+ position:relative;transform:none;display:flex;align-items:center;justify-content:space-between;
+ min-height:clamp(54px,8svh,94px);font-size:clamp(14px,2vw,26px);font-weight:600;
+ padding:0 1px;border-bottom:1px solid var(--strand);background:none;cursor:pointer
+}
+.sky-book:not([data-ready]) .ledger-labels a:hover {color:var(--ink-blue)}
+.sky-book:not([data-ready]) .ledger-labels sup {font-size:.77em}
+.sky-book:not([data-ready]) .book-key {visibility:hidden}
 .book-heading .hover-name {flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:10px;padding-left:17px;margin-left:7px;border-left:1px solid var(--strand)}
 .hover-name small {flex:none;color:var(--quiet);font:530 13px/1.6 var(--type)}
 .hover-name strong {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-blue);font:620 16px/1.55 var(--type)}
@@ -100,12 +110,14 @@
 .shelf-scroll h3 small{font-size:12px;color:var(--quiet);font-variant-numeric:tabular-nums}
 .book-line{gap:8px;border-bottom:1px solid var(--strand);justify-content:space-between}
 .book-line a{min-height:46px;display:flex;align-items:center;font-size:15px;font-weight:550;text-wrap:pretty}
-.book-line .title-link {padding:8px 0;flex:1}
+.book-line .title-link {padding:8px 0;flex:1;gap:7px}
+.book-line .lab-symbol {width:12px;height:12px}
 .book-line .trail-link{width:44px;justify-content:center;flex:none;color:var(--quiet)}
 .book-line svg {width:22px;height:17px}
 .book-line.lit a,.book-line a:hover,.shelf-scroll p button {color:var(--ink-blue)}
 .shelf-scroll p{margin:20px 0}
-.shelf-scroll p button {padding:8px}
+.shelf-scroll p button {min-height:44px;padding:8px 10px 8px 0;text-decoration:underline;text-underline-offset:4px}
+.shelf-scroll p:has(button) {display:flex;flex-wrap:wrap;align-items:center;column-gap:5px}
 .sky-book .shelf-scroll :is(button,a):focus-visible{outline-offset:-2px}
 @media(max-width:1023px) {
  .sky-book{--heading-height:76px}
@@ -264,7 +276,6 @@
 
 .zoom-names {position:absolute;inset:0;z-index:1;pointer-events:none}
 .zoom-names a {display:flex;align-items:start;gap:3px;position:absolute;transform:translate(-50%,-50%);background:var(--paper);padding:2px 4px;color:var(--ink);white-space:nowrap;pointer-events:auto;cursor:zoom-in;font:620 clamp(12px,1vw,15px)/1.4 var(--type);letter-spacing:-.015em;transition:color .19s}
-.zoom-names a::after{content:"";position:absolute;inset:-5px -1px}
 .zoom-names sup {font:500 10px/1.5 var(--type);color:var(--ink-blue);top:0}
 .zoom-names a.quiet {color:var(--quiet)}
 .zoom-names a.selected {color:var(--ink-blue);text-decoration:underline;text-underline-offset:3px}

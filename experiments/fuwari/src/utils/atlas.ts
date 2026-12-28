@@ -22,6 +22,19 @@ interface Star {
   needs: Record<string, string>
 }
 
+// Publish the same alternate names to the map, directory and title search.
+const alternateNames: Record<string, string> = {
+  'read-loop': '读入输出 I/O',
+  dp: 'DP dynamic programming',
+  knapsack: '01背包 0-1背包',
+  prefix: 'prefix sum 一维前缀和',
+  'bit-tree': 'Fenwick tree',
+  graph: '广搜 深搜 广度优先搜索 深度优先搜索',
+  flow: '网络流',
+  'tree-dp': '树上DP 树形动态规划',
+  dijkstra: '迪杰斯特拉 迪克斯特拉',
+}
+
 // This explicit list is separate from the editor's vault. New public articles
 // do not acquire invented prerequisites from their filenames or directory order.
 const sets = { algo:[...algo, ...additions], math, ds, arch, os, net, se, dev, theory: [] }
@@ -36,7 +49,8 @@ export function atlas(notes: Awaited<ReturnType<typeof getNotes>>) {
   const all: Lesson[] = []
   for (const field of Object.keys(sets) as Field[]) {
     for (const star of sets[field] as unknown as Star[]) {
-      const {id, slug, label, hook, aliases = '', needs} = star
+      const {id, slug, label, hook, needs} = star
+      const aliases = [star.aliases, alternateNames[id]].filter(Boolean).join(' ')
       const note = published.get(slug)
       if (!note?.data.public) throw new Error('Missing public lesson for ' + id)
       if (used.has(slug)) throw new Error('Note already mapped: ' + slug)

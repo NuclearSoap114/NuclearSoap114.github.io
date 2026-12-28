@@ -1,5 +1,5 @@
 import {fullMap,type Shelf} from '../data/shelves'
-import type {Page,Vec,Caption,Pin} from './star-layout'
+import {magnify,type Page,type Vec,type Caption,type Pin} from './star-layout'
 
 type Located=Caption&{element:HTMLAnchorElement}
 const pad=(a:Caption,b:Caption,x:number,y:number)=>
@@ -20,7 +20,7 @@ export class Topics {
     this.key=this.last=''
     this.boxes=[]
   }
-  show(page:Page,shelf:string,avoid?:Vec){
+  show(page:Page,shelf:string,avoid:Vec|undefined,related:Set<string>,centre:Vec,power:number){
     if(this.key===shelf&&this.sheet===page)return
     this.clear()
     if(!shelf||page.width<550)return
@@ -53,6 +53,13 @@ export class Topics {
       item.h=item.element.offsetHeight
     }
     const occupied=page.labels.slice()
+    // Keep the next step readable at its magnified position. The links stay
+    // put while the reader moves across a single subject.
+    if(related.size)for(const pin of page.pins){
+      if(!related.has(pin.note.id))continue
+      const {x,y}=magnify(pin,centre,power,page)
+      occupied.push({x,y,w:10,h:10,key:pin.note.id})
+    }
     // A newly printed link must never intercept the click that summoned it.
     if(avoid)occupied.push({...avoid,w:46,h:45,key:''})
     for(const opt of layers){

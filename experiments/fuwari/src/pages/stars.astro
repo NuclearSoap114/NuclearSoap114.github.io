@@ -59,6 +59,10 @@ const counts = Object.entries(shelves).map(([id,name]) => ({
    </div>
   </header>
   <main id="sky-overview"><BookAtlas lessons={ordered}/></main>
+  <main class="sky-wait text-sky" id="sky-wait">
+   <h1>学习星图</h1>
+   <a href="/notes/">到笔记目录查找 ↗</a>
+  </main>
   <main id="explore">
    <div class="spread">
     <section class="selection" aria-labelledby="lesson">
@@ -142,6 +146,30 @@ const counts = Object.entries(shelves).map(([id,name]) => ({
   </main>
  </noscript>
  <script id="lessons" type="application/json" is:inline set:html={JSON.stringify(ordered).replace(/</g, '\\u003c')} />
+ <script is:inline>
+   // A deep link should still reach its note if the diagram bundle is slow or offline.
+   if(document.documentElement.classList.contains('reading-star')){
+     const id = new URLSearchParams(location.search).get('star')
+     const lessons = JSON.parse(document.getElementById('lessons').textContent)
+     const note = lessons.find(n=>n.id===id)
+     if(note){
+       const box=document.getElementById('sky-wait')
+       box.querySelector('h1').textContent=note.title
+       const link=box.querySelector('a')
+       link.href=note.url
+       link.textContent='阅读笔记 ↗'
+       for(const parent of Object.keys(note.needs)){
+         const source=lessons.find(n=>n.id===parent)
+         if(!source)continue
+         const p=document.createElement('p'),a=document.createElement('a')
+         a.href=source.url
+         a.textContent=source.label
+         p.append('先看 ',a,'　'+note.needs[parent])
+         box.append(p)
+       }
+     }
+   }
+ </script>
  <script>
    import '../scripts/stars'
  </script>
