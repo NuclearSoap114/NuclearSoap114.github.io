@@ -1,4 +1,5 @@
 import {subjects,shelves,bookKey,fullMap,type Shelf,type Entry} from '../data/shelves'
+import {pushView,rememberView} from './reading-history'
 import {lessonSearch} from '../utils/lesson-terms'
 import {Topics} from './zoom-names'
 import {LensNames} from './in-ink'
@@ -436,8 +437,11 @@ class BookAtlas extends HTMLElement {
       if(!area||new URLSearchParams(location.search).get('area')!==area)return
       const bookView={area,group,query:input.value,offset:scroll.scrollTop}
       const last=history.state?.bookView
+      // A plain topic already has its complete state in the address. Avoid
+      // redundant replaceState calls when browsing many topics in WebKit.
+      if(!last&&!bookView.query&&!bookView.offset)return
       if(last?.area===area&&last.group===group&&last.query===bookView.query&&last.offset===bookView.offset)return
-      history.replaceState({...history.state,bookView},'')
+      rememberView({...history.state,bookView})
     }
     const change=(key?:Shelf,lane='',push=true,keyboard=false)=>{
       resetHover()
@@ -454,11 +458,11 @@ class BookAtlas extends HTMLElement {
         if(lane)u.searchParams.set('lane',lane);else u.searchParams.delete('lane')
         u.hash=''
         const url=(u.pathname+u.search).replace(/([?&])home=(?=&|$)/,'$1home')
-        const data={...history.state,bookOpen:true,plate:true,bookView:null,url}
-        history.pushState(data,'',url)
+        const bookView=key&&query?{area:key,group:lane,query:input.value,offset:0}:null
+        const data={...history.state,bookOpen:true,plate:true,bookView,url}
+        if(!pushView(data,url))return
       }
       update()
-      if(query)remember()
       if(inHome && !key && previousArea && narrow.matches) {
         window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'})
       } else if(key && ((narrow.matches && (!previousArea || this.getBoundingClientRect().top < -32)) || (!previousArea && this.getBoundingClientRect().bottom>innerHeight+60))) {

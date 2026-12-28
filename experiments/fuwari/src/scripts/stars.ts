@@ -1,6 +1,7 @@
 import {shelves,shelfOf,fullMap,lane,type Shelf} from '../data/shelves'
 import { fields, skies, skyLink, type Lesson } from '../data/fields'
 import { lineage } from '../utils/order'
+import { pushView, rememberView } from './reading-history'
 import { lessonSearch } from '../utils/lesson-terms'
 import { fieldSky, nearSky, renderChart } from './constellations'
 
@@ -34,10 +35,10 @@ type Stop = {id:string;goal:string}
 let visited: Stop[] = old?.visited ?? []
 const save = (push=false) => {
   const state = {source:'atlas',sky:{query:query.value,filter,position:resultPosition,visited}}
-  if (!selected) {history.replaceState({...history.state, ...state},'');return}
+  if (!selected) {rememberView({...history.state, ...state});return}
   const url=skyLink(selected.id)+(selected.id===goal.id?'':'&goal='+goal.id)
-  if (push) history.pushState(state,'',url)
-  else history.replaceState(state,'',url)
+  if (push) pushView(state,url)
+  else rememberView(state,url)
 }
 const readingUrl = (n: Lesson, end: Lesson) => n.url+'?route='+
   (lineage(end,index).has(n.id) ? end.id : n.id)
@@ -69,6 +70,12 @@ function redraw() {
   preview()
   const sky = nearSky(selected,index,chart.clientWidth,chart.clientHeight,goal)
   renderChart(chart,sky,selected,index)
+  const count=selected.after.length
+  const shown=sky.points.filter(p=>selected.after.includes(p.id)).length
+  const tip=el('plot-tip')
+  if(!count&&!Object.keys(selected.needs).length)tip.textContent='无需先修'
+  else tip.replaceChildren('先修',text('span','⟶'),shown<count?'后续 '+shown+' / '+count+' 篇':'后续')
+  el('successors').textContent=(shown<count?'全部后续 ':'后续 ')+count+' 篇 →'
   chart.classList.toggle('has-goal',selected!==goal)
   if(selected!==goal) {
     const route=lineage(goal,index)
@@ -151,15 +158,12 @@ function showLesson(node:Lesson, record=true, end?:Lesson) {
   el('goal').textContent = '目标 · '+goal.label+' ↗'
   el('goal').onclick = e=>activate(goal,e.detail===0)
   el('successors').hidden = !after.length
-  el('successors').textContent = '后续 '+after.length+' 篇 →'
   read.setAttribute('aria-label','阅读笔记《' + title + '》 · ' + section)
   el('order').setAttribute('aria-label',el('order-verb').textContent+' '+route.size+' 篇，目标《'+goal.label+'》')
   el('steps').textContent = route.size + ' 篇'
   el('undo').hidden = !visited.length
   el('links-label').textContent = parents.length ? '直接先修' :
     after.length ? '接着读' : '可以直接读'
-  if (!parents.length && !after.length) el('plot-tip').textContent='无需先修'
-  else el('plot-tip').replaceChildren('先修',text('span','⟶'),'后续')
   const list = el('neighbours')
   list.replaceChildren()
   const neighbours = parents.length ? parents : [...after]
@@ -444,6 +448,7 @@ function activate(node: Lesson, keyboard: boolean, record=true, end?:Lesson) {
   } else if (window.scrollY>12) window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'})
 }
 document.addEventListener('click',e=>{
+  if(e.defaultPrevented)return
   const target=e.target as Element
   const link=target.closest('a')
   if(link) {
@@ -451,7 +456,7 @@ document.addEventListener('click',e=>{
     if(library.open&&results.contains(link)&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey) {
       const button=link.closest('.finding')?.querySelector<HTMLElement>('[data-id]')
       const openListOnReturn={mode,where:button?.dataset.id,route:routeFor?.id,top:results.scrollTop}
-      history.replaceState({...history.state,openListOnReturn},'')
+      rememberView({...history.state,openListOnReturn})
     }
     return
   }

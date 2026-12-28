@@ -1,3 +1,4 @@
+import { rememberView } from './reading-history';
 import { lessonSearch } from '../utils/lesson-terms';
 
 function openNoteAnchor() {
@@ -30,7 +31,7 @@ class NoteDirectory extends HTMLElement {
   function remember(url:URL){
    const where=urlKey(url);
    const noteDirectory={where,open:groups.filter(g=>g.open).map(g=>g.id)};
-   history.replaceState({...history.state,url:where,noteDirectory},'',where);
+   rememberView({...history.state,url:where,noteDirectory},where);
   }
   // Native controls can already have been used while this module was loading.
   const savedQuery=params.get('q')||'';
