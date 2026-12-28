@@ -20,11 +20,12 @@ export class Topics {
     this.key=this.last=''
     this.boxes=[]
   }
-  show(page:Page,shelf:string,avoid:Vec|undefined,related:Set<string>,centre:Vec,power:number){
-    if(this.key===shelf&&this.sheet===page)return
+  show(page:Page,shelf:string,avoid:Vec|undefined,related:Set<string>,centre:Vec,power:number,only=''){
+    const identity=shelf+'/'+only
+    if(this.key===identity&&this.sheet===page)return
     this.clear()
     if(!shelf||page.width<550)return
-    this.key=shelf
+    this.key=identity
     this.sheet=page
     const tag=page.labels.find(a=>a.key===shelf)
     if(!tag)return
@@ -37,6 +38,7 @@ export class Topics {
     if(entries.size<2)return
     const layers:Located[]=[]
     for(const [key,group] of entries){
+      if(only&&only!==key)continue
       const element=document.createElement('a')
       element.dataset.reach=key
       element.dataset.inArea=shelf

@@ -1,50 +1,51 @@
 ---
 import { Icon } from 'astro-icon/components'
-import { bookKey, shelves, subjects } from '../data/shelves'
-import { subjectIds } from '../utils/notes'
-import type { Shelf } from '../data/shelves'
+import { bookKey } from '../data/shelves'
+import { sectionsFor } from '../utils/atlas-sections'
+import { Badge } from './ui/badge'
+import AtlasViews from './AtlasViews.vue'
 import type { Lesson } from '../data/fields'
 import '../styles/book-atlas.css'
 interface Props { lessons: Lesson[]; home?: boolean }
 const {lessons,home=false} = Astro.props
 const atlas = lessons.map(bookKey)
-const titles = (Object.keys(shelves) as Shelf[]).map(key=>({
-  key, name:shelves[key], compact:subjects[key], count:atlas.filter(n=>n.area===key).length
-})).filter(s=>s.count)
-// Every subject is also a working link before the interactive map loads.
-const directory=(key:Shelf)=>key==='algo'?'/algorithm/':'/notes/#'+(
-  key==='theory'?'political-theory':key==='dev'?'development':key==='math'?'probability':subjectIds[shelves[key]])
+const titles=sectionsFor(atlas)
 const Heading=home?'h2':'h1'
 ---
 <book-atlas class:list={['sky-book',{'in-home':home}]} id="atlas" data-pagefind-ignore data-no-swup>
  <div class="book-heading">
   <div class="book-title">
    <button type="button" aria-label="退回全图" data-back hidden><Icon name="material-symbols:arrow-back-rounded"/></button>
-   <Heading tabindex="-1"><span class="ink-mark" aria-hidden="true"></span><span data-heading>学习星图</span></Heading>
-   <span data-total>{atlas.length} 篇</span>
+   <Heading tabindex="-1"><span class="ink-mark" aria-hidden="true"></span><span data-heading>{home ? "全部笔记" : "学习星图"}</span></Heading>
+   {home ? <Badge variant="secondary" class="atlas-count"><span data-total>{atlas.length} 篇</span></Badge>
+     : <span data-total>{atlas.length} 篇</span>}
   </div>
   <div class="hover-name" aria-hidden="true" hidden></div>
-  <div class="book-nav">
+  {home ? <AtlasViews /> : <div class="book-nav">
    <a href="/algorithm/" class="course-link">算法路线 <Icon name="material-symbols:arrow-forward-rounded"/></a>
    <a href="/notes/" class="all-link">全部笔记 <Icon name="material-symbols:arrow-outward-rounded"/></a>
-   {home&&<a href="/stars/" class="expand-sky" title="展开星图" aria-label="展开星图"><Icon name="material-symbols:open-in-full-rounded"/></a>}
-  </div>
+  </div>}
  </div>
  <div class="lens-work">
   <div class="ledger-plot" role="group" aria-label="按学科浏览笔记" aria-describedby="atlas-key">
    <svg aria-hidden="true" class="ledger-ink" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"></svg>
    <nav class="ledger-labels" aria-label="放大学科">
-    {titles.map(t=><a href={directory(t.key)} data-area={t.key} aria-label={t.name+' '+t.count+' 篇'}>
+    {titles.map(t=><a href={t.href} data-area={t.key} aria-label={t.name+' '+t.count+' 篇'}>
       <span class="label-large">{t.name}</span><span class="label-small">{t.compact}</span><sup>{t.count}</sup>
     </a>)}
    </nav>
    <div class="local-labels"></div>
+   {home && <div class="atlas-titles"></div>}
    <div class="zoom-names"></div>
    <div class="lens-names"></div>
   </div>
   <section hidden class="shelf-list" aria-label="学科笔记">
     <div class="shelf-controls">
-     <label><Icon name="material-symbols:search-rounded"/><input data-look type="search" autocomplete="off" placeholder="在本学科中查找" aria-label="在本学科中查找"/></label>
+     <label><Icon name="material-symbols:search-rounded"/><input data-look type="search" autocomplete="off" placeholder="搜本学科" aria-label="搜本学科"/></label>
+     {home && <select data-section aria-label="选择学科" hidden>
+        <option value="">全部学科</option>
+        {titles.map(t => <option value={t.key}>{t.name}</option>)}
+     </select>}
      <select data-group aria-label="切换专题"><option value="">全部专题</option></select>
     </div>
     <div class="shelf-scroll" tabindex="0" role="region" aria-label="按专题排列的笔记"></div>

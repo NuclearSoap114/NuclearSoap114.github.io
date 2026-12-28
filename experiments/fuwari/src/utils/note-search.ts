@@ -1,9 +1,10 @@
 import type { Entry } from "../data/shelves";
+import { shelves, subjects, type Shelf } from "../data/subject-labels.ts";
 import { compact, fold, lessonTerms, matchTerm } from "./lesson-terms.ts";
 
 export type NoteTitle = Pick<
 	Entry,
-	"id" | "url" | "title" | "label" | "aliases" | "section" | "lane" | "order"
+	"id" | "url" | "title" | "label" | "aliases" | "section" | "lane" | "order" | "area"
 >;
 
 export type Hit = {
@@ -29,11 +30,15 @@ export function findTitles(notes: NoteTitle[], query: string): Hit[] {
 	if (!needle) return [];
 	const matches = matchTerm(needle);
 	const tests = lessonTerms(query);
+	const subject = (Object.keys(shelves) as Shelf[]).find(key =>
+		compact(shelves[key]) === needle || compact(subjects[key]) === needle
+	);
 
 	function rank(note: NoteTitle) {
 		// Check the original tokens before scoring compact forms (ST vs s-t).
 		const aliases = note.aliases.split(/\s+/);
 		const fields = [note.title, note.label, note.lane, ...aliases];
+		if (subject && subject === note.area) return 1;
 		const exactId = compact(note.id) === needle;
 		if (!exactId && !tests.every((test) => fields.some(test))) return 0;
 		const title = compact(note.title);
@@ -65,7 +70,14 @@ export function findTitles(notes: NoteTitle[], query: string): Hit[] {
 		const caption = [...new Set([note.lane, note.section])].join(" · ");
 		unique.set(key, { url: note.url, title: note.title, caption });
 	}
-	return [...unique.values()];
+	const results = [...unique.values()];
+	if (subject) {
+		const count = notes.filter(note => note.area === subject).length;
+		if (count) results.unshift({
+			url: "/?home&area=" + subject, title: shelves[subject], caption: "学科 · " + count + " 篇"
+		});
+	}
+	return results;
 }
 
 type Engine = Window["pagefind"];

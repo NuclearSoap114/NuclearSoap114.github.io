@@ -25,13 +25,14 @@ let links: NavBarLink[] = navBarConfig.links.map(
     <div class:list={[
         className,
         "card-base !overflow-visible flex items-center justify-between"]}>
-        <a href={url('/')} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-5 font-bold active:scale-95">
+        <a href={url('/')} aria-label={siteConfig.title + ' 首页'} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-5 font-bold active:scale-95">
             <MountainMark />
-            <span aria-label={siteConfig.title}>N/S</span>
+            <span class="atlas-monogram">N/S</span>
+            <span class="atlas-brand hidden" aria-hidden="true">{siteConfig.title}</span>
         </a>
         <nav aria-label="主导航" class="site-links hidden lg:flex">
             {links.map((l) => {
-                return <a data-no-swup={l.url === '/stars/' || undefined} aria-label={l.name} href={l.external ? l.url : url(l.url)} target={l.external ? "_blank" : null}
+                return <a data-nav-item={l.name} data-no-swup={l.url === '/stars/' || undefined} aria-label={l.name} href={l.external ? l.url : url(l.url)} target={l.external ? "_blank" : null}
                           class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"
                 >
                     <div class="flex items-center">
@@ -43,21 +44,35 @@ let links: NavBarLink[] = navBarConfig.links.map(
         </nav>
         <div class="flex">
             <Search client:only="svelte" scriptUrl={url('/pagefind/pagefind.js')}></Search>
+            <a class="atlas-github hidden" href={links.find(l => l.name === 'GitHub')?.url} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+                <Icon name="fa6-brands:github" />
+            </a>
             {!siteConfig.themeColor.fixed && (
                     <button aria-label="主题颜色" aria-controls="display-setting" aria-expanded="false" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
                         <Icon name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
                     </button>
             )}
             <LightDarkSwitch label="明暗模式" client:only="svelte"></LightDarkSwitch>
-            <button aria-label="导航菜单" aria-controls="nav-menu-panel" aria-expanded="false" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 lg:!hidden" id="nav-menu-switch">
+            <button aria-label="导航菜单" aria-controls="nav-menu-panel" aria-expanded="false" name="Nav Menu" disabled class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 lg:!hidden" id="nav-menu-switch">
                 <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
             </button>
+            <nav class="nav-reserve" aria-label="快速导航">
+                <a href={url('/notes/')}>笔记</a>
+                <a href={url('/about/')}>关于</a>
+            </nav>
         </div>
         <NavMenuPanel links={links}></NavMenuPanel>
-        <DisplaySettings client:only="svelte"></DisplaySettings>
+        {!siteConfig.themeColor.fixed && <DisplaySettings client:only="svelte" />}
     </div>
 </div>
 
+<style>
+    #nav-menu-switch:disabled, .nav-reserve { display:none }
+    @media (max-width:1023px) {
+        #nav-menu-switch:disabled + .nav-reserve { display:flex;gap:14px;align-items:center;font-size:14px }
+        .nav-reserve a { padding:10px 0 }
+    }
+</style>
 <script>
 function switchTheme() {
     if (localStorage.theme === 'dark') {
@@ -87,8 +102,9 @@ function loadButtonScript() {
         };
     }
 
-    let menuBtn = document.getElementById("nav-menu-switch");
+    let menuBtn = document.querySelector<HTMLButtonElement>("#nav-menu-switch");
     if (menuBtn) {
+        menuBtn.disabled = false;
         menuBtn.onclick = function () {
             let menuPanel = document.getElementById("nav-menu-panel");
             if (menuPanel) {
@@ -99,4 +115,29 @@ function loadButtonScript() {
 }
 
 loadButtonScript();
+
+const closeNav = (returnFocus = false) => {
+    const toggle = document.getElementById("nav-menu-switch");
+    document.getElementById("nav-menu-panel")?.classList.add("float-panel-closed");
+    toggle?.setAttribute("aria-expanded", "false");
+    if (returnFocus) toggle?.focus({ preventScroll: true });
+};
+document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+    if (document.querySelector('#nav-menu-switch[aria-expanded="true"]')) {
+        event.preventDefault();
+        closeNav(true);
+        return;
+    }
+    const theme = document.querySelector<HTMLElement>('#light-dark-panel:not(.float-panel-closed)');
+    if (theme?.offsetWidth) {
+        event.preventDefault();
+        theme.classList.add("float-panel-closed");
+        document.getElementById("scheme-switch")?.focus({ preventScroll: true });
+    }
+}, { capture:true });
+document.addEventListener("focusin", event => {
+    if (event.target instanceof Element && !event.target.closest("#nav-menu-switch, #nav-menu-panel")
+        && document.querySelector('#nav-menu-switch[aria-expanded="true"]')) closeNav();
+});
 </script>

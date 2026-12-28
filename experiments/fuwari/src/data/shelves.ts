@@ -1,26 +1,13 @@
+import type { Shelf } from './subject-labels'
+export { shelves, subjects, type Shelf } from './subject-labels'
 import {exercises} from './activities'
 import {courseOf} from './course'
 import type {Lesson} from './fields'
 
 // The whole sky is a projection of the reading catalogue. A shelf chooses a
 // position, never an edge. In particular an exam recap needs no made-up parent.
-export const shelves = {
-  algo: '算法与竞赛',
-  net: '计算机网络',
-  arch: '计算机组成原理',
-  os: '操作系统',
-  math: '概率与统计',
-  se: '软件工程',
-  dev: '编程开发',
-  theory: '思政理论',
-} as const
-export type Shelf = keyof typeof shelves
 export const shelfOf = (n:Lesson):Shelf => n.field==='ds'?'algo':n.field
 export {exercises}
-export const subjects: Record<Shelf,string> = {
-  algo:'算法与竞赛', net:'计算机网络', arch:'计算机组成', os:'操作系统',
-  math:'概率论', se:'软件工程', dev:'编程开发', theory:'思政',
-}
 export function lane(n:Lesson):string {
   const algorithm=courseOf.get(n.id)
   if (algorithm)return algorithm.chapter.name

@@ -1,39 +1,40 @@
 import type {Entry, Shelf} from '../data/shelves'
 export type Vec = {x:number;y:number}
-type Shape = [number,number,number,number,number]
+type Shape = [number,number,number,number,number,number?,number?]
 type Arrangements = Record<Shelf,Shape>
 
-// Label centre, horizontal / vertical spread, and the tilt of a constellation.
-// The small view has its own composition, not a scaled-down landscape sheet.
+// Each chapter has a stable bearing. Put frequently related chapters near
+// one another and let the more specialised branches reach out to the rim.
+const districts:Record<string,[number,number]>={
+  '编程起步':[.28,.41], '基础算法':[.37,.404], '进制与运算':[.512,.313],
+  '搜索与分治':[.204,.539], '数据结构':[.239,.602], '区间查询':[.384,.285],
+  '图论基础':[.053,.613], '图论进阶':[.053,.778], '树上算法':[.186,.742],
+  '动态规划':[.374,.625], '字符串':[.068,.408], '竞赛数学':[.665,.221],
+  '组合与博弈':[.633,.443], '计算几何':[.283,.199], '进阶技巧':[.387,.965],
+  '综合题解':[.488,.831]
+}
+// Label centre and spread in page units, tilt, then the offset from the
+// label to the cloud in units of that spread. Keeping titles off-centre
+// leaves the longer connected branches room to pass beside them.
 const spread:Arrangements = {
-  algo: [.211,.481,.241,.508, -.15],
-  net:  [.555,.301,.145,.321, -.32],
-  math: [.489,.776,.094,.206,  .27],
-  arch: [.829,.19,.139,.211, -.13],
-  os:   [.729,.462,.081,.15,  .16],
-  dev:  [.901,.548,.086,.155, -.37],
-  se:   [.694,.794,.129,.196,  -.21],
-  theory:[.907,.864,.079,.130, .26]
+  algo:  [.175,.351,.102,.098,0],
+  net:   [.694,.758,.232,.231,-.61, .07,-.415],
+  math:  [.846,.361,.144,.143,-.26, .17, .45],
+  arch:  [.389,.101,.156,.105,-.11, .17, .38],
+  os:    [.778,.151,.138,.109,-.32, .23,-.35],
+  dev:   [.206,.871,.124,.095, .19, .04, .32],
+  se:    [.130,.169,.117,.121, .24,-.08,-.42],
+  theory:[.882,.822,.115,.134, .27, .02,-.08]
 }
 const upright:Arrangements = {
-  algo: [.355,.237,.405,.237,-.10],
-  net:  [.253,.569,.304,.157, .04],
-  math: [.807,.355,.175,.117,-.24],
-  arch: [.756,.583,.237,.112, .18],
-  os:   [.826,.135,.15,.08, -.34],
-  dev:  [.468,.904,.232,.078, .13],
-  se:   [.269,.762,.287,.115, -.16],
-  theory:[.811,.801,.169,.09, -.21]
-}
-// The algorithm chapters keep the same compass position as the catalogue
-// grows. These are regions, not made-up stars or prerequisites.
-const districts:Record<string,[number,number]>={
-  '编程起步':[-.80,-.53], '基础算法':[-.37,-.70], '搜索与分治':[.11,-.78],
-  '数据结构':[.60,-.63], '动态规划':[-.52,.31], '图论基础':[.31,-.34],
-  '图论进阶':[.82,-.052], '树上算法':[.73,.37], '字符串':[-.79,-.045],
-  '竞赛数学':[-.68,.64], '组合与博弈':[-.26,.80], '计算几何':[.175,.75],
-  '进阶技巧':[.028,.357], '综合题解':[.563,.70],
-  '进制与运算':[-.40,-.27], '区间查询':[.78,-.37]
+  algo:  [.239,.245,.104,.060,0],
+  net:   [.285,.705,.278,.132, .27, .08,-.42],
+  math:  [.748,.706,.212,.118,-.16, .02, .45],
+  arch:  [.275,.121,.278,.065, .31,-.03,-.57],
+  os:    [.779,.079,.190,.061,-.21, .04, .30],
+  dev:   [.258,.876,.189,.092,-.21, .10, .27],
+  se:    [.782,.534,.194,.108,-.21, .03,-.20],
+  theory:[.716,.922,.192,.084, .18, .08,-.10]
 }
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v))
 function random(key:string) {
@@ -55,11 +56,45 @@ export type Page = {pins:Pin[]; links:Link[]; width:number; height:number; label
 
 const paintedRadius=(p:Pin)=>p.r*(!p.note.practice&&p.note.parents.length+p.note.after.length>=4?1.44:1)
 
+// Swap two nearby sites if that shortens their real connections enough to
+// justify the move away from their chapter anchors. The edge between the
+// two sites, if present, has the same length before and after the swap.
+function nearbySwaps(pins:Pin[],links:Link[],density:number) {
+  const cutoff=(density*2.2)**2
+  const near=new Map(pins.map(p=>[p,[] as Pin[]]))
+  for(const {start:a,end:b} of links)if(a.group===b.group){
+    near.get(a)!.push(b)
+    near.get(b)!.push(a)
+  }
+  const score=(p:Pin,at:Pin,other:Pin)=>{
+    let cost=((p.ax-at.x)**2+(p.ay-at.y)**2)*.146
+    for(const q of near.get(p)!){
+      if(q===other)continue
+      cost+=((q.x-at.x)**2+(q.y-at.y)**2)*(p.note.lane===q.note.lane?2.1:1)
+    }
+    return cost
+  }
+  return ()=>{
+    for(let i=0;i<pins.length;i++){
+      const a=pins[i]
+      for(let j=0;j<i;j++){
+        const b=pins[j]
+        if(a.group!==b.group||(a.x-b.x)**2+(a.y-b.y)**2>cutoff)continue
+        if(score(a,a,b)+score(b,b,a)>score(a,b,b)+score(b,a,a)){
+          const {x,y}=a
+          a.x=b.x;a.y=b.y
+          b.x=x;b.y=y
+        }
+      }
+    }
+  }
+}
+
 export function drawPage(items:Entry[],width:number,height:number,labels:Caption[],area:Shelf|undefined,detail:boolean):Page{
-  const grid=width/height < 1.26 ? upright : spread
+  const grid=width<470 || width<height ? upright : spread
   const compact=width<590
   const dense=(compact||height<272)&&items.length>55
-  const density=clamp(Math.sqrt(width*height/items.length)*(area?.51:.568),7.8,detail?100:area?50:35)
+  const density=clamp(Math.sqrt(width*height/items.length)*(area?.51:compact?.551:.609),7.8,detail?100:area?50:35)
   const grouped=new Map<string,Entry[]>()
   const bucket = (item:Entry) => detail?'detail':area?item.lane:item.area
   for(const n of items) {
@@ -88,24 +123,31 @@ export function drawPage(items:Entry[],width:number,height:number,labels:Caption
       shape=[(col+.5+drift)/inRow, (row+.5+(col%2===0?-.065:.065))/rows, .45/inRow, .43/rows, -.13]
     }
     index++
-    const [px,py,sx,sy,angle]=shape
+    const [px,py,sx,sy,angle,ox=0,oy=0]=shape
     const tag=labels.find(l=>l.key===key)
     const cx=clamp(width*px,(tag?.w??0)/2+3,width-(tag?.w??0)/2-3)
     const cy=clamp(height*py,(tag?.h??0)/2+4,height-(tag?.h??0)/2-4)
     if(tag){tag.x=cx;tag.y=cy}
     const lanes=[...new Set(group.map(x=>x.lane))]
     const wide=sx*width, high=sy*height
+    const phase=!area&&key==='net'?.72:.11
     for(const n of group) {
       const dice=random(n.id)
-      const a=(lanes.indexOf(n.lane) / lanes.length + .11)*Math.PI*2
+      const a=(lanes.indexOf(n.lane) / lanes.length + phase)*Math.PI*2
       const t=dice()*Math.PI*2
-      const cluster=lanes.length>1 ? (key==='algo'?.71:.53):0
+      const district=!area&&key==='algo'?districts[n.lane]:undefined
+      const cluster=lanes.length>1 && !district ? .53 : 0
       const ray=Math.sqrt(dice())*(1-.68*cluster)
-      const district=key==='algo'?districts[n.lane]:undefined
-      const u=district?district[0]*(1-.22*district[1]**2)+Math.cos(t)*ray*.48:Math.cos(a)*cluster+Math.cos(t)*ray
-      const v=district?district[1]*(1-.16*district[0]**2)+Math.sin(t)*ray*.56:Math.sin(a)*cluster+Math.sin(t)*ray
-      const ax=cx+wide*u*Math.cos(angle)-Math.min(wide,high)*v*Math.sin(angle)
-      const ay=cy+high*v*Math.cos(angle)+Math.min(wide,high)*u*Math.sin(angle)
+      const u=Math.cos(a)*cluster+Math.cos(t)*ray
+      const v=Math.sin(a)*cluster+Math.sin(t)*ray
+      let originX=cx+ox*sx*width, originY=cy+oy*sy*height
+      if(district){
+        const [x,y]=district
+        originX=width*(grid===upright?x*1.43:x)
+        originY=height*(grid===upright?.084+Math.min(.811,y)*.515:y)
+      }
+      const ax=originX+wide*u*Math.cos(angle)-Math.min(wide,high)*v*Math.sin(angle)
+      const ay=originY+high*v*Math.cos(angle)+Math.min(wide,high)*u*Math.sin(angle)
       const size=clamp(2.05+Math.sqrt(n.after.length+n.parents.length)*.96+dice()*1.38,2.4,6.8)
       const crowded=key==='algo'&&group.length>=85
       const r= n.practice ? (dense?4.7:area?8.2:compact?5.5:7.35) : size*(dense?.64:area?1.13:compact?.72:crowded?.88:1)
@@ -130,12 +172,16 @@ export function drawPage(items:Entry[],width:number,height:number,labels:Caption
     const start=byId.get(id)
     if(start) links.push({start, end:p})
   }
+  const exchange=area?undefined:nearbySwaps(pins,links,density)
+  const separation=area?1.15:2.16
+  const reach=Math.max(density*1.1,2*Math.max(...footprint)+2.65)*separation
   // Settle a deterministic drawing only on resize / change of chapter.
   // Keep siblings close; nothing moves randomly while a reader is looking.
   for(let step=0;step<66;step++){
+    if(exchange && step%8===6)exchange()
     const heat=1-step/66
     for (const p of pins) {
-      const trust=p.group==='algo'?.092:.072
+      const trust=area?.072:(p.group==='algo'?.079:.042)/(1+.46*p.note.after.length)
       p.x+=(p.ax-p.x)*trust*heat
       p.y+=(p.ay-p.y)*trust*heat
     }
@@ -143,8 +189,8 @@ export function drawPage(items:Entry[],width:number,height:number,labels:Caption
       if(a.group!==b.group)continue
       const dx=b.x-a.x,dy=b.y-a.y
       const d=Math.sqrt(dx*dx+dy*dy)||1
-      const strength=a.note.lane===b.note.lane ? .231 : a.group==='algo'?.004:.043
-      const impulse=(d-density*1.88)/d * strength*heat
+      const strength=a.note.lane===b.note.lane ? (area?.231:.22) : (area?.043:.081)
+      const impulse=(d-density*(area?1.88:1.365))/d * strength*heat
       a.x+=dx*impulse; b.x-=dx*impulse
       a.y+=dy*impulse; b.y-=dy*impulse
     }
@@ -152,11 +198,12 @@ export function drawPage(items:Entry[],width:number,height:number,labels:Caption
       const a=pins[i]
       for(let j=i+1;j<pins.length;j++){
         const b=pins[j]
-        const dmin=Math.max(density,footprint[i]+footprint[j]+(dense?1:2.65))*(a.group===b.group?1:area?1.15:1.50)
         const dx=b.x-a.x
-        if(dx>dmin||dx< -dmin) continue
+        if(dx>reach||dx< -reach)continue
         const dy=b.y-a.y
-        if(dy>dmin||dy< -dmin)continue
+        if(dy>reach||dy< -reach)continue
+        const spacing=area?density:density*(a.note.lane===b.note.lane?.899:1.095)
+        const dmin=Math.max(spacing,footprint[i]+footprint[j]+(dense?1:2.65))*(a.group===b.group?1:separation)
         const square=dx*dx+dy*dy
         if(square>=dmin*dmin)continue
         const d=Math.sqrt(square)||1
@@ -169,7 +216,8 @@ export function drawPage(items:Entry[],width:number,height:number,labels:Caption
       const p=pins[i]
       for(const tag of labels) {
         const dx=p.x-tag.x,dy=p.y-tag.y
-        const pad=(compact?3:6)+footprint[i]
+        const extra=area?0:tag.key===p.group?margins[i].x*.21:Math.min(density*.88,28)
+        const pad=(compact?3:6)+footprint[i]+extra
         const ex=tag.w/2+pad-Math.abs(dx),ey=tag.h/2+pad-Math.abs(dy)
         if (ex>0 && ey>0) {
           if (ex<ey) p.x+=Math.sign(dx||1)*ex

@@ -32,6 +32,48 @@ function closestSpace(mark:Vec, width:number, page:Page, blocked:Box[]) {
 
 type Mark=Vec&{k:number}
 type Name={element:HTMLAnchorElement;offset:Vec}
+
+// Look for a close caption in an empty sector around the active star.
+// A floating label may obscure faint points, but it should not cut a
+// prerequisite, cover its neighbour, or take over the pointer's hit area.
+function beside(p:Mark,r:number,w:number,h:number,page:Page,avoid:Box[],
+                dots:Box[],related:Box[],last?:Vec){
+  const gap=Math.max(15,Math.ceil(r)+9)
+  let best:Vec|undefined,low=Infinity
+  for(const extra of [0,7,15,26]){
+    const dx=w/2+gap+extra,dy=h/2+gap+extra
+    const choices:Vec[]=[]
+    for(const sign of [-1,1]){
+      for(const factor of [0,-.22,.22,-.43,.43]){
+        choices.push({x:w*factor,y:dy*sign})
+      }
+      for(const y of [0,-h*.45,h*.45])choices.push({x:dx*sign,y})
+    }
+    for(const shift of choices){
+      const box={x:p.x+shift.x,y:p.y+shift.y,w,h}
+      if(box.x<w/2+1||box.x>page.width-w/2-1||box.y<h/2+1||box.y>page.height-h/2-1)continue
+      if(avoid.some(a=>near(a,box,1.5))||related.some(q=>near(q,box,1.5)))continue
+      const stable=last&&Math.hypot(shift.x-last.x,shift.y-last.y)<3
+      let cost=extra*1.6+Math.abs(shift.x)*.088+(shift.y>0?1:0)-(stable?4:0)
+      for(const q of related){
+        // Separating axes for the rectangle and the highlighted segment.
+        const x=q.x-p.x,y=q.y-p.y
+        if(Math.abs(shift.x-x/2)>(w+Math.abs(x))/2+2||Math.abs(shift.y-y/2)>(h+Math.abs(y))/2+2)continue
+        if(Math.abs(x*shift.y-y*shift.x)<Math.abs(x)*(h/2+2)+Math.abs(y)*(w/2+2))cost+=200
+      }
+      if(cost>=low)continue
+      for(const point of dots){
+        if(near(point,box,1))cost+=5
+        if(cost>=low)break
+      }
+      if(cost<low){low=cost;best=shift}
+    }
+    if(low<extra*1.6+7)break
+  }
+  return best
+}
+
+
 // Semantic zoom. Names come from the actual nearest notes. A name has no
 // priority based on the publication date, popularity or an editor's picks.
 export class LensNames {
@@ -40,7 +82,7 @@ export class LensNames {
   private lastGroup=''
   private lastHit=''
   private clampAt=0
-  constructor(private host:HTMLElement,private url:(note:Entry)=>string){}
+  constructor(private host:HTMLElement,private url:(note:Entry)=>string,private home=false){}
   clear(){
     if(this.live.size)this.host.replaceChildren()
     this.live.clear()
@@ -98,13 +140,15 @@ export class LensNames {
     candidates.sort((a,b)=>a.d-b.d)
     this.live=new Map<string,Name>()
     for(const {p} of candidates.slice(0,24)){
-      if(this.live.size>=(dim?3:5))break
+      if(this.live.size>=(this.home?2:dim?3:5))break
+      if(page.labels.some(label=>label.key==='title/'+p.note.id))continue
       const name=p.note.label
       if(name.length>14)continue
       const id=p.note.id
       const m=coords.get(id)!
       const previous=old.get(id)
-      const width=widthOf(name),h=20
+      const tooltip=this.home&&id===peer
+      const width=widthOf(name)+(tooltip?9:0),h=tooltip?24:20
       const r=Math.max(id===peer?20:0,m.k*p.r+pad+1)
       const x=width/2+r,y=h/2+r
       const shifts:Vec[]=[{x:0,y:-y},{x:0,y},{x,y:0},{x:-x,y:0},
@@ -130,7 +174,9 @@ export class LensNames {
           && !avoid.some(other=>near(box,other,gap))
           && !barriers.some(other=>near(box,other,1.75))
       }
-      let offset=shifts.find(candidate=>free(candidate,dots,pad))
+      const connected=tooltip?dots.filter((_,i)=>trace.has(page.pins[i].note.id)):[]
+      let offset=tooltip?beside(m,p.r*m.k,width,h,page,avoid,dots,connected,previous?.offset)
+        : shifts.find(candidate=>free(candidate,dots,pad))
       if(!offset && id===peer) {
         const important=dots.filter((_,i)=>trace.has(page.pins[i].note.id)||page.pins[i].note.id===id)
         offset=shifts.find(candidate=>free(candidate,important,1.75))
@@ -146,6 +192,15 @@ export class LensNames {
           this.host.append(element)
         }
         element.classList.toggle('target-text',id===peer)
+        if(tooltip){
+          // The short leader ends at the actual edge of the star.
+          const distance=Math.hypot(offset.x,offset.y)
+          const edge=distance*Math.min(width/Math.abs(2*offset.x),h/Math.abs(2*offset.y))
+          element.style.width=width+'px'
+          element.style.setProperty('--leader-start', (edge-.5)+'px')
+          element.style.setProperty('--leader-length', Math.max(0,distance-edge-m.k*p.r-1)+'px')
+          element.style.setProperty('--leader-angle', Math.atan2(-offset.y,-offset.x)+'rad')
+        }else if(element.style.width)element.style.removeProperty('width')
         const item={element,offset}
         this.live.set(id,item)
         place(item,m)

@@ -15,8 +15,28 @@ const overview=read('dist/stars/index.html')
 const stars=JSON.parse(overview.match(/<script\b[^>]*\bid="lessons"[^>]*>(.*?)<\/script>/s)[1])
 const points=JSON.parse(home.match(/<script\b[^>]*\bdata-book[^>]*>(.*?)<\/script>/s)[1])
 const headers = JSON.parse(read('dist/search-titles.json'))
-assert.deepEqual(headers,points.map(({id,url,title,label,aliases,section,lane,order})=>
-  ({id,url,title,label,aliases,section,lane,order})),'Search and atlas disagree')
+assert.deepEqual(headers,points.map(({id,url,title,label,aliases,section,lane,order,area})=>
+  ({id,url,title,label,aliases,section,lane,order,area})),'Search and atlas disagree')
+// The map is enhanced in the browser. Its two sets of subject links and
+// the view switch must still be usable in the server-rendered document.
+const linksFor=attr=>new Map([...home.matchAll(/<a\b[^>]*>/g)].flatMap(([a])=>{
+  const key=a.match(new RegExp(' '+attr+'="([^"]+)"'))?.[1]
+  return key?[[key,a.match(/ href="([^"]+)"/)?.[1]]]:[]
+}))
+const rail=linksFor('data-shelf-link')
+assert.deepEqual(rail,linksFor('data-area'),'Map and rail must open the same subjects')
+assert.equal(rail.size,new Set(points.map(n=>n.area)).size)
+assert.deepEqual(linksFor('data-view'),new Map([['map','/?home'],['list','/notes/']]))
+for (const [area,name] of Object.entries({algo:'算法与竞赛',net:'计算机网络',arch:'计算机组成原理',os:'操作系统',
+  se:'软件工程',math:'概率与统计',dev:'编程开发',theory:'思政理论'})) {
+  const href=rail.get(area)
+  if(area==='algo')assert.equal(href,'/algorithm/')
+  else assert(href?.startsWith('/notes/#')&&index.includes('id="'+href.split('#')[1]+'"'),'Broken directory link for '+name)
+  const [subject,...matches]=findTitles(headers,name)
+  assert.equal(subject.url,'/?home&area='+area)
+  const links=new Set(matches.map(hit=>hit.url))
+  assert(points.filter(n=>n.area===area).every(n=>links.has(n.url)), 'Search lost subject '+name)
+}
 const ids=new Map(stars.map(n=>[n.id,n]))
 const articles=new Set(points.map(p=>p.url))
 for (const [q,id] of [

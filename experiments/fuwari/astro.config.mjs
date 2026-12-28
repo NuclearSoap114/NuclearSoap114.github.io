@@ -1,6 +1,7 @@
 import {mkdir, rename, rmdir} from "node:fs/promises";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
+import vue from "@astrojs/vue";
 import tailwind from "@astrojs/tailwind";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
@@ -106,6 +107,7 @@ export default defineConfig({
 			}
 		}),
         svelte(),
+        vue(),
 		sitemap({filter: page => !page.endsWith("/chirpy-feed/")}),
         {
             name: "chirpy-feed",

@@ -1,108 +1,482 @@
-/* A shallow edition of the same cover, with room for the whole map. */
+/* The welcome keeps its print palette. Only the desk behind it changes.
+   Swup retains the header between visits, so state follows the live main. */
+/* The cursor animation samples the root background for the sticky header.
+   Keep its computed value in RGB, including in WebKit. */
+html:has(.atlas-home) {--desk-paper:#fff;background-color:var(--desk-paper)}
+html.dark:has(.atlas-home) {--desk-paper:#111216}
+body:has(.atlas-home) {
+  --nav-height:68px;
+  --cover-height:var(--nav-height);
+  --page-pad:clamp(28px,5.3vw,90px);
+  --desk-width:1288px;
+  --desk-inset:max(var(--page-pad),(100vw - var(--desk-width))/2);
+  --desk-top:clamp(24px,4.45svh,54px);
+  --rail-width:clamp(218px,18.7vw,270px);
+  --stamp-height:clamp(105px,min(9.5vw,16svh),150px);
+  --desk-muted:#646771;
+  --desk-ink:#18181b;
+  --desk-blue:#234fdf;
+  --desk-tint:#f4f5f7;
+  --desk-stroke:#e5e7eb;
+  --desk-soft:#eaf0ff;
+  background:var(--desk-paper);
+}
+.dark body:has(.atlas-home) {
+  --desk-ink:#f5f6f9; --desk-muted:#a5abb8;
+  --desk-blue:#91abff; --desk-tint:#202127; --desk-stroke:#303137;
+  --desk-soft:#202b4b;
+}
+body:has(.atlas-home) :is(#top-row,#page-shell,#blog-replay) {
+  --folio-paper:var(--desk-paper);
+  --folio-card:var(--desk-paper);
+  --folio-ink:var(--desk-ink);
+  --folio-muted:var(--desk-muted);
+  --folio-blue:var(--desk-blue);
+  --folio-line:var(--desk-stroke);
+  --btn-regular-bg:var(--desk-tint);
+  --float-panel-bg:var(--desk-paper);
+  color:var(--folio-ink);
+}
+body:has(.atlas-home) :is(#top-row,#page-shell>.relative) {
+  max-width:calc(var(--desk-width) + 2 * var(--page-pad));
+}
 #main-grid:has(.atlas-home) {grid-template-columns:minmax(0,1fr);gap:0;padding-inline:var(--page-pad)}
 #main-grid:has(.atlas-home) #sidebar {display:none}
-#swup-container:has(.atlas-home){grid-column:1/-1;overflow:visible}
-body:has(.atlas-home) {
- --nav-height:70px;
- --ridge-height:clamp(150px,min(16.8vw,23svh),250px);
- --cover-height:calc(var(--nav-height) + var(--ridge-height))
-}
+#swup-container:has(.atlas-home) {grid-column:1/-1;overflow:visible}
 .atlas-home {display:block;color:var(--folio-ink)}
-.atlas-home .home-intro {height:var(--ridge-height);padding:0;margin:0;overflow:visible;background:transparent}
-.atlas-home .home-title {height:100%;display:flex;align-items:start;justify-content:center;flex-direction:column;gap:clamp(8px,1.5vh,17px)}
-.atlas-home .home-title h1 {font:730 clamp(59px,min(7.4vw,10.3svh),104px)/1 var(--type);letter-spacing:-.06em;margin:0 0 0 -.052em;color:var(--folio-ink)}
-.atlas-home h1 span {display:inline-block;width:.145em;height:.145em;border-radius:50%;background:var(--folio-orange);margin-left:.06em}
-.atlas-home .byline {display:flex;gap:11px;align-items:center}
-.atlas-home .byline img {border-radius:50%;background:white;border:1px solid var(--folio-ink)}
-.atlas-home .home-title .signature {margin:0;letter-spacing:.05em;font:530 15px/1.45 var(--type);color:inherit}
-body:has(.atlas-home) #banner-wrapper .summit-field{left:14%;right:0;height:100%;width:auto}
-body:has(.atlas-home) #banner-wrapper .summit-field>.helios {height:88%;left:69%;top:49%}
-body:has(.atlas-home) #banner-wrapper .sky-marks{width:46%;left:35%}
-body:has(.atlas-home) #banner-wrapper .summit-haze,
-body:has(.atlas-home) #banner-wrapper .summit-peak,
-body:has(.atlas-home) #banner-wrapper .summit-base{height:143%;top:-28%}
-body:has(.atlas-home) #blog-replay:not(.after-tour) {width:44px;padding:0;top:calc(var(--cover-height) - 60px)}
-body:has(.atlas-home) #blog-replay:not(.after-tour) span{display:none}
+.atlas-home .home-feed {
+  display:grid;
+  grid-template-columns:var(--rail-width) minmax(0,1fr);
+  gap:clamp(32px,3.8vw,64px);
+  padding-top:var(--desk-top);
+}
+.atlas-home :is(a,button,select,input):focus-visible {
+  outline:2px solid var(--folio-blue);
+  outline-offset:3px;
+}
+
+/* A single line of navigation. The separate map is reached through Expand. */
+body:has(.atlas-home) #navbar > .card-base {
+  border-bottom:0;justify-content:start;gap:clamp(25px,3.25vw,50px);
+}
+body:has(.atlas-home) #top-row::after {
+  content:"";position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:var(--desk-stroke);box-shadow:0 0 0 100vw var(--desk-stroke);clip-path:inset(0 -100vw);
+}
+body:has(.atlas-home) #navbar .card-base > a {
+  font-size:21px;letter-spacing:-.045em;gap:8px;
+}
+body:has(.atlas-home) #navbar .site-mark {width:34px;color:#234ade}
+body:has(.atlas-home) #navbar .site-links {gap:clamp(11px,1.5vw,26px);margin:0}
+body:has(.atlas-home) #navbar .site-links a {
+  font:460 14px/1.4 var(--type);color:var(--desk-muted);min-width:0;
+  padding:0 3px;border-radius:5px;
+}
+body:has(.atlas-home) #navbar .site-links a[aria-current] {color:var(--desk-ink);font-weight:600}
+body:has(.atlas-home) #navbar .site-links a:hover {color:var(--desk-ink)}
+body:has(.atlas-home) #navbar .site-links :is([data-nav-item="GitHub"],[href="/stars/"]) {display:none}
+body:has(.atlas-home) #navbar .site-links a::after {display:none}
+body:has(.atlas-home) #navbar .card-base > div.flex {
+  margin-left:auto;align-items:center;gap:2px;padding-right:44px;
+}
+body:has(.atlas-home) #navbar :is(.atlas-github,#scheme-switch,#nav-menu-switch,#search-switch),
+body:has(.atlas-home) #blog-replay:not(.after-tour) {
+  width:40px;min-height:40px;height:40px;justify-content:center;align-items:center;
+  color:var(--desk-ink);border-radius:8px;border:0;box-shadow:none;
+  transition:background-color .16s var(--ease);
+}
+body:has(.atlas-home) #navbar .atlas-github {display:flex;font-size:19px;margin-left:8px}
+body:has(.atlas-home) #blog-replay:not(.after-tour) {
+  z-index:51;top:calc((var(--nav-height) - 40px)/2);
+  right:var(--desk-inset);
+  background:none;padding:0;backdrop-filter:none;
+}
+body:has(.atlas-home) #blog-replay:not(.after-tour) span {display:none}
+body:has(.atlas-home) #navbar :is(.atlas-github,#scheme-switch,#search-switch,#nav-menu-switch):hover,
+body:has(.atlas-home) #blog-replay:not(.after-tour):hover {background:var(--desk-tint)}
+body:has(.atlas-home) #nav-menu-panel {border:1px solid var(--desk-stroke);padding:5px;border-radius:12px}
+body:has(.atlas-home) #nav-menu-panel a {font:490 14px var(--type);border-radius:7px}
+
+/* The cover folds into this small piece of the mountains on the title page. */
+body:has(.atlas-home) #banner-wrapper {
+  top:calc(var(--nav-height) + var(--desk-top));
+  left:var(--desk-inset);
+  width:var(--rail-width);height:var(--stamp-height);
+  border-radius:13px;
+  background:color-mix(in srgb,var(--desk-paper),#648aff 5%);
+}
+body:has(.atlas-home) #banner-wrapper .summit-field {height:100%;width:162%;inset:0 -11% 0 auto}
+body:has(.atlas-home) #banner-wrapper .summit-field>.helios {height:59%;left:64%;top:47%}
+body:has(.atlas-home) #banner-wrapper .sky-marks {width:65%;left:24%;top:-6%}
+body:has(.atlas-home) #banner-wrapper :is(.summit-haze,.summit-peak,.summit-base) {height:104%;top:0}
+body:has(.atlas-home) #banner-wrapper .orbit {display:none}
+.atlas-home .home-feed .home-intro {
+  height:auto;display:block;min-width:0;padding-top:var(--stamp-height);
+  align-self:start;grid-column:auto;
+}
+.atlas-home .home-title {
+  height:auto;padding:21px 6px 23px;display:grid;align-items:center;
+  gap:2px 14px;grid-template-columns:50px auto;justify-content:start;
+}
+.atlas-home .byline {grid-row:1 / span 2;border-radius:50%}
+.atlas-home .byline img {width:50px;height:50px;border-radius:50%;border:1px solid var(--desk-stroke)}
+.atlas-home .home-title h1 {
+  align-self:end;grid-column:2;margin:0;
+  font:680 21px/1.15 var(--type);letter-spacing:-.028em;
+}
+.atlas-home .home-title .signature {
+  align-self:start;margin:0;letter-spacing:.01em;
+  font:400 13.5px/1.6 var(--type);color:var(--desk-muted);
+}
+.atlas-home :is(.atlas-index,.atlas-route) {
+  padding-block:clamp(14px,2.25svh,26px) 13px;border-top:1px solid var(--desk-stroke);
+}
+.atlas-home .atlas-index-title {
+  font-size:12px;font-weight:500;color:var(--desk-muted);
+  margin:0 10px 7px;letter-spacing:.045em;
+}
+.atlas-home :is(.atlas-index,.atlas-route) a {
+  display:flex;align-items:center;justify-content:flex-start;width:100%;
+  padding:0 11px;border-radius:8px;gap:11px;
+  min-height:clamp(40px,4.97svh,50px);
+  color:var(--desk-ink);font:400 14px/1.5 var(--type);
+  transition:color .16s var(--ease),background-color .16s var(--ease);
+}
+.atlas-home .atlas-index a::before {
+  content:"";background:currentColor;border-radius:50%;width:5px;height:5px;opacity:.32;
+}
+.atlas-home .atlas-index small {margin-left:auto;font:400 12.5px/1 var(--type);color:var(--desk-muted);font-variant-numeric:tabular-nums}
+.atlas-home .atlas-index a:is(:hover,:focus-visible,.lit),.atlas-home .atlas-route a:hover {background:var(--desk-tint)}
+.atlas-home .atlas-index a[aria-current] {background:var(--desk-soft);color:var(--desk-blue);font-weight:550}
+.atlas-home .atlas-index a:is(:hover,:focus-visible,.lit,[aria-current])::before {opacity:1;background:var(--desk-blue)}
+.atlas-home .atlas-route {padding:12px 0 0}
+.atlas-home .atlas-route a {color:var(--desk-blue);font-weight:520}
+.atlas-home .atlas-route svg:first-child {width:17px;height:17px}
+.atlas-home .atlas-route svg:last-child {margin-left:auto;transition:transform .2s var(--ease)}
+.atlas-home .atlas-route a:hover svg:last-child {transform:translateX(2px)}
+
+
+/* The index and the illustration share one baseline. */
+.atlas-home .sky-book.in-home {
+  --heading-height:56px;--key-height:52px;
+  --board-height:clamp(416px,calc(100svh - var(--nav-height) - var(--desk-top) - var(--heading-height) - var(--key-height) - 30px),761px);
+  --ember:#f66632;
+}
+.atlas-home .book-heading {align-items:start;padding:0;gap:10px}
+.atlas-home .book-title {gap:11px;min-height:38px}
+.atlas-home .sky-book .book-title h2 {font-size:26px;letter-spacing:-.035em;font-weight:640;line-height:1.25}
+.atlas-home .ink-mark {display:none}
+.atlas-home .atlas-count {
+  border-radius:6px;line-height:1.55;margin-top:2px;
+  padding:1px 7px;background:var(--desk-tint);font-weight:460;white-space:nowrap;
+}
+.atlas-home .book-title [data-total] {color:var(--desk-muted);font-size:12.5px;margin:0}
+.atlas-home .book-title [data-back] {width:35px;min-height:36px;margin-left:-4px;border-radius:8px}
+.atlas-home .book-title [data-back] svg {width:21px;height:21px}
+.atlas-home .book-heading .hover-name {margin-top:7px}
+.atlas-home .hover-name strong {font:520 14px/22px var(--type)}
+.atlas-home .atlas-tools,.atlas-switch {display:flex;align-items:center;gap:12px}
+.atlas-home .atlas-switch {gap:2px;padding:3px;background:var(--desk-tint);border-radius:9px;position:relative;isolation:isolate}
+.atlas-home .atlas-switch::before {
+  content:"";position:absolute;inset:3px auto 3px 3px;
+  width:calc(50% - 4px);border-radius:6px;z-index:-1;
+  background:var(--desk-paper);box-shadow:0 1px 2px #0001,0 1px 4px #00000009,0 0 0 1px #00000008;
+}
+.atlas-home .sky-book[data-list] .atlas-switch::before {transform:translateX(calc(100% + 2px))}
+.atlas-home .atlas-tools a {
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  min-width:70px;padding-inline:10px;height:31px;color:var(--desk-muted);
+  gap:7px;font:500 13px/1 var(--type);border-radius:6px;
+}
+.atlas-home .atlas-tools a::after {content:"";position:absolute;inset:-7px 0}
+.atlas-home .atlas-tools svg {
+  stroke-width:1.75;stroke:currentColor;stroke-linecap:round;
+  stroke-linejoin:round;fill:none;width:16px;height:16px;
+}
+.atlas-home .atlas-tools a:is([aria-current],:hover) {color:var(--desk-ink)}
+.atlas-home .atlas-tools .expand-sky {width:36px;min-width:36px;height:36px;padding:0;border-radius:8px}
+.atlas-home .atlas-tools .expand-sky svg {width:19px;height:19px}
+.atlas-home .atlas-tools .expand-sky:hover,.atlas-home .book-title [data-back]:hover {background:var(--desk-tint)}
+.atlas-home .book-key {margin:0;font-size:12.5px;font-weight:400}
+.atlas-home .book-symbols {gap:19px}
+.atlas-home .book-symbols i {width:7px;height:7px;background:#527ae4}
+.atlas-home .book-symbols .hub-symbol {width:12px;height:12px;background:var(--desk-blue)}
+.atlas-home .book-symbols .lab-symbol {width:10px;height:10px;background:var(--ember);clip-path:none;border-radius:50%}
+.atlas-home .book-symbols .wire-symbol {height:1px;width:19px;background:#899ddd}
+.atlas-home .sky-book[data-ready] :is(.ledger-labels a,.local-labels button) {
+  font-size:clamp(14px,1.14vw,16px);gap:5px;line-height:1.25;
+  font-weight:560;letter-spacing:-.018em;align-items:center;padding:4px 6px;
+  border-radius:5px;
+}
+.atlas-home .sky-book[data-ready] .ledger-labels a[data-area=algo] {font-size:clamp(16px,1.27vw,18px)}
+.atlas-home :is(.ledger-labels,.local-labels) sup {font:450 11px/1 var(--type);color:var(--desk-muted)}
+.atlas-home .ledger-labels sup {display:none}
+.atlas-home .sky-book .local-labels button {font-size:14px;font-weight:510}
+.atlas-home .sky-book[data-ready] :is(.ledger-labels,.local-labels) .lit {color:var(--desk-blue)}
 .atlas-home .sky-book {
- --board-height:clamp(386px,calc(100svh - var(--cover-height) - var(--heading-height) - var(--key-height) - 16px),648px)
+  --star:color-mix(in srgb,var(--desk-blue) 81%,var(--desk-paper));
+  --wire:color-mix(in srgb,var(--desk-blue) 48%,var(--desk-paper));
 }
-.atlas-home .sky-book[data-focused]{--board-height:clamp(410px,calc(100svh - var(--cover-height) - var(--heading-height) - var(--key-height) - 16px),690px)}
-@media(max-width:1023px) {
- body:has(.atlas-home){--nav-height:64px;--ridge-height:clamp(142px,min(20vw,20vh),185px)}
- .atlas-home .home-title h1 {font-size:7.4vw}
- .atlas-home .home-title .signature{font-size:14px}
- .atlas-home .byline img{width:26px;height:26px}
+.atlas-home .sky-book .book-dot {fill:var(--star);stroke:var(--paper);stroke-width:.8px;paint-order:stroke}
+.atlas-home .sky-book .book-dot.glint {fill:var(--desk-blue)}
+.atlas-home .sky-book .book-dot.single {opacity:.78}
+.atlas-home .sky-book .book-dot.working {fill:var(--ember)}
+.atlas-home .sky-book:not([data-part]) .book-wire {stroke:var(--wire);stroke-width:1;opacity:.74}
+.atlas-home .sky-book:not([data-part]) .book-wire:is(.crossing,.distant) {opacity:.19;stroke-width:.95}
+.atlas-home .sky-book .ledger-ink .book-dot.aside {opacity:.32}
+.atlas-home .sky-book .ledger-ink .book-wire.aside {opacity:.17}
+.atlas-home .sky-book .ledger-ink .book-wire:is(.crossing,.distant).aside {opacity:.065}
+.atlas-home .sky-book .ledger-ink .book-dot.partner {fill:var(--desk-blue);opacity:1}
+.atlas-home .sky-book .ledger-ink .book-dot.current {fill:var(--ember)}
+.atlas-home .sky-book .ledger-ink .book-wire.follow {stroke:var(--ember);opacity:1;stroke-width:1.7}
+.atlas-home .sky-book .ledger-ink .book-wire.next-edge {stroke:var(--desk-blue)}
+.atlas-home .sky-book .lens-names a {font-weight:500;border-radius:5px}
+.atlas-home .book-key [data-all] {font:500 13px var(--type)}
+.atlas-home .shelf-list {padding-left:18px}
+.atlas-home .shelf-controls {gap:8px;justify-content:stretch;border:0;padding-bottom:7px}
+.atlas-home .shelf-controls :is(label,select) {
+  min-width:0;padding-inline:10px;min-height:36px;
+  border:1px solid var(--desk-stroke);border-radius:8px;background:var(--desk-paper);
+  box-shadow:0 1px 2px #00000006;
 }
-@media(max-width:700px) {
- body:has(.atlas-home){--nav-height:58px;--ridge-height:clamp(130px,23.5svh,204px)}
- .atlas-home .home-title{justify-content:flex-start;padding-top:18px;gap:9px}
- .atlas-home .home-title h1 {font-size:clamp(38px,min(10.9vw,6.7svh),61px)}
- .atlas-home .home-title .signature {font-size:13px;letter-spacing:.02em}
- .atlas-home .byline{gap:7px}
- .atlas-home .byline img{width:23px;height:23px}
- body:has(.atlas-home) #banner-wrapper .summit-field {height:85%;left:auto;right:-29%;width:164%}
- body:has(.atlas-home) #banner-wrapper .summit-field>.helios {left:71%;top:43%;height:64%}
- body:has(.atlas-home) #banner-wrapper .sky-marks{width:51%;left:40%;bottom:-6%}
- body:has(.atlas-home) #banner-wrapper :is(.summit-haze,.summit-peak,.summit-base){height:108%;top:0}
- body:has(.atlas-home) #blog-replay:not(.after-tour){top:calc(var(--cover-height) - 48px);right:13px;scale:.86}
- .atlas-home .sky-book{--board-height:clamp(334px,calc(100svh - var(--cover-height) - var(--heading-height) - var(--key-height) - 8px),628px)}
+.atlas-home .shelf-controls :is(label:focus-within,select:focus-visible) {
+  outline:2px solid var(--desk-blue);outline-offset:-2px;
 }
-
-@media(prefers-reduced-motion:no-preference){
- .unfolding .atlas-home .sky-book {background:var(--folio-paper);position:relative;isolation:isolate}
- .unfolding .atlas-home .sky-book::before {content:"";position:absolute;inset:0 -100vw;background:inherit;z-index:-1}
-}
-
-/* Keep the compass key in view on shorter displays. */
-@media(min-width:761px) and (max-height:790px) {
- .atlas-home .sky-book:not([data-focused]) {
-   --board-height:clamp(332px,calc(100svh - var(--cover-height) - var(--heading-height) - var(--key-height) - 12px),530px)
- }
- body:has(.atlas-home){--ridge-height:clamp(125px,min(16.8vw,21svh),165px)}
-}
-@media(max-width:700px) and (max-height:716px){
- body:has(.atlas-home){--ridge-height:clamp(112px,calc(100svh - 530px),158px)}
- .atlas-home .home-title{padding-top:12px;gap:6px}
-}
-@media(max-width:360px) {
- .atlas-home .home-title h1 {font-size:10.6vw}
- body:has(.atlas-home) #banner-wrapper .summit-field>.helios {left:73%;height:61%}
-}
-@media(max-width:480px) and (max-height:650px){
- .atlas-home .sky-book:not([data-focused]) {
-   --board-height:clamp(313px,calc(100svh - var(--cover-height) - var(--heading-height) - var(--key-height) - 9px),390px)
- }
+.atlas-home .shelf-controls input {height:35px;font-weight:400;font-size:13px}
+.atlas-home .shelf-controls input:focus-visible {outline:none}
+.atlas-home .shelf-controls select {height:37px;font:480 13px var(--type)}
+.atlas-home .shelf-controls label svg {color:var(--desk-muted);height:16px;width:16px}
+.atlas-home .shelf-scroll h3 {font-size:13px;color:var(--desk-muted);font-weight:520}
+.atlas-home .shelf-scroll h3 small {font-weight:420;font-size:12px}
+.atlas-home .book-line {gap:1px}
+.atlas-home .book-line a {font-weight:400;font-size:14px;min-height:43px}
+.atlas-home .book-line .lab-symbol {width:7px;height:7px}
+.atlas-home .book-line svg {width:18px;height:15px}
+.atlas-home .ink-label span {font-weight:480;line-height:1.4}
+@media (prefers-reduced-motion:no-preference) {
+  .atlas-home .atlas-switch::before {transition:transform .27s var(--ease)}
+  .atlas-home .atlas-tools a {transition:background-color .17s,color .17s}
 }
 
 
-/* On small screens the subject itself becomes the top of the page. */
-@media(max-width:760px), (max-height:520px) and (orientation:landscape) {
- .atlas-home .sky-book{scroll-margin-top:0}
- .atlas-home .sky-book[data-focused]{--heading-height:60px;--key-height:44px}
+@media(min-width:961px) and (max-width:1199px) {
+  body:has(.atlas-home) {--page-pad:3.5vw;--rail-width:210px}
+  .atlas-home .home-feed {gap:30px}
+  .atlas-home .home-title {padding-inline:1px;gap:2px 10px}
+  .atlas-home .home-title h1 {font-size:20px}
+  .atlas-home .book-heading .hover-name {display:none}
 }
-@media(max-width:760px) and (max-height:736px){
- .atlas-home .sky-book[data-focused][data-dense]:not([data-part]) .ledger-plot {height:clamp(350px,54svh,398px)}
+@media(max-width:960px) {
+  body:has(.atlas-home) {--page-pad:4.2vw;--desk-top:26px;--nav-height:62px}
+  .atlas-home .home-feed {display:block}
+  body:has(.atlas-home) #banner-wrapper,.atlas-home .home-feed .home-intro {display:none}
+  body:has(.atlas-home) #navbar .card-base > a .atlas-brand {display:block}
+  body:has(.atlas-home) #navbar .card-base > a .atlas-monogram {display:none}
+  .atlas-home .ledger-labels sup {display:inline}
+  .atlas-home .sky-book.in-home {--heading-height:50px}
 }
-/* Leave a slim, readable masthead when a phone is turned on its side. */
+@media(max-width:760px) {
+  body:has(.atlas-home) {--page-pad:clamp(14px,4.4vw,23px);--desk-top:19px;--nav-height:58px}
+  body:has(.atlas-home) #navbar .atlas-github {display:none}
+  body:has(.atlas-home) #navbar .card-base > a {font-size:19px;gap:7px}
+  body:has(.atlas-home) #navbar .card-base {gap:0}
+  body:has(.atlas-home) #navbar .card-base > div.flex {padding-right:40px;gap:0}
+  body:has(.atlas-home) #navbar .card-base > a .site-mark {width:29px}
+  .atlas-home .sky-book.in-home {
+    --heading-height:48px;--key-height:49px;scroll-margin-top:0;
+    --board-height:clamp(330px,calc(100svh - var(--nav-height) - var(--desk-top) - var(--heading-height) - var(--key-height) - 9px),730px);
+  }
+  .atlas-home .sky-book[data-focused] {--heading-height:59px;--key-height:47px}
+  .atlas-home .sky-book[data-focused] .book-heading {align-items:center}
+  .atlas-home .book-title {gap:7px;min-height:36px;flex:1}
+  .atlas-home .sky-book .book-title h2 {font-size:21px;min-width:0}
+  .atlas-home .atlas-count {padding:1px 5px}
+  .atlas-home .book-title [data-total] {font-size:11.5px}
+  .atlas-home .atlas-tools {gap:7px}
+  .atlas-home .atlas-tools a {min-width:58px;gap:5px;padding-inline:6px;font-size:12px}
+  .atlas-home .atlas-tools a svg {width:15px;height:15px}
+  .atlas-home .atlas-tools .expand-sky {margin-right:-6px}
+  .atlas-home .sky-book[data-focused] .expand-sky,.atlas-home .sky-book[data-focused] .atlas-tools a svg {display:none}
+  .atlas-home .sky-book[data-focused] .atlas-tools [data-view] {min-width:42px}
+  .atlas-home .sky-book[data-focused] .book-title [data-heading] {max-width:none}
+  .atlas-home .sky-book .book-title [data-long-title] {font-size:clamp(16px,5.05vw,21px)}
+  .atlas-home .sky-book[data-focused] .shelf-list {padding-left:0}
+  .atlas-home .sky-book[data-ready] :is(.ledger-labels a,.local-labels button) {
+    font-size:13px;letter-spacing:-.02em;padding:3px 4px;gap:4px;
+  }
+  .atlas-home .sky-book[data-ready] .ledger-labels a[data-area=algo] {font-size:15px}
+  .atlas-home .ledger-labels .label-large {display:inline}
+  .atlas-home .ledger-labels .label-small {display:none}
+  .atlas-home :is(.ledger-labels,.local-labels) sup {font-size:10px}
+  .atlas-home .sky-book .ledger-ink .book-dot {stroke-width:.5px}
+  .atlas-home .sky-book:not([data-part]) .book-wire {stroke-width:.86}
+  .atlas-home .book-key {font-size:11px}
+  .atlas-home .sky-book .book-symbols {gap:10px}
+  .atlas-home .book-symbols span {gap:5px}
+  .atlas-home .book-symbols .wire-symbol {width:13px}
+  .atlas-home .book-key [data-all] {font-size:12px}
+  .atlas-home .shelf-controls {padding:12px 0 4px}
+  .atlas-home .shelf-controls input {font:400 16px var(--type);height:40px}
+  .atlas-home .shelf-controls select {height:42px;font-size:14px}
+}
+@media(max-width:380px) {
+  body:has(.atlas-home) #navbar .card-base > a {font-size:17px;gap:5px}
+  body:has(.atlas-home) #navbar .card-base > a .site-mark {width:25px}
+  .atlas-home .atlas-tools [data-view] svg {display:none}
+  .atlas-home .atlas-tools [data-view] {min-width:42px}
+  .atlas-home .book-key .look-hint {display:none}
+  .atlas-home .sky-book .book-title h2 {font-size:19px}
+  .atlas-home .sky-book:not([data-focused]) .book-wire {stroke-width:.72}
+  .atlas-home .sky-book:not([data-focused]) .book-wire:is(.crossing,.distant) {stroke-width:.65}
+  .atlas-home .sky-book[data-focused] .book-title [data-back] {width:30px}
+}
+@media(max-height:760px) and (min-width:961px) {
+  body:has(.atlas-home) {--desk-top:24px;--nav-height:62px;--stamp-height:106px}
+  .atlas-home .home-title {padding-block:16px}
+  .atlas-home .atlas-index {padding-block:13px 9px}
+  .atlas-home .atlas-route {padding-top:9px}
+  .atlas-home .sky-book.in-home {--heading-height:48px}
+}
+@media(max-height:687px) and (min-width:961px) {
+  body:has(.atlas-home) {--stamp-height:clamp(78px,calc(36svh - 136px),106px);--desk-top:16px;--nav-height:56px}
+  .atlas-home .home-title {padding-block:10px}
+  .atlas-home .atlas-index {padding-block:8px}
+  .atlas-home .atlas-index-title {margin-bottom:4px}
+  .atlas-home :is(.atlas-index,.atlas-route) a {min-height:clamp(32px,calc(8svh - 14px),40px)}
+}
+@media(min-width:761px) and (max-height:630px) {
+  .atlas-home .sky-book.in-home {
+    --board-height:max(325px,calc(100svh - var(--nav-height) - var(--desk-top) - var(--heading-height) - var(--key-height) - 14px));
+  }
+}
+@media(max-width:760px) and (max-height:736px) {
+  .atlas-home .sky-book[data-focused][data-dense]:not([data-part]) .ledger-plot {height:clamp(350px,54svh,398px)}
+}
 @media(max-height:520px) and (orientation:landscape) {
- body:has(.atlas-home){--nav-height:48px;--ridge-height:clamp(49px,15svh,75px)}
- .atlas-home .home-title {justify-content:flex-start;align-items:center;flex-direction:row;padding:0;gap:16px}
- .atlas-home .home-title h1 {font-size:clamp(30px,8.8svh,43px)}
- .atlas-home .home-title .signature {font-size:12px}
- .atlas-home .byline img {display:none}
- body:has(.atlas-home) #banner-wrapper .summit-field {width:59%;left:auto;right:0;height:100%}
- body:has(.atlas-home) #banner-wrapper .summit-field>.helios {height:86%;left:66%;top:49%}
- body:has(.atlas-home) #banner-wrapper :is(.summit-haze,.summit-peak,.summit-base){height:173%;top:-47%}
- body:has(.atlas-home) #blog-replay:not(.after-tour){top:calc(var(--cover-height) - var(--ridge-height)/2 - 22px);scale:.84;right:var(--page-pad)}
- .atlas-home .sky-book:not([data-focused]){
-   --heading-height:50px;
-   --board-height:max(168px,calc(100svh - var(--cover-height) - var(--heading-height) - 4px))
- }
- .atlas-home .sky-book[data-focused]{--board-height:max(290px,calc(100svh - 72px));--heading-height:54px}
- .atlas-home .ledger-labels a {font-size:14px}
- .atlas-home .ledger-labels a[data-area=algo]{font-size:19px}
- .atlas-home .sky-book .book-title :is(h1,h2) {font-size:20px}
+  body:has(.atlas-home) {--nav-height:48px;--desk-top:9px}
+  .atlas-home .sky-book.in-home {
+    --heading-height:41px;--key-height:40px;
+    --board-height:max(180px,calc(100svh - var(--nav-height) - var(--desk-top) - var(--heading-height) - var(--key-height) - 4px))
+  }
+  .atlas-home .sky-book[data-focused] {--board-height:max(284px,calc(100svh - 65px));--heading-height:54px}
+  .atlas-home .sky-book .book-title h2 {font-size:20px}
 }
-@media(max-height:520px) and (max-width:700px) and (orientation:landscape) {
- .atlas-home .byline {display:none}
+
+
+/* Opening a subject turns the catalogue into that subject’s reading list.
+   Its plot stays put, with the same room for the magnifier and labels. */
+@media(min-width:961px) {
+  .atlas-home .home-feed:has([data-focused]:not([data-list])) {display:block}
+  .atlas-home .home-feed:has([data-focused]:not([data-list])) .home-intro {display:none}
+  .atlas-home .sky-book[data-focused]:not([data-list]) {
+    display:grid;grid-template-columns:var(--rail-width) minmax(0,1fr);
+    grid-template-rows:var(--heading-height) max(var(--board-height),var(--deep-min,0px)) var(--key-height);
+    column-gap:clamp(32px,3.8vw,64px);
+  }
+  .atlas-home .sky-book[data-focused]:not([data-list]) .lens-work {display:contents}
+  .atlas-home .sky-book[data-focused]:not([data-list]) :is(.book-heading,.ledger-plot,.book-key) {grid-column:2}
+  .atlas-home .sky-book[data-focused]:not([data-list]) .shelf-list {
+    grid-column:1;grid-row:1/4;height:auto;margin-top:calc(var(--stamp-height) + 18px);
+    border:0;padding:0;max-height:none;
+  }
+  .atlas-home .shelf-controls :is(label,select) {padding-inline:8px}
+  .atlas-home .shelf-controls label {gap:6px}
+  .atlas-home .shelf-controls select {max-width:42%}
+}
+@media(min-width:961px) and (max-width:1199px) {
+  .atlas-home .sky-book[data-focused]:not([data-list]) {column-gap:30px}
+  .atlas-home .sky-book:not([data-list]) .shelf-controls {display:grid;grid-template-columns:minmax(0,1fr)}
+  .atlas-home .shelf-controls select {max-width:100%}
+}
+.atlas-home .sky-book[data-list] .lens-work {
+  display:grid;grid-template-columns:minmax(0,1fr);
+  height:calc(var(--board-height) + var(--key-height));gap:0;
+}
+.atlas-home .sky-book[data-list] .shelf-list {border:0;padding:0;min-width:0;max-height:none}
+.atlas-home .sky-book[data-list] .shelf-controls {gap:10px}
+.atlas-home .sky-book[data-list] .shelf-controls select {min-width:120px}
+.atlas-home .sky-book[data-list] .shelf-controls input {font-size:14px}
+.atlas-home .sky-book[data-list] .book-line {gap:6px;min-height:44px;padding:0 3px}
+.atlas-home .sky-book[data-list] .book-line a {font-size:14px;font-weight:400}
+.atlas-home .sky-book[data-list] .book-line .title-link::before {
+  content:"";width:5px;height:5px;flex:none;background:var(--desk-blue);border-radius:50%;margin-right:8px;
+}
+.atlas-home .sky-book[data-list] .book-line .title-link:has(.lab-symbol)::before {background:var(--ember)}
+.atlas-home .sky-book[data-list] .title-link {position:relative}
+.atlas-home .sky-book[data-list] .title-link .lab-symbol {clip-path:inset(100%);position:absolute;top:0;left:0}
+.atlas-home .sky-book[data-list] .shelf-scroll h3 {
+  font:600 16px/1.5 var(--type);letter-spacing:0;color:var(--desk-ink);
+  padding-block:19px 8px;margin:0;
+}
+.atlas-home .sky-book[data-list] .shelf-scroll h3:not(:first-child) {padding-top:28px}
+.atlas-home .sky-book[data-list] .shelf-scroll h3 small {font-size:13px}
+.atlas-home .sky-book[data-list] .expand-sky {visibility:hidden}
+.atlas-home .sky-book[data-list] .book-line:hover {background:var(--desk-tint)}
+.atlas-home .sky-book .book-line .lab-symbol {border-radius:50%;clip-path:none}
+@media(max-width:760px) {
+  .atlas-home .sky-book[data-list] .lens-work {display:block;height:auto}
+  .atlas-home .sky-book[data-list] .shelf-list {height:auto;overflow:visible}
+  .atlas-home .sky-book[data-list] .shelf-controls {box-shadow:0 1px var(--desk-stroke);padding-block:8px}
+  .atlas-home .sky-book[data-list] .shelf-scroll a {scroll-margin-top:72px}
+  .atlas-home .sky-book[data-list][data-focused] .shelf-scroll a {scroll-margin-top:124px}
+  .atlas-home .sky-book[data-list] .shelf-controls {display:flex;flex-wrap:wrap}
+  .atlas-home .sky-book[data-list] .shelf-controls input {font-size:16px}
+  .atlas-home .sky-book[data-list][data-focused] .shelf-controls label {flex-basis:100%}
+  .atlas-home .sky-book[data-list] .shelf-controls select {min-width:106px;flex:1 1 0;max-width:100%}
+  .atlas-home .sky-book[data-list]:not([data-focused]) .shelf-controls select {flex:0 1 auto;min-width:0;max-width:44%}
+  .atlas-home .sky-book[data-list] .book-line {gap:5px;padding:0}
+  .atlas-home .sky-book[data-list] .book-line .title-link::before {margin-right:5px}
+}
+
+
+.atlas-titles {
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  font:400 13px/20px var(--type);
+}
+.atlas-home .atlas-titles a {
+  display:block;position:absolute;transform:translate(-50%,-50%);padding:0 3px;
+  background:var(--paper);color:var(--desk-muted);white-space:nowrap;
+  text-align:center;pointer-events:auto;letter-spacing:-.01em;
+  transition:color .18s,opacity .18s;
+}
+.atlas-home .atlas-titles a.aside {opacity:.55}
+.atlas-home .atlas-titles a:is(:hover,.current,:focus-visible) {
+  opacity:1;color:var(--desk-blue);text-decoration:underline;text-underline-offset:3px;
+}
+.atlas-home .sky-book .zoom-names a {
+  font:500 13px/1.5 var(--type);color:var(--desk-blue);text-decoration:none;
+  border-radius:6px;box-shadow:0 0 0 1px var(--desk-stroke),0 2px 5px #0001;
+}
+.atlas-home .sky-book .zoom-names a:hover {background:var(--desk-soft)}
+@media(max-width:760px) {
+  .atlas-titles {font:400 12px/24px var(--type)}
+  .atlas-home .atlas-titles a {min-width:44px}
+}
+
+.atlas-home .note-batch {min-width:0;align-self:start}
+.atlas-home [data-list] .shelf-scroll .note-batch :is(h3,h4) {
+  display:flex;align-items:baseline;gap:8px;color:var(--desk-muted);
+  padding:12px 0 6px;font:500 14px/1.5 var(--type);
+}
+.atlas-home [data-list] .note-batch :is(h3,h4) small {font:400 12px var(--type)}
+.atlas-home .shelf-scroll .list-subject {grid-column:1/-1}
+@media(min-width:761px) {
+  .atlas-home .sky-book[data-list] .shelf-scroll {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;
+    gap:0 clamp(28px,3.5vw,66px);padding-right:8px;
+  }
+  .atlas-home .sky-book[data-list] .shelf-scroll:not(:has(.note-batch:nth-of-type(2))) {grid-template-columns:1fr}
+}
+
+
+.atlas-home .sky-book .lens-names .target-text {
+  padding:2px 4px;font:500 13px/20px var(--type);text-align:center;
+  letter-spacing:0;border-radius:6px;box-shadow:0 2px 5px #0001;
+  background:var(--desk-ink);color:var(--desk-paper);
+}
+.atlas-home .lens-names .target-text::before {
+  content:"";pointer-events:none;position:absolute;top:calc(50% - .5px);left:50%;
+  background:var(--desk-muted);opacity:.7;width:var(--leader-length,0);height:1px;
+  transform-origin:0 50%;
+  transform:rotate(var(--leader-angle,0)) translateX(var(--leader-start,0));
 }

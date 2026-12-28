@@ -2,6 +2,7 @@ import {subjects,shelves,bookKey,fullMap,type Shelf,type Entry} from '../data/sh
 import {pushView,rememberView} from './reading-history'
 import {lessonSearch} from '../utils/lesson-terms'
 import {Topics} from './zoom-names'
+import {printTitles} from './atlas-titles'
 import {LensNames} from './in-ink'
 import {geometry,readingPage,titleWidth,arc,type TextBox} from './reading-layout'
 import {drawPage,magnify,fitMarks,type Caption,type Vec,type Page} from './star-layout'
@@ -46,6 +47,12 @@ class BookAtlas extends HTMLElement {
     const first=find('[data-back]')
     const last=find('[data-all]')
     const inHome=this.classList.contains('in-home')
+    const views=$('[data-view]') as HTMLAnchorElement[]
+    const rail=Array.from(this.closest('.atlas-home')?.querySelectorAll<HTMLAnchorElement>('[data-shelf-link]')??[])
+    const subject=this.querySelector<HTMLSelectElement>('[data-section]')
+    const keyLine=find('.book-key')
+    const printed=this.querySelector<HTMLElement>('.atlas-titles')
+    let listing=false
     let area:Shelf|undefined, group='',query=''
     let region=items,shown=items
     let page:Page
@@ -74,7 +81,7 @@ class BookAtlas extends HTMLElement {
 
     const topics=new Topics(find('.zoom-names'))
     let focusLane=''
-    const names=new LensNames(find('.lens-names'),articleUrl)
+    const names=new LensNames(find('.lens-names'),articleUrl,inHome)
     let overName=false
     let delay=0,lastMove=0,holding=false
     let settled={x:0,y:0}
@@ -85,35 +92,45 @@ class BookAtlas extends HTMLElement {
     }
     const arrangeList=()=>{
       const children=document.createDocumentFragment()
-      const lanes=new Set(shown.map(n=>n.lane))
-      for(const section of lanes) {
-        const groupTitle = make('h3',section)
-        const set=shown.filter(n=>n.lane===section)
-        groupTitle.append(make('small',String(set.length)))
-        children.append(groupTitle)
-        for (const note of set) {
-          const row=make('div','','book-line')
-          row.dataset.linked=note.id
-          const caption=note.title==='TCP 协议'?note.title+' · '+(note.id==='tcp'?'首部字段':'时序习题'):note.title
-          const link=make('a',caption,'title-link')
-          link.href=articleUrl(note)
-          if(note.practice){
-            const icon=make('i','','lab-symbol')
-            icon.setAttribute('role','img')
-            icon.setAttribute('aria-label','动手算')
-            icon.title='动手算'
-            link.append(icon)
-          }
-          row.append(link)
-          if(note.parents.length || note.after.length) {
-            const more=make('a','','trail-link')
-            more.href=skyLink(note.id)
-            more.setAttribute('aria-label',note.label+'的先修与后续')
-            more.title='查看先修与后续'
-            more.innerHTML='<svg width="23" height="18" viewBox="0 0 23 18" fill="currentColor" aria-hidden="true"><path d="M3 13L10 4L20 11" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="3" cy="13" r="2.7"/><circle cx="10" cy="4" r="2.7"/><circle cx="20" cy="11" r="2.7"/></svg>'
-            row.append(more)
-          }
-          children.append(row)
+      const renderRow=(note:Entry)=>{
+        const row=make('div','','book-line')
+        row.dataset.linked=note.id
+        const caption=note.title==='TCP 协议'?note.title+' · '+(note.id==='tcp'?'首部字段':'时序习题'):note.title
+        const link=make('a',caption,'title-link')
+        link.href=articleUrl(note)
+        if(note.practice){
+          const icon=make('i','','lab-symbol')
+          icon.setAttribute('role','img')
+          icon.setAttribute('aria-label','动手算')
+          icon.title='动手算'
+          link.append(icon)
+        }
+        row.append(link)
+        if(note.parents.length || note.after.length) {
+          const more=make('a','','trail-link')
+          more.href=skyLink(note.id)
+          more.setAttribute('aria-label',note.label+'的先修与后续')
+          more.title='查看先修与后续'
+          more.innerHTML='<svg width="23" height="18" viewBox="0 0 23 18" fill="currentColor" aria-hidden="true"><path d="M3 13L10 4L20 11" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="3" cy="13" r="2.7"/><circle cx="10" cy="4" r="2.7"/><circle cx="20" cy="11" r="2.7"/></svg>'
+          row.append(more)
+        }
+        return row
+      }
+      for(const subject of area?[area]:Object.keys(shelves) as Shelf[]){
+        const notes=shown.filter(n=>n.area===subject)
+        if(!notes.length)continue
+        if(!area){
+          const title=make('h3',shelves[subject],'list-subject')
+          title.append(make('small',notes.length+' 篇'))
+          children.append(title)
+        }
+        for(const section of new Set(notes.map(n=>n.lane))){
+          const set=notes.filter(n=>n.lane===section)
+          const batch=make('section','','note-batch')
+          const title=make(area?'h3':'h4',section)
+          title.append(make('small',String(set.length)))
+          batch.append(title,...set.map(renderRow))
+          children.append(batch)
         }
       }
       if(!shown.length){
@@ -173,9 +190,9 @@ class BookAtlas extends HTMLElement {
       points=page.pins.map(p=>{
         const n=p.note
         const sparkle=!n.practice&&!named&&n.parents.length+n.after.length>=4
-        const dot=n.practice||sparkle?graphic('path'):graphic('circle')
+        const dot=(n.practice&&!inHome)||sparkle?graphic('path'):graphic('circle')
         dot.setAttribute('class','book-dot'+(n.practice?' working':!n.parents.length&&!n.after.length?' single':''))
-        if(n.practice)dot.setAttribute('d','M-1.5 -9h3v5.4l3.9-3.9 2.1 2.1L3.6 -1.5H9v3H3.6l3.9 3.9-2.1 2.1-3.9-3.9V9h-3V3.6l-3.9 3.9-2.1-2.1 3.9-3.9H-9v-3h5.4l-3.9-3.9 2.1-2.1 3.9 3.9Z')
+        if(n.practice&&!inHome)dot.setAttribute('d','M-1.5 -9h3v5.4l3.9-3.9 2.1 2.1L3.6 -1.5H9v3H3.6l3.9 3.9-2.1 2.1-3.9-3.9V9h-3V3.6l-3.9 3.9-2.1-2.1 3.9-3.9H-9v-3h5.4l-3.9-3.9 2.1-2.1 3.9 3.9Z')
         else if(sparkle){
           const r=p.r*1.44,c=r*.19
           dot.setAttribute('class','book-dot glint')
@@ -201,10 +218,15 @@ class BookAtlas extends HTMLElement {
       active=key;peer=id;focusLane=lane
       const n=catalogue.get(id)
       const related = new Set(n?[...n.parents,...n.after,id]:[])
-      if(!area && mouseIn) {
-        topics.show(page,key,pointer,related,target,aim)
+      if(!area && mouseIn && (!inHome || (lane&&!id))) {
+        topics.show(page,key,pointer,related,target,aim,inHome?lane:'')
         topics.emphasize(lane,id)
       }else topics.clear()
+      if(printed) for(const mark of printed.children){
+        const a=mark as HTMLAnchorElement
+        a.classList.toggle('aside',!!key&&a.dataset.inArea!==key)
+        a.classList.toggle('current',!!id&&a.dataset.peek===id)
+      }
       this.toggleAttribute('data-looking',!!key)
       for (const [i,p] of page.pins.entries()){
         const dot=points[i]
@@ -231,6 +253,7 @@ class BookAtlas extends HTMLElement {
         arrows[i]?.classList.toggle('aside',muted)
       }
       for (const a of buttons) a.classList.toggle('lit',key===(a.dataset.area||a.dataset.lane))
+      if(!area)for(const link of rail)link.classList.toggle('lit',link.dataset.shelfLink===key)
       if(area){
         for(const row of $('[data-linked].lit'))row.classList.remove('lit')
         if(id) scroll.querySelector('[data-linked="'+id+'"]')?.classList.add('lit')
@@ -238,7 +261,7 @@ class BookAtlas extends HTMLElement {
     }
     // Use the same radius to highlight a region and to accept a click.
     // Blank paper between two subjects must remain inert.
-    const reach=()=>Math.min(82,Math.max(32,Math.min(page.width,page.height)*.15))
+    const reach=()=>Math.min(inHome?42:82,Math.max(32,Math.min(page.width,page.height)*.15))
     const pointRadius=()=>named?22:area?15:10
     const noteAt=(c:Vec)=>{
       let best=Infinity, match
@@ -273,6 +296,8 @@ class BookAtlas extends HTMLElement {
       const coords=projected
       // Most of the sky sits outside the lens and can keep its SVG state.
       const changed=new Set<string>()
+      // Preserve the touch geometry, thinning only the marks on small sheets.
+      const weight=inHome&&!area?clamp(Math.sqrt(page.width*page.height/176000),.82,1):1
       const frame=page.pins.map(p=>{
         const last=origin.get(p.note.id)
         const xy=last&&mix<1 ? {x:last.x+(p.x-last.x)*mix,y:last.y+(p.y-last.y)*mix} : p
@@ -285,7 +310,8 @@ class BookAtlas extends HTMLElement {
         if(drawn && drawn.x===v.x && drawn.y===v.y && drawn.k===v.k)continue
         coords.set(p.note.id,v)
         changed.add(p.note.id)
-        const scale=(p.note.practice?p.r/9:1)*v.k
+        const ink=inHome&&!named?(p.note.practice?.68:.84)*weight:1
+        const scale=(p.note.practice?(inHome?1:p.r/9):1)*v.k*ink
         points[i].setAttribute('transform','translate('+v.x.toFixed(2)+' '+v.y.toFixed(2)+') scale('+scale.toFixed(3)+')')
       }
       if(!named)for (const [i,e] of page.links.entries()) {
@@ -298,7 +324,9 @@ class BookAtlas extends HTMLElement {
       }
       tipFor(peer)
       if(!overName&&!holding){
-        if(!named && mouseIn && (area||focusLane||peer) && (peer||zoom>.4||reduced.matches))names.draw(t,page,coords,pointer??cursor,active,peer,focusLane,topics.boxes)
+        if(!named && mouseIn && (area||focusLane||peer) && (peer||zoom>.4||reduced.matches)){
+          names.draw(t,page,coords,pointer??cursor,active,peer,focusLane,topics.boxes)
+        }
         else names.clear()
       }
       moving=progress<1
@@ -321,6 +349,7 @@ class BookAtlas extends HTMLElement {
     }
 
     const fit=(morph=false)=>{
+      if(listing)return
       plot.classList.remove('is-point','is-region')
       this.style.removeProperty('--deep-min')
       const order=named ? geometry(shown,plot.clientWidth,plot.clientHeight):undefined
@@ -340,11 +369,6 @@ class BookAtlas extends HTMLElement {
       names.clear()
       tip.hidden=true
       const old=page
-      // Measure interactive captions only after releasing the static directory layout.
-      if(!this.hasAttribute('data-ready')){
-        for(const link of areaTags)link.setAttribute('href',fullMap(link.dataset.area as Shelf))
-        this.setAttribute('data-ready','')
-      }
       const bounds:Caption[]=buttons.map(b=>({
         key:b.dataset.area??b.dataset.lane!,w:b.offsetWidth,h:b.offsetHeight,x:0,y:0
       }))
@@ -379,18 +403,46 @@ class BookAtlas extends HTMLElement {
       for (const [i,c] of bounds.entries()){
         Object.assign(buttons[i].style,{left:c.x+'px',top:c.y+'px'})
       }
+      if(printed){
+        printed.replaceChildren()
+        if(!area)printTitles(printed,page)
+      }
       setInk()
       request()
     }
     const update=(animate=true)=>{
       const scoped=!!area
-      this.toggleAttribute('data-focused',scoped)
+      // Measure interactive captions only after releasing the static directory layout.
+      if(!this.hasAttribute('data-ready')){
+        for(const link of areaTags)link.setAttribute('href',fullMap(link.dataset.area as Shelf))
+        this.setAttribute('data-ready','')
+      }
       region=area?items.filter(n=>n.area===area):items
-      const matches=lessonSearch(query)
       const lanes=new Set(region.map(n=>n.lane))
       if(!lanes.has(group))group=''
-      shown=region.filter(n=>(!group||group===n.lane)&&matches([n.title,n.label,n.section,n.lane,n.aliases].join(' ')))
-      named=!!area&&!!shown.length&&(!!group||!!query||lanes.size===1)&&shown.length<=22
+      this.toggleAttribute('data-focused',scoped)
+      this.toggleAttribute('data-list',listing)
+      plot.hidden=keyLine.hidden=listing
+      if(subject){
+        subject.hidden=!listing
+        subject.value=area??''
+      }
+      for(const a of views){
+        const listView=a.dataset.view==='list'
+        if(listView===listing)a.setAttribute('aria-current','page')
+        else a.removeAttribute('aria-current')
+        a.href=viewUrl(area,group,listView)
+      }
+      for(const a of rail){
+        const key=a.dataset.shelfLink as Shelf
+        a.href=viewUrl(key,'',listing)
+        if(key===area)a.setAttribute('aria-current','true')
+        else a.removeAttribute('aria-current')
+        a.classList.remove('lit')
+      }
+      const matches=lessonSearch(query)
+      shown=region.filter(n=>(!group||group===n.lane)&&matches([n.title,n.label,n.section,n.lane,n.aliases,area?'':shelves[n.area]].join(' ')))
+      named=!listing&&!!area&&!!shown.length&&(!!group||!!query||lanes.size===1)&&shown.length<=22
       this.toggleAttribute('data-part',named)
       find('.mouse-hint').textContent=!shown.length?'换个关键词试试':named?'点篇名阅读，点相连的星看先修':area?'点专题放大，点篇名阅读':'移近看专题，点学科放大'
       find('.touch-hint').textContent=!shown.length?'换个词试试':named?'点篇名阅读':area?'轻点专题放大':'轻点学科放大'
@@ -400,24 +452,28 @@ class BookAtlas extends HTMLElement {
       find('.legend-wire').hidden=!shown.some(n=>n.parents.some(p=>present.has(p)))
       this.toggleAttribute('data-dense',shown.length>75)
       this.toggleAttribute('data-no-hits',!shown.length)
-      first.hidden=last.hidden=list.hidden=!area
+      first.hidden=last.hidden=!area
+      list.hidden=!listing&&!area
       find('.ledger-labels').hidden=scoped
       labels.hidden=!area
-      heading.textContent=area?(group || subjects[area]):'学习星图'
+      heading.textContent=area?(group || (inHome?shelves[area]:subjects[area])):inHome?'全部笔记':'学习星图'
+      heading.toggleAttribute('data-long-title',heading.textContent.length>=7)
       total.textContent=shown.length+' 篇'
       const expand=this.querySelector<HTMLAnchorElement>('.expand-sky')
       if(expand) expand.href=fullMap(area)+(group?'&lane='+encodeURIComponent(group):'')
-      first.setAttribute('aria-label',group?'返回学科':'退回全图')
+      first.setAttribute('aria-label',group?'返回学科':listing?'全部学科':'退回全图')
       labels.replaceChildren()
-      if(area){
+      if(area||listing){
+        select.hidden=!area||lanes.size<2
         select.replaceChildren(makeOption('','全部专题'),...[...lanes].map(name=>makeOption(name,name)))
         select.value=group
-        input.placeholder=group?'搜「'+group+'」':'在本学科中查找'
-        input.setAttribute('aria-label',group?'在'+group+'中查找':'在本学科中查找')
+        const scope=area?'搜本学科':'搜标题或专题'
+        input.placeholder=group?'搜本专题':scope
+        input.setAttribute('aria-label',group?'在'+group+'中查找':scope)
         arrangeList()
         // A large result set uses the same interactive chapter map, with
         // counts for matching articles only. Narrow searches can show titles.
-        if(!group&&!named&&lanes.size>1) {
+        if(!listing&&!group&&!named&&lanes.size>1) {
           for (const lane of new Set(shown.map(n=>n.lane))){
             const b=make('button',lane)
             b.dataset.lane=lane
@@ -434,41 +490,68 @@ class BookAtlas extends HTMLElement {
     // A query belongs to this browser history entry, never to a link or
     // a shared URL. Keep the list position when returning from an article.
     const remember=()=>{
-      if(!area||new URLSearchParams(location.search).get('area')!==area)return
-      const bookView={area,group,query:input.value,offset:scroll.scrollTop}
+      if((new URLSearchParams(location.search).get('area')||undefined)!==area)return
+      // Remember a keyboard reader's exact link. A pointer visit should
+      // return at the same scroll position without synthesising a focus ring.
+      const focus=this.querySelector<HTMLAnchorElement>('a:focus-visible')
+      const title=focus?.closest('.atlas-titles')?focus.dataset.peek:undefined
+      if(!area&&!listing&&!title)return
+      const row=focus?.closest<HTMLElement>('[data-linked]')
+      const article=title??row?.dataset.linked??focus?.dataset.pathLink
+      const position=title?'title':article?(row?(focus?.classList.contains('trail-link')?'trail':'row'):'plot'):''
+      const top=inHome&&narrow.matches?window.scrollY:0
+      const bookView={area,group,listing,query:input.value,offset:scroll.scrollTop,top,article,position}
       const last=history.state?.bookView
       // A plain topic already has its complete state in the address. Avoid
       // redundant replaceState calls when browsing many topics in WebKit.
-      if(!last&&!bookView.query&&!bookView.offset)return
-      if(last?.area===area&&last.group===group&&last.query===bookView.query&&last.offset===bookView.offset)return
+      if(!last&&!bookView.query&&!bookView.offset&&!article&&!top)return
+      if(last&&last.area===area&&last.group===group&&!!last.listing===listing&&last.query===bookView.query&&last.offset===bookView.offset&&last.top===top&&last.article===article&&last.position===position)return
       rememberView({...history.state,bookView})
     }
-    const change=(key?:Shelf,lane='',push=true,keyboard=false)=>{
+    const viewUrl=(key:Shelf|undefined,lane:string,asList:boolean)=>{
+      const u=new URL(location.href)
+      if(inHome){
+        u.searchParams.set('home','')
+        if(asList)u.searchParams.set('view','list')
+        else u.searchParams.delete('view')
+      }
+      if(key)u.searchParams.set('area',key);else u.searchParams.delete('area')
+      if(lane)u.searchParams.set('lane',lane);else u.searchParams.delete('lane')
+      return (u.pathname+u.search).replace(/([?&])home=(?=&|$)/,'$1home')
+    }
+    const change=(key?:Shelf,lane='',push=true,keyboard=false,asList=listing)=>{
       resetHover()
       if(push)remember()
       const previousArea=area
+      const previousList=listing
+      listing=asList
       area=key;group=lane
       // Search within a chapter, then back out to all matches. Keep the
       // words in this history entry, never in the public link.
       if(!key || key!==previousArea)input.value=query=''
       if(push) {
-        const u=new URL(location.href)
-        if(inHome)u.searchParams.set('home','')
-        if(key)u.searchParams.set('area',key);else u.searchParams.delete('area')
-        if(lane)u.searchParams.set('lane',lane);else u.searchParams.delete('lane')
-        u.hash=''
-        const url=(u.pathname+u.search).replace(/([?&])home=(?=&|$)/,'$1home')
-        const bookView=key&&query?{area:key,group:lane,query:input.value,offset:0}:null
+        const url=viewUrl(key,lane,listing)
+        const bookView=query?{area:key,group:lane,listing,query:input.value,offset:0}:null
         const data={...history.state,bookOpen:true,plate:true,bookView,url}
         if(!pushView(data,url))return
       }
-      update()
+      update(previousList===listing)
+      if(previousList!==listing&&!reduced.matches){
+        const surface=listing?list:plot
+        surface.animate?.([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],
+          {duration:195,easing:'cubic-bezier(.2,.75,.25,1)'})
+      }
+      if(previousList!==listing && !key){
+        if(narrow.matches)window.scrollTo({top:0,behavior:'instant'})
+        if(keyboard)views.find(a=>a.hasAttribute('aria-current'))?.focus({preventScroll:true})
+        return
+      }
       if(inHome && !key && previousArea && narrow.matches) {
         window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'})
       } else if(key && ((narrow.matches && (!previousArea || this.getBoundingClientRect().top < -32)) || (!previousArea && this.getBoundingClientRect().bottom>innerHeight+60))) {
         this.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'})
       }
-      if(keyboard)(key?first:areaTags.find(b=>b.dataset.area===previousArea))?.focus({preventScroll:true})
+      if(keyboard)(key?first:listing?input:areaTags.find(b=>b.dataset.area===previousArea))?.focus({preventScroll:true})
     }
     const restore=()=>{
       if(inHome&&location.pathname!=='/')return
@@ -476,12 +559,32 @@ class BookAtlas extends HTMLElement {
       const id=u.get('area') as Shelf
       area=Object.hasOwn(shelves,id)?id:undefined
       group=area?u.get('lane')||'':''
+      listing=inHome&&u.get('view')==='list'
       const checkpoint=history.state?.bookView
-      const saved=area && checkpoint?.area===area && checkpoint.group===group ? checkpoint : null
+      const saved=checkpoint && checkpoint.area===area && !!checkpoint.listing===listing && checkpoint.group===group ? checkpoint : null
       input.value=typeof saved?.query==='string'?saved.query:''
       query=input.value.trim()
       update(false)
-      if(saved && Number.isFinite(saved.offset)) scroll.scrollTop=saved.offset
+      if(saved && Number.isFinite(saved.offset))scroll.scrollTop=saved.offset
+      // A mobile browser can restore scroll before the rows exist. Apply
+      // the original reading position once the list has its full height.
+      if(inHome&&narrow.matches&&Number.isFinite(saved?.top)&&!location.hash){
+        const route=location.href
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          if(this.isConnected&&location.href===route&&Math.abs(window.scrollY-saved.top)>2)
+            window.scrollTo({top:saved.top,behavior:'instant'})
+        }))
+      }
+      if(saved?.article&&catalogue.has(saved.article)){
+        const id=CSS.escape(saved.article)
+        const target=saved.position==='title'?'.atlas-titles [data-peek="'+id+'"]'
+          :saved.position==='plot'?'[data-path-link="'+id+'"]'
+          :'[data-linked="'+id+'"] .'+(saved.position==='trail'?'trail-link':'title-link')
+        requestAnimationFrame(()=>{
+          if(this.isConnected&&document.activeElement===document.body)
+            this.querySelector<HTMLAnchorElement>(target)?.focus({preventScroll:true})
+        })
+      }
     }
     const move=(e:PointerEvent,resume=false)=>{
       if(!page || !realMouse.matches || e.pointerType==='touch'||moving||document.documentElement.classList.contains('unfolding'))return
@@ -574,29 +677,66 @@ class BookAtlas extends HTMLElement {
     plot.addEventListener('focusin',event=>{
       const label=(event.target as HTMLElement).closest<HTMLElement>('[data-area],[data-lane]')
       if(label&&page)brighten(label.dataset.area||label.dataset.lane!)
-      const id=(event.target as HTMLElement).dataset.pathLink
+      const target=event.target as HTMLElement
+      const id=target.dataset.pathLink
       if(id&&page)brighten('detail',id)
+      const key=target.closest('.atlas-titles')&&target.dataset.peek
+      const note=key?catalogue.get(key):undefined
+      if(note&&page)brighten(note.area,note.id,note.lane)
     },{signal})
     plot.addEventListener('focusout',resetHover,{signal})
     const inspect=(e: Event)=>{
-      if(!page)return
+      if(!page||listing)return
       const key=(e.target as HTMLElement).closest<HTMLElement>('[data-linked]')?.dataset.linked
       const note=key?catalogue.get(key):undefined
       if(note){brighten(named?'detail':note.lane,key);request()}
     }
     for(const type of ['pointerover','focusin'])scroll.addEventListener(type,inspect,{signal})
     for(const type of ['pointerleave','focusout'])scroll.addEventListener(type,resetHover,{signal})
+    for(const link of [...views,...rail]){
+      link.addEventListener('click',event=>{
+        if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+        event.preventDefault()
+        if(link.dataset.view){
+          const next=link.dataset.view==='list'
+          if(next!==listing)change(area,group,true,false,next)
+        }else {
+          const key=link.dataset.shelfLink as Shelf
+          if(key===area&&query&&!group){
+            input.value=query=''
+            update(false)
+            remember()
+          }else if(key!==area||group)change(key,'',true,event.detail===0)
+        }
+      },{signal})
+    }
+    for(const link of rail){
+      const peek=()=>{if(!area&&!listing&&page)brighten(link.dataset.shelfLink!)}
+      for(const type of ['focus','pointerenter'])link.addEventListener(type,peek,{signal})
+      for(const type of ['blur','pointerleave'])link.addEventListener(type,resetHover,{signal})
+    }
+    subject?.addEventListener('change',()=>change((subject.value||undefined) as Shelf|undefined),{signal})
     this.addEventListener('click',remember,{capture:true,signal})
     window.addEventListener('pagehide',remember,{signal})
     scroll.addEventListener('scrollend',remember,{passive:true,signal})
-    input.addEventListener('input',()=>{query=input.value.trim();update(false);remember()},{signal})
+    const filterNotes=()=>{
+      query=input.value.trim()
+      update(false)
+      // Mobile lists scroll with the document. A new search should show the
+      // first match even when the sticky input started hundreds of rows down.
+      if(narrow.matches&&list.getBoundingClientRect().top<0)
+        list.scrollIntoView({block:'start',behavior:'instant'})
+      remember()
+    }
+    input.addEventListener('input',filterNotes,{signal})
     select.addEventListener('change',()=>change(area,select.value),{signal})
     first.onclick=e=>change(group?area:undefined,'',true,e.detail===0)
     last.onclick=e=>change(undefined,'',true,e.detail===0)
     document.addEventListener('keydown',event=>{
-      if(event.key!=='Escape'||!area||document.querySelector('dialog[open]'))return
-      if(input.value){input.value=query='';update();remember();return}
-      change(group?area:undefined,'',true,true)
+      if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||(!area&&!listing))return
+      if(document.querySelector('dialog[open], #navbar [aria-expanded="true"], #blog-welcome:not([hidden])'))return
+      if(input.value){input.value='';filterNotes();return}
+      change(group?area:undefined,'',true,true,!!area&&listing)
     },{signal})
     const observer=new ResizeObserver(()=>{
       if(lastWidth===plot.clientWidth&&lastHeight===plot.clientHeight)return

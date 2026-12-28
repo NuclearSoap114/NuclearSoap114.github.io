@@ -30,6 +30,15 @@
       document.body.append(tag);
     });
   }
+  // The animation's controls live outside the body. Keep Tab and search
+  // on the visible layer, then restore the site's original inert boundaries.
+  function holdPage() {
+    for (const el of document.body.children) {
+      if (el === gate || el === replay || ['SCRIPT','STYLE','NOSCRIPT'].includes(el.tagName)) continue;
+      if (!inertBefore.has(el)) inertBefore.set(el, el.inert);
+      el.inert = true;
+    }
+  }
   function releasePage() {
     for (const [el, value] of inertBefore) el.inert = value;
     inertBefore.clear();
@@ -115,6 +124,9 @@
       // Keep the opaque welcome above the preparing canvas; never flash the finished page.
       releasePage();
     }
+    // Search and the cover both listen on window in the capture phase.
+    // Lock the background synchronously before the first script or frame.
+    holdPage();
     window.scrollTo({top:0, behavior:'instant'});
     try {
       await Promise.race([document.fonts.ready, wait(1200)]);
@@ -135,7 +147,7 @@
         await wait(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 660);
         if (id !== serial) return;
         hideGate();
-        gate.removeAttribute('aria-busy');
+        holdPage();
       }
       phase = 'playing';
       releaseEntrance?.();
@@ -182,10 +194,7 @@
       phase = 'reading';
       showReplay();
     } else {
-      for (const el of document.body.children) {
-        if (el === gate || el === replay || ['SCRIPT','STYLE','NOSCRIPT'].includes(el.tagName)) continue;
-        inertBefore.set(el, el.inert);el.inert = true;
-      }
+      holdPage();
     }
     mute.checked = false;
     window.__blogSwarmMuted = false;
@@ -214,62 +223,124 @@
         setTimeout(() => ctx.close().catch(() => {}), 1100);
       } catch (_) {}
     }
-    // Measure the two layouts once. Move each piece into the masthead
-    // independently, keeping the sun round and only one copy of the type.
+    // Keep the actual cover in front (and the page inert) until its moving
+    // pieces meet their smaller counterparts. Only measure the two layouts once.
     async function foldCover(id) {
-      const root = document.documentElement;
-      const animations = [];
-      const playPart = (node, keys, options) => {
-        const a = node.animate(keys, options);
-        animations.push(a);
-        return a.finished.catch(() => {});
+      const parts = [], animations = [];
+      const wasInert = gate.inert;
+      const attempt = preparation = new AbortController();
+      const cancel = () => animations.forEach(a => a.cancel());
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const animate = (node, keys, duration, delay = 0, easing = 'ease') => {
+        if (node) parts.push([node, keys, {duration, delay, easing, fill:'both'}]);
       };
-      const move = {duration:670, easing:'cubic-bezier(.56,.025,.16,1)'};
-      const pairs = [
-        ['#welcome-title', '.home-title h1'],
-        ['.welcome-avatar', '.byline img'],
-        ['#welcome-description', '.home-title .signature'],
-        ...['.helios','.summit-peak','.summit-base','.summit-haze','.sky-marks'].map(name =>
-          ['.welcome-scene '+name, '#banner-wrapper '+name])
-      ];
+      const reveal = (selector, delay, rise = 0, duration = 240, gap = 0) => {
+        document.querySelectorAll(selector).forEach((node, i) => {
+          const keys = {opacity:[0, 1]};
+          if (rise) keys.translate = ['0 '+rise+'px', '0 0'];
+          animate(node, keys, duration, delay + i * gap, 'cubic-bezier(.22,.66,.3,1)');
+        });
+      };
       try {
-        const controls = gate.querySelectorAll('.welcome-eyebrow,.entry-actions,.welcome-brand-note,.welcome-contacts,.welcome-sound');
-        await Promise.all(Array.from(controls, node => playPart(node, [{opacity:1},{opacity:0}], {duration:120,fill:'forwards'})));
-        if (id !== serial) return;
-        const bounds = pairs.map(([start,end]) => {
-          const before = gate.querySelector(start);
-          const after = document.querySelector(end);
-          if (!before || !after) return null;
-          const a = before.getBoundingClientRect(), b = after.getBoundingClientRect();
-          if (!a.width || !b.width || !b.height) return null;
-          const transform = getComputedStyle(after).transform;
-          const sx = a.width/b.width, sy = start==='#welcome-description' ? sx : a.height/b.height;
-          const offset = 'translate3d('+(a.left-b.left)+'px,'+(a.top-b.top)+'px,0) scale('+sx+','+sy+')';
-          return {node:after, from:(transform==='none'?'':transform+' ')+offset, to:transform};
-        }).filter(Boolean);
+        attempt.signal.addEventListener('abort', cancel, {once:true});
+        window.addEventListener('resize', cancel, {once:true});
+        motion.addEventListener('change', cancel, {once:true});
+        const scene = gate.querySelector('.welcome-scene');
         const banner = document.getElementById('banner-wrapper');
         const rect = banner.getBoundingClientRect();
-        const drop = Math.max(0,innerHeight-rect.bottom);
-        root.classList.add('unfolding');
-        hideGate();
-        for (const {node,from,to} of bounds) {
-          playPart(node,[{transform:from},{transform:to}],move);
+        const compact = !rect.width;
+        const paper = getComputedStyle(gate).backgroundColor;
+        const travel = (node, keys) => animate(node, keys, 420, 40, 'cubic-bezier(.4,.02,.21,1)');
+        const move = (start, end, text = false, lift = 0) => {
+          const node = gate.querySelector(start);
+          const target = document.querySelector(end);
+          if (!node || !target) return;
+          const a = node.getBoundingClientRect(), b = target.getBoundingClientRect();
+          if (!a.width || !b.width) return;
+          const before = getComputedStyle(node), after = getComputedStyle(target);
+          const base = before.transform === 'none' ? '' : before.transform;
+          let x = b.left - a.left, sx = b.width / a.width, sy = b.height / a.height;
+          if (text) {
+            // Ignore the cover's orange period and empty space in the grid cell.
+            const dot = node.querySelector('span[aria-hidden]');
+            const range = document.createRange();
+            range.selectNodeContents(target);
+            sx = range.getBoundingClientRect().width / (dot ? dot.getBoundingClientRect().left - a.left : a.width);
+            sy = parseFloat(after.fontSize) / parseFloat(before.fontSize);
+          } else if (node instanceof SVGSVGElement) {
+            const view = node.viewBox.baseVal;
+            const scale = box => Math.min(box.width / view.width, box.height / view.height);
+            sx = sy = scale(b) / scale(a);
+            x += (b.width - a.width * sx) / 2;
+          }
+          const y = b.top - a.top + (b.height - a.height * sy) / 2 - lift;
+          const step = (dx, dy, w, h) => `${base} translate3d(${dx}px,${dy}px,0) scale(${w},${h})`;
+          const transform = [before.transform, step(x, y, sx, sy)];
+          // Clear the portrait horizontally before the two baselines meet.
+          if (!compact && text) transform.splice(1, 0, step(.94*x, y/2, (sx+1)/2, (sy+1)/2));
+          const keys = {transformOrigin:['0 0','0 0'], transform};
+          if (text) keys.color = [before.color, after.color];
+          // An early click may catch a ridge partway through its CSS entrance.
+          if (before.translate !== 'none') keys.translate = [before.translate, before.translate];
+          travel(node, keys);
+        };
+        gate.querySelectorAll('.welcome-eyebrow,.entry-actions,.welcome-brand-note,.welcome-contacts,.welcome-sound,#welcome-status,#welcome-title span,.orbit')
+          .forEach(node => animate(node, [{opacity:0}], 135));
+        animate(gate, {backgroundColor:[paper,'transparent']}, 275);
+        move('.welcome-brand-icon', '#navbar .site-mark');
+        move('#welcome-title', compact ? '#navbar .atlas-brand' : '.home-title h1', true);
+        if (compact) {
+          gate.querySelectorAll('.welcome-brand b,.welcome-avatar,#welcome-description')
+            .forEach(node => animate(node, [{opacity:0}], 150));
+          animate(scene, {opacity:[1,0], transform:['none','translateY(22px)']}, 330, 0, 'cubic-bezier(.5,.03,.5,1)');
+        } else {
+          move('.welcome-brand b', '#navbar .atlas-monogram', true);
+          move('.welcome-avatar', '.byline img');
+          move('#welcome-description', '.home-title .signature', true);
+          const field = scene.querySelector('.summit-field');
+          // Some tablet covers start the illustration below the final stamp.
+          const lift = Math.min(0, rect.top - field.getBoundingClientRect().top);
+          if (lift) travel(field, {transform:['none', 'translateY('+lift+'px)']});
+          for (const part of ['.helios','.summit-peak','.summit-base','.summit-haze','.sky-marks']) {
+            move('.welcome-scene '+part, '#banner-wrapper '+part, false, lift);
+          }
+          const box = scene.getBoundingClientRect();
+          const inset = [rect.top - box.top, box.right - rect.right, box.bottom - rect.bottom, rect.left - box.left];
+          const stamp = getComputedStyle(banner);
+          // Carry the ridge around the name, clearing the portrait before it
+          // settles into the top of the rail.
+          const arc = Math.min(1.45 * rect.width, .39 * (box.width - rect.width));
+          animate(scene, [
+            {transform:'none', easing:'cubic-bezier(.57,.01,.54,1)'},
+            {transform:'translateX('+arc+'px)', offset:.42, easing:'cubic-bezier(.4,.01,.26,1)'},
+            {transform:'none'}
+          ], 540, 40, 'linear');
+          travel(scene, {
+            clipPath:['inset(0px round 0px)', 'inset('+inset.join('px ')+'px round '+stamp.borderRadius+')'],
+            backgroundColor:[paper, stamp.backgroundColor]
+          });
+          reveal('.atlas-index', 335, 6, 185);
+          reveal('.atlas-index a', 395, 5, 210, 17);
+          reveal('.atlas-route', 525, 6, 220);
         }
-        const finishing = playPart(banner,[
-          {clipPath:'inset(-'+rect.top+'px 0 -'+drop+'px)'},
-          {clipPath:'inset(0px 0 0px)'}
-        ],move);
-        for (const row of document.querySelectorAll('.home-feed > :not(.home-intro),.footer')) {
-          playPart(row,[{transform:'translateY('+drop+'px)'},{transform:'translateY(0px)'}],move);
-        }
-        for (const control of document.querySelectorAll('#navbar .site-links,#navbar .card-base > div.flex,.byline p,.cover-links')) {
-          playPart(control,[{opacity:0},{opacity:1}],{duration:265,delay:288,fill:'backwards'});
-        }
-        await finishing;
+        // Hand off the type after it has settled, with no second title in flight.
+        const handoff = compact ? 460 : 580;
+        reveal('#navbar .card-base > a,.home-title,#banner-wrapper', handoff, 0, 1);
+        animate(gate, {opacity:[1,0]}, 68, handoff);
+        reveal('#top-row', compact ? 255 : 185, 0, 185);
+        reveal('.book-heading', compact ? 267 : 471, 7, 215);
+        reveal('.lens-work,.footer', compact ? 215 : 310, 12, 390);
+        reveal('.book-key', compact ? 320 : 435, 6, 270);
+        gate.inert = true;
+        for (const [node, keys, timing] of parts) animations.push(node.animate(keys, timing));
+        await Promise.allSettled(animations.map(a => a.finished));
       } finally {
-        for (const a of animations) a.cancel();
-        root.classList.remove('unfolding');
-        if (id===serial) {
+        window.removeEventListener('resize', cancel);
+        motion.removeEventListener('change', cancel);
+        if (preparation === attempt) preparation = undefined;
+        cancel();
+        gate.inert = wasInert;
+        if (id === serial) {
           hideGate();
           phase = 'reading';
           showReplay();
@@ -339,6 +410,11 @@
       }, 2200);
     });
     window.addEventListener('keydown', event => {
+      if ((phase === 'loading' || phase === 'playing') && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
       if (phase !== 'loading' || event.key !== 'Escape') return;
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -368,7 +444,10 @@
       if (event.detail?.instance !== activeApp) return;
       if (phase === 'loading') return skipPreparation();
       activeApp = null;
-      if (phase === 'playing') phase = 'reading';
+      if (phase === 'playing') {
+        releasePage();
+        phase = 'reading';
+      }
       if (film && event.detail?.completed && document.querySelector('.atlas-home .sky-book:not([data-focused])')) {
         // The short home page includes the footer in the final frame.
         // Settle back on the complete cover and the map, without cutting off the name.
@@ -394,6 +473,7 @@
       replay.classList.remove('after-tour');
       navigating = true;
       if (entered && phase === 'loading') skipPreparation();
+      if (phase === 'playing') releasePage();
       serial++;replay.hidden = true;activeApp = null;
       closePreparedAudio();
       window.__swarmRebuild?.stop(false);
@@ -410,6 +490,12 @@
   bindNavigation();
   window.addEventListener('pagehide', () => {
     if (phase === 'loading') skipPreparation();
+    if (phase === 'playing') {
+      window.__swarmRebuild?.stop(false);
+      releasePage();
+      phase = 'reading';
+      showReplay();
+    }
     serial++;closePreparedAudio();
   });
   window.addEventListener('pageshow', event => {
