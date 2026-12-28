@@ -2,15 +2,16 @@
 import { Icon } from 'astro-icon/components'
 import MountainMark from '../components/MountainMark.astro'
 import { atlas } from '../utils/atlas'
-import { fields, skies } from '../data/fields'
+import BookAtlas from '../components/BookAtlas.astro'
+import { shelves, shelfOf } from '../data/shelves'
 import { getNotes } from '../utils/notes'
 import '../styles/stars.css'
 const notes = await getNotes()
 const { ordered } = atlas(notes)
 const byLevel = Array.from(new Set(ordered.map(n => n.level)))
-const counts = Object.entries(fields).map(([id,name]) => ({
-  id, name, count: ordered.filter(n => n.field === id).length
-}))
+const counts = Object.entries(shelves).map(([id,name]) => ({
+  id, name, count: ordered.filter(n => shelfOf(n) === id).length
+})).filter(s=>s.count)
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -20,6 +21,7 @@ const counts = Object.entries(fields).map(([id,name]) => ({
  <meta name="theme-color" content="#f7f6ef" />
  <script is:inline>
    // Match the reading theme before first paint, including explicit choices.
+   if(new URLSearchParams(location.search).get('star'))document.documentElement.classList.add('reading-star')
    const appearance = window.matchMedia('(prefers-color-scheme: dark)')
    function matchBook() {
      let mode
@@ -46,14 +48,17 @@ const counts = Object.entries(fields).map(([id,name]) => ({
     <a href="/?home" class="sky-brand" aria-label="NuclearSoap 主页"><MountainMark/> N/S</a>
     <span>学习星图</span>
    </div>
-   <nav aria-label="切换学科" id="skies">
-    {skies.map(s => <button type="button" data-sky={s.key}>{s.name}</button>)}
+   <nav aria-label="星图导航" id="skies">
+    <a href="/stars/">全部学科</a>
+    <a href="/stars/" id="back-shelf">学科</a>
+    <a href="/algorithm/">算法路线</a>
    </nav>
    <div class="tools">
     <button type="button" id="find" aria-label="找笔记，搜索学习星图" aria-keyshortcuts="/" aria-haspopup="dialog"><Icon name="material-symbols:search-rounded"/><span>找笔记</span><kbd>/</kbd></button>
     <a href="/?home" id="leave" aria-label="返回博客"><Icon name="material-symbols:arrow-back-rounded"/><span>返回博客</span></a>
    </div>
   </header>
+  <main id="sky-overview"><BookAtlas lessons={ordered}/></main>
   <main id="explore">
    <div class="spread">
     <section class="selection" aria-labelledby="lesson">
@@ -88,7 +93,7 @@ const counts = Object.entries(fields).map(([id,name]) => ({
    <button id="directory" type="button" aria-haspopup="dialog">图中 {ordered.length} 篇 <Icon name="material-symbols:arrow-outward-rounded"/></button>
    <div class="pager">
     <button id="undo" type="button" hidden><Icon name="material-symbols:arrow-back-rounded"/>返回上一步</button>
-    <button id="another" type="button">换一条路线 <Icon name="material-symbols:arrow-forward-rounded"/></button>
+    <a href="/stars/" id="another">返回全图 <Icon name="material-symbols:arrow-forward-rounded"/></a>
    </div>
   </footer>
  </div>

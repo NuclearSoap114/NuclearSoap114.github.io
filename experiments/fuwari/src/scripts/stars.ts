@@ -1,4 +1,5 @@
-import { fields, skies, skyLink, type Field, type Lesson } from '../data/fields'
+import {shelves,shelfOf,fullMap,lane,type Shelf} from '../data/shelves'
+import { fields, skies, skyLink, type Lesson } from '../data/fields'
 import { lineage } from '../utils/order'
 import { fieldSky, nearSky, renderChart } from './constellations'
 
@@ -15,31 +16,25 @@ const results = el('results')
 const area = el('map-area')
 const widechart = el('widechart')
 const skyFor = (n:Lesson) => skies.find(s=>s.fields.includes(n.field))!
-const targets: Record<string,string[]> = {
-  algo:['matrix','mobius-blocks','xor','tree-cover','tour','flow','expectation','lcs','stones','digits'],
-  math:['mean','bayes','math-93','math-91','math-92'],
-  '408':['tcp','topology','paging','cache','handshake','cartesian','pv','bit-tree','congestion'],
-  se:['sequence','se-56','se-199','se-195'],
-  dev:['cpp-virtual','left-join','qt-events','ranking','disconnect']
-}
 let selected: Lesson
 let goal: Lesson
 let marker: Lesson|undefined
 let routeFor: Lesson
-let course: Field
+let course: Shelf
 let mode: 'route'|'all' = 'all'
 // Keep searches inside this browser history entry. A shared URL only contains
 // the short public note ID, never a reader's search or a local vault path.
 const old = history.state?.sky
-let filter: Field|'' = old?.filter || ''
+const parseFilter=(key:string):Shelf|''=>key==='ds'?'algo':Object.hasOwn(shelves,key)?key as Shelf:''
+let filter=parseFilter(old?.filter)
 query.value=old?.query || ''
 let resultPosition = old?.position || 0
 type Stop = {id:string;goal:string}
 let visited: Stop[] = old?.visited ?? []
-const lastIn = new Map<string,Stop>(old?.lastIn ?? [])
 const save = (push=false) => {
+  const state = {source:'atlas',sky:{query:query.value,filter,position:resultPosition,visited}}
+  if (!selected) {history.replaceState({...history.state, ...state},'');return}
   const url=skyLink(selected.id)+(selected.id===goal.id?'':'&goal='+goal.id)
-  const state = {source:'atlas',sky:{query:query.value,filter,position:resultPosition,visited,lastIn:[...lastIn]}}
   if (push) history.pushState(state,'',url)
   else history.replaceState(state,'',url)
 }
@@ -126,14 +121,12 @@ function showLesson(node:Lesson, record=true, end?:Lesson) {
   preview()
   goal = end || (goal && lineage(goal,index).has(node.id) ? goal : node)
   selected = node
-  const key = skyFor(selected).key
-  lastIn.set(key, {id:node.id,goal:goal.id})
+  const back=el<HTMLAnchorElement>('back-shelf')
+  back.href=fullMap(shelfOf(node))
+  back.textContent=shelves[shelfOf(node)]
   const {title,label,hook,needs,field,section,after} = selected
   const parents = Object.keys(needs)
   const route = lineage(goal,index)
-  for (const button of el('skies').querySelectorAll<HTMLButtonElement>('button')) {
-    button.setAttribute('aria-pressed',String(button.dataset.sky === key))
-  }
   el('topic').textContent = fields[field]
   el('section').textContent = section
   // A compact star name can disambiguate two notes with the same heading.
@@ -184,16 +177,7 @@ function showLesson(node:Lesson, record=true, end?:Lesson) {
     li.append(link)
     list.append(li)
   }
-  if (!neighbours.length) {
-    el('links-label').textContent = '同一学科'
-    for (const note of lessons.filter(n=>n.field===node.field && n!==node).slice(0,2)) {
-      const item=text('li','')
-      const link=go(note,'')
-      link.append(text('strong',note.label),text('small',note.hook))
-      item.append(link)
-      list.append(item)
-    }
-  }
+  el('connections').hidden=!neighbours.length
   document.title = label + ' · 学习星图 · NuclearSoap'
   el('announce').textContent = label + '，' + parents.length + ' 篇直接前置，' + after.length + ' 篇后续。'
   redraw()
@@ -206,12 +190,12 @@ function showLesson(node:Lesson, record=true, end?:Lesson) {
 
 const normalize = (s:string) => s.normalize('NFKC').toLowerCase().replace(/[\s·、，/:：-]/gu,'')
 const searchable = new Map(lessons.map(n=>[n.id,normalize([
-  n.title,n.label,n.section,n.aliases,n.subject,fields[n.field],skyFor(n).name,n.hook
+  n.title,n.label,n.section,n.aliases,n.subject,fields[n.field],skyFor(n).name,n.hook,lane(n),shelves[shelfOf(n)]
 ].join(' '))]))
 function fillList() {
   const route = mode === 'route'
   const words = query.value.trim().split(/\s+/).map(normalize).filter(Boolean)
-  const family = lineage(routeFor,index)
+  const family = route ? lineage(routeFor,index) : new Set<string>()
   const branch = route && routeFor!==goal
   const panel = document.createDocumentFragment()
   let previous = -1
@@ -247,7 +231,7 @@ function fillList() {
     panel.append(row)
   }
   for (const n of lessons) {
-    if (route ? !family.has(n.id) : (filter && n.field!==filter) ||
+    if (route ? !family.has(n.id) : (filter && shelfOf(n)!==filter) ||
         !words.every(q=>searchable.get(n.id)!.includes(q))) continue
     count++
     if (previous !== n.level) {
@@ -342,14 +326,14 @@ function inspect(n: Lesson|undefined) {
 }
 function drawMap(resize=false) {
   const focused = widechart.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.id : ''
-  const drawing=fieldSky(course,index,area.clientWidth)
+  const drawing=fieldSky(course,index,area.clientWidth,shelfOf)
   const active=(resize && marker) || selected
   const visible=drawing.points.find(p=>p.id===active.id)
   widechart.style.width=drawing.width+'px'
   widechart.style.height=drawing.height+'px'
   renderChart(widechart,drawing,active,index,true)
-  const outside=drawing.points.filter(p=>lookup(p.id).field!==course)
-  el('map-description').textContent = fields[course]+' · '+drawing.points.length+' 篇'+
+  const outside=drawing.points.filter(p=>shelfOf(lookup(p.id))!==course)
+  el('map-description').textContent = shelves[course]+' · '+drawing.points.length+' 篇'+
     (outside.length?'（含 '+outside.length+' 篇跨学科前置）':'')+
     ' · 从左往右读'+(drawing.width>area.clientWidth+1?'，可左右滑动':'')
   for(const b of el('map-tabs').querySelectorAll<HTMLButtonElement>('button')) {
@@ -361,14 +345,14 @@ function drawMap(resize=false) {
   else if(!resize) {area.scrollLeft=0;area.scrollTop=0}
 }
 el('map').onclick=()=>{
-  course=selected.field
+  course=shelfOf(selected)
   panorama.showModal()
   drawMap()
 }
 el('map-tabs').onclick=e=>{
   const button = (e.target as Element).closest<HTMLButtonElement>('button')
   if(!button) return
-  course=button.dataset.field as Field
+  course=button.dataset.field as Shelf
   drawMap()
 }
 el('map-follow').onclick=e=>{
@@ -390,6 +374,7 @@ function trace(node: Element|null) {
     edge.classList.toggle('trace',active)
     const peek = !!preview && (edge.dataset.from===preview || edge.dataset.to===preview)
     edge.classList.toggle('preview',peek && !active)
+    if (edge.hasAttribute('data-bridge')) edge.style.display=active||peek?'':'none'
     if(active || peek) {near.add(edge.dataset.from);near.add(edge.dataset.to)}
   }
   for(const star of widechart.querySelectorAll<HTMLButtonElement>('button')) {
@@ -427,7 +412,7 @@ query.oninput = fillList
 el('fields').onclick=e=>{
   const b = (e.target as Element).closest<HTMLButtonElement>('button')
   if(!b) return
-  filter=b.dataset.field as Field|''
+  filter=parseFilter(b.dataset.field||'')
   fillList()
 }
 function captureList() {
@@ -446,6 +431,10 @@ for (const dialog of [library,panorama]) {
 }
 function activate(node: Lesson, keyboard: boolean, record=true, end?:Lesson) {
   if(library.open) {captureList();library.close()}
+  if(!selected) {
+    location.assign(node.after.length||Object.keys(node.needs).length ? skyLink(node.id) : node.url)
+    return
+  }
   if(panorama.open) panorama.close()
   showLesson(node,record,end)
   if (keyboard) {
@@ -456,7 +445,16 @@ function activate(node: Lesson, keyboard: boolean, record=true, end?:Lesson) {
 }
 document.addEventListener('click',e=>{
   const target=e.target as Element
-  if (target.closest('a')) { captureList(); return }
+  const link=target.closest('a')
+  if(link) {
+    captureList()
+    if(library.open&&results.contains(link)&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey) {
+      const button=link.closest('.finding')?.querySelector<HTMLElement>('[data-id]')
+      const openListOnReturn={mode,where:button?.dataset.id,route:routeFor?.id,top:results.scrollTop}
+      history.replaceState({...history.state,openListOnReturn},'')
+    }
+    return
+  }
   const button=target.closest<HTMLButtonElement>('button[data-id]')
   if(!button) return
   const n=lookup(button.dataset.id!)
@@ -470,28 +468,13 @@ document.addEventListener('click',e=>{
   if(n===selected && !(explicit && goal!==n)) {captureList();library.close();panorama.close();return}
   activate(n,e.detail===0,true,explicit?n:undefined)
 })
-el('skies').onclick=e=>{
-  const key=(e.target as Element).closest<HTMLButtonElement>('button')?.dataset.sky
-  const sky=skies.find(s=>s.key===key)
-  if(!sky) return
-  if(sky===skyFor(selected)) {el('map').click();return}
-  const stop=lastIn.get(sky.key)
-  const entry=index.get(stop?.id ?? '') || lookup(sky.entry)
-  const previous=index.get(stop?.goal ?? '')
-  activate(entry,e.detail===0,true,previous && lineage(previous,index).has(entry.id) ? previous : entry)
-}
-el('another').onclick=e=>{
-  const options = targets[skyFor(selected).key].filter(id=>index.has(id))
-  const position=options.includes(goal.id)?options.indexOf(goal.id):options.indexOf(selected.id)
-  const entry=lookup(options[(position+1)%options.length])
-  activate(entry,e.detail===0,true,entry)
-}
 el('undo').onclick=()=>{
   if(visited.length) history.back()
 }
 document.addEventListener('keydown', e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing) return
-  if(e.key==='/' && !library.open && !panorama.open) {
+  const writing=e.target instanceof HTMLElement&&(e.target.isContentEditable||e.target.matches('input,textarea,select'))
+  if(e.key==='/' && !writing && !library.open && !panorama.open) {
     e.preventDefault()
     openList('all')
   }
@@ -507,19 +490,37 @@ const observer=new ResizeObserver(()=>{
   lastWidth=w;lastHeight=h
   if(selected) redraw()
 })
+// Restore the exact chart, order or search panel the reader left. The
+// scroll position stays in session history and cannot leak into a shared link.
+function resumeList(saved:{mode:'route'|'all';route?:string;where:string;top:number}) {
+  if(library.open)return
+  const article=saved.route&&index.get(saved.route)
+  if(saved.mode==='route'&&!article)return
+  openList(saved.mode,false,false,article||undefined)
+  results.scrollTop=saved.top
+  if(index.has(saved.where)){
+    const row=results.querySelector<HTMLElement>('[data-id="'+saved.where+'"]')?.closest<HTMLElement>('.finding')
+    if(row) {
+      const r=row.getBoundingClientRect(), b=results.getBoundingClientRect()
+      if(r.bottom < b.top||r.top>b.bottom)row.scrollIntoView({block:'center',behavior:'instant'})
+      row.querySelector('a')?.focus({preventScroll:true})
+    }
+  }
+}
 function restore() {
   const params=new URLSearchParams(location.search)
-  const n=index.get(params.get('star') || 'matrix') || lookup('matrix')
+  const n=index.get(params.get('star') || '')
+  if(!n)return
   const g=index.get(params.get('goal') || '')
+  const saved=history.state?.openListOnReturn
   const state=history.state?.sky
   visited = state?.visited ?? []
-  lastIn.clear()
-  for(const [key,stop] of state?.lastIn ?? []) lastIn.set(key,stop)
-  filter = state?.filter || ''
+  filter = parseFilter(state?.filter)
   resultPosition = state?.position || 0
   query.value = state?.query || ''
   showLesson(n,false,g && lineage(g,index).has(n.id) ? g : n)
-  if (params.has('order')) {
+  if (saved) resumeList(saved)
+  else if (params.has('order')) {
     openList('route')
     const row=results.querySelector<HTMLElement>('.is-selected .reason,.is-selected small')
     const from=document.referrer ? new URL(document.referrer) : null
@@ -539,11 +540,12 @@ window.addEventListener('popstate',e=>{
   restore()
 })
 const target = new URLSearchParams(location.search).get('star')
-restore()
-if (target && !index.has(target)) {
-  el('announce').textContent='没有找到该笔记，请重新选择。'
-  openList('all',true)
-  el('matches').textContent='链接中的笔记暂未收录，请重新选择。'
+if(!target && history.state?.openListOnReturn?.mode==='all') resumeList(history.state.openListOnReturn)
+else if(target && index.has(target)) restore()
+else if(target) {
+  const url=new URL(location.href)
+  for(const name of ['star','order','goal'])url.searchParams.delete(name)
+  location.replace(url)
 }
 lastWidth=chart.clientWidth
 lastHeight=chart.clientHeight

@@ -1,7 +1,9 @@
 import type { getNotes } from './notes'
 import { noteUrl } from './notes'
 import { levels } from './order'
+import {courseOf} from '../data/course'
 import type { Field, Lesson } from '../data/fields'
+import additions from '../data/sky/additions.json'
 import algo from '../data/sky/algo.json'
 import ds from '../data/sky/ds.json'
 import math from '../data/sky/math.json'
@@ -22,27 +24,45 @@ interface Star {
 
 // This explicit list is separate from the editor's vault. New public articles
 // do not acquire invented prerequisites from their filenames or directory order.
-const sets = { algo, math, ds, arch, os, net, se, dev }
+const sets = { algo:[...algo, ...additions], math, ds, arch, os, net, se, dev, theory: [] }
+const subjects: Record<string,Field> = {
+  '算法与竞赛':'algo', '概率论':'math', '计算机组成原理':'arch', '计算机网络':'net',
+  '操作系统':'os', '软件工程':'se', 'C++':'dev', 'Qt':'dev', 'SQL':'dev',
+  '毛概':'theory', '习概':'theory',
+}
 export function atlas(notes: Awaited<ReturnType<typeof getNotes>>) {
   const published = new Map(notes.map(note => [note.slug, note]))
   const used = new Set<string>()
   const all: Lesson[] = []
   for (const field of Object.keys(sets) as Field[]) {
-    for (const star of sets[field] as Star[]) {
+    for (const star of sets[field] as unknown as Star[]) {
       const {id, slug, label, hook, aliases = '', needs} = star
       const note = published.get(slug)
       if (!note?.data.public) throw new Error('Missing public lesson for ' + id)
       if (used.has(slug)) throw new Error('Note already mapped: ' + slug)
       if (!/^[a-z][a-z0-9-]*$/.test(id) || !label || !hook) throw new Error('Incomplete lesson ' + id)
       used.add(slug)
-      const {title, section, subject} = note.data
-      all.push({id, label, title, field, section, subject, aliases, hook, needs,
+      const {title, section, subject, order} = note.data
+      all.push({id, label, title, field, order, section, subject, aliases, hook, needs,
         url: noteUrl(slug), after: [], level: 0})
     }
+  }
+  // A revision sheet, index or stand-alone exercise is still a published note.
+  // It owns a point and a URL but never inherits prerequisites from its title.
+  for (const note of notes) {
+    if (!note.data.public || used.has(note.slug)) continue
+    const {title,section,subject,order} = note.data
+    const field = subjects[subject]
+    if (!field) throw new Error('Missing subject for ' + note.slug)
+    all.push({id:'note-'+order, label:title, title, field, order, section, subject, aliases:'',
+      hook:'', needs:{}, url:noteUrl(note.slug),after:[],level:0})
   }
   const groups = levels(all)
   const index = new Map(all.map(n => [n.id,n]))
   groups.forEach((items, i) => {
+    // Independent steps within the same layer follow the printed chapters.
+    const position=(id:string)=>courseOf.get(id)?.position??Number.MAX_SAFE_INTEGER
+    items.sort((a,b)=>position(a.id)-position(b.id))
     for (const item of items) {
       item.level = i
       for (const id of Object.keys(item.needs)) index.get(id)!.after.push(item.id)

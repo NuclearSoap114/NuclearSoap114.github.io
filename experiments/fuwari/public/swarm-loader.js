@@ -11,16 +11,22 @@
   const replay = document.getElementById('blog-replay');
   const status = document.getElementById('welcome-status');
   let phase = 'welcome', entered = false, muted = false, navigating = false, serial = 0;
-  let enginePromise, preparedAudio, activeApp, bound = false;
+  let preparation, preparedAudio, activeApp, bound = false;
   const inertBefore = new Map();
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
-  function load(path) {
+  function load(path, signal) {
     return new Promise((resolve, reject) => {
       const tag = document.createElement('script');
       tag.src = new URL(path, base).href;
-      tag.onload = resolve;
-      tag.onerror = () => { tag.remove(); reject(new Error('Animation could not load')); };
+      const detach = () => signal?.removeEventListener('abort', cancel);
+      const cancel = () => {
+        tag.remove();
+        reject(new DOMException('Animation skipped', 'AbortError'));
+      };
+      signal?.addEventListener('abort', cancel, {once:true});
+      tag.onload = () => { detach(); resolve(); };
+      tag.onerror = () => { detach(); tag.remove(); reject(new Error('Animation could not load')); };
       document.body.append(tag);
     });
   }
@@ -30,6 +36,7 @@
     document.documentElement.classList.remove('blog-welcome-open');
   }
   function hideGate() {
+    gate.removeAttribute('aria-busy');
     gate.hidden = true;
     gate.setAttribute('aria-hidden', 'true');
     releasePage();
@@ -62,6 +69,7 @@
     document.documentElement.classList.remove('folio-entering');
     if (phase !== 'loading') return;
     serial++;
+    preparation?.abort();
     activeApp = null;
     window.__blogSwarmEntrance?.ready();
     window.__swarmRebuild?.stop(false);
@@ -79,21 +87,27 @@
     window.__blogSwarmTour = !!film && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     replay.hidden = true;
     prepareSound();
+    // Include the download in the deadline. A blocked script must never
+    // lock a phone user on the cover, even without an Escape key.
+    const attempt = preparation = new AbortController();
+    const deadline = setTimeout(() => {
+      if (id === serial && phase === 'loading') skipPreparation();
+    }, 15000);
     let releaseEntrance;
-    let prepared;
+    let prepared, entrance;
     if (first) {
       entered = true;
-      enter.disabled = true;
+      enter.disabled = false;
       if (film) {
         history.replaceState({...history.state, bookOpen:true}, '');
         film.disabled = true;
       }
       mute.disabled = true;
-      enter.querySelector('span').textContent = '正在准备…';
+      enter.querySelector('span').textContent = '跳过动画';
       gate.setAttribute('aria-busy', 'true');
       status.textContent = '正在准备动画…';
       prepared = new Promise(resolve => {
-        window.__blogSwarmEntrance = {
+        entrance = window.__blogSwarmEntrance = {
           ready: resolve,
           released: new Promise(done => { releaseEntrance = done; }),
         };
@@ -108,21 +122,14 @@
       if (id !== serial) return;
       window.__blogSwarmManualStart = true;
       if (!window.__swarmRebuild) {
-        enginePromise ||= load('vendor/swarm-blog.js?v=9').catch(error => { enginePromise = null; throw error; });
-        await enginePromise;
+        await load('vendor/swarm-blog.js?v=9', attempt.signal);
       }
       if (id !== serial) return;
       window.__swarmRebuild.start();
       activeApp = window.__swarmRebuild.app;
       if (first) {
-        let timeout;
-        try {
-          await Promise.race([prepared, new Promise((_, reject) => {
-            timeout = setTimeout(() => reject(new Error('Animation preparation timed out')), 15000);
-          })]);
-        } finally { clearTimeout(timeout); }
+        await prepared;
         if (id !== serial) return;
-        enter.querySelector('span').textContent = '欢迎来访';
         status.textContent = '';
         gate.classList.add('is-leaving');
         await wait(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 660);
@@ -142,8 +149,10 @@
       phase = 'reading';
       showReplay();
     } finally {
+      clearTimeout(deadline);
       releaseEntrance?.();
-      delete window.__blogSwarmEntrance;
+      if (preparation === attempt) preparation = undefined;
+      if (window.__blogSwarmEntrance === entrance) delete window.__blogSwarmEntrance;
     }
   }
 
@@ -268,6 +277,7 @@
       }
     }
     async function openBook() {
+      if (phase === 'loading' && gate.hasAttribute('aria-busy')) return skipPreparation();
       if (phase !== 'welcome') return;
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!film && !reduced) return play(true);
@@ -349,7 +359,11 @@
       if (phase === 'loading') return skipPreparation();
       activeApp = null;
       if (phase === 'playing') phase = 'reading';
-      if (film && event.detail?.completed && window.scrollY > innerHeight / 2) {
+      if (film && event.detail?.completed && document.querySelector('.atlas-home .sky-book:not([data-focused])')) {
+        // The short home page includes the footer in the final frame.
+        // Settle back on the complete cover and the map, without cutting off the name.
+        window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      } else if (film && event.detail?.completed && window.scrollY > innerHeight / 2) {
         replay.classList.add('after-tour');
         const dock = () => {
           if (window.scrollY < innerHeight / 2 || !replay.classList.contains('after-tour')) {
@@ -368,7 +382,9 @@
     window.swup.hooks.on('visit:start', () => {
       document.documentElement.classList.remove('folio-entering');
       replay.classList.remove('after-tour');
-      navigating = true;serial++;replay.hidden = true;activeApp = null;
+      navigating = true;
+      if (entered && phase === 'loading') skipPreparation();
+      serial++;replay.hidden = true;activeApp = null;
       closePreparedAudio();
       window.__swarmRebuild?.stop(false);
       if (entered) phase = 'reading';
@@ -382,7 +398,10 @@
   }
   document.addEventListener('swup:enable', bindNavigation);
   bindNavigation();
-  window.addEventListener('pagehide', () => { serial++;closePreparedAudio(); });
+  window.addEventListener('pagehide', () => {
+    if (phase === 'loading') skipPreparation();
+    serial++;closePreparedAudio();
+  });
   window.addEventListener('pageshow', event => {
     // A cached tab may have left midway through the wipe or audio preparation.
     if (film && event.persisted && phase === 'loading') skipPreparation();

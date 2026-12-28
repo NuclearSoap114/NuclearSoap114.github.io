@@ -1,0 +1,108 @@
+/* A shallow edition of the same cover, with room for the whole map. */
+#main-grid:has(.atlas-home) {grid-template-columns:minmax(0,1fr);gap:0;padding-inline:var(--page-pad)}
+#main-grid:has(.atlas-home) #sidebar {display:none}
+#swup-container:has(.atlas-home){grid-column:1/-1;overflow:visible}
+body:has(.atlas-home) {
+ --nav-height:70px;
+ --ridge-height:clamp(150px,min(16.8vw,23svh),250px);
+ --cover-height:calc(var(--nav-height) + var(--ridge-height))
+}
+.atlas-home {display:block;color:var(--folio-ink)}
+.atlas-home .home-intro {height:var(--ridge-height);padding:0;margin:0;overflow:visible;background:transparent}
+.atlas-home .home-title {height:100%;display:flex;align-items:start;justify-content:center;flex-direction:column;gap:clamp(8px,1.5vh,17px)}
+.atlas-home .home-title h1 {font:730 clamp(59px,min(7.4vw,10.3svh),104px)/1 var(--type);letter-spacing:-.06em;margin:0 0 0 -.052em;color:var(--folio-ink)}
+.atlas-home h1 span {display:inline-block;width:.145em;height:.145em;border-radius:50%;background:var(--folio-orange);margin-left:.06em}
+.atlas-home .byline {display:flex;gap:11px;align-items:center}
+.atlas-home .byline img {border-radius:50%;background:white;border:1px solid var(--folio-ink)}
+.atlas-home .home-title .signature {margin:0;letter-spacing:.05em;font:530 15px/1.45 var(--type);color:inherit}
+body:has(.atlas-home) #banner-wrapper .summit-field{left:14%;right:0;height:100%;width:auto}
+body:has(.atlas-home) #banner-wrapper .summit-field>.helios {height:88%;left:69%;top:49%}
+body:has(.atlas-home) #banner-wrapper .sky-marks{width:46%;left:35%}
+body:has(.atlas-home) #banner-wrapper .summit-haze,
+body:has(.atlas-home) #banner-wrapper .summit-peak,
+body:has(.atlas-home) #banner-wrapper .summit-base{height:143%;top:-28%}
+body:has(.atlas-home) #blog-replay:not(.after-tour) {width:44px;padding:0;top:calc(var(--cover-height) - 60px)}
+body:has(.atlas-home) #blog-replay:not(.after-tour) span{display:none}
+.atlas-home .sky-book {
+ --board-height:clamp(386px,calc(100svh - var(--cover-height) - var(--heading-height) - var(--key-height) - 16px),648px)
+}
+.atlas-home .sky-book[data-focused]{--board-height:clamp(410px,calc(100svh - var(--cover-height) - var(--heading-height) - var(--key-height) - 16px),690px)}
+@media(max-width:1023px) {
+ body:has(.atlas-home){--nav-height:64px;--ridge-height:clamp(142px,min(20vw,20vh),185px)}
+ .atlas-home .home-title h1 {font-size:7.4vw}
+ .atlas-home .home-title .signature{font-size:14px}
+ .atlas-home .byline img{width:26px;height:26px}
+}
+@media(max-width:700px) {
+ body:has(.atlas-home){--nav-height:58px;--ridge-height:clamp(130px,23.5svh,204px)}
+ .atlas-home .home-title{justify-content:flex-start;padding-top:18px;gap:9px}
+ .atlas-home .home-title h1 {font-size:clamp(38px,min(10.9vw,6.7svh),61px)}
+ .atlas-home .home-title .signature {font-size:13px;letter-spacing:.02em}
+ .atlas-home .byline{gap:7px}
+ .atlas-home .byline img{width:23px;height:23px}
+ body:has(.atlas-home) #banner-wrapper .summit-field {height:85%;left:auto;right:-29%;width:164%}
+ body:has(.atlas-home) #banner-wrapper .summit-field>.helios {left:71%;top:43%;height:64%}
+ body:has(.atlas-home) #banner-wrapper .sky-marks{width:51%;left:40%;bottom:-6%}
+ body:has(.atlas-home) #banner-wrapper :is(.summit-haze,.summit-peak,.summit-base){height:108%;top:0}
+ body:has(.atlas-home) #blog-replay:not(.after-tour){top:calc(var(--cover-height) - 48px);right:13px;scale:.86}
+ .atlas-home .sky-book{--board-height:clamp(334px,calc(100svh - var(--cover-height) - var(--heading-height) - var(--key-height) - 8px),628px)}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ .unfolding .atlas-home .sky-book {background:var(--folio-paper);position:relative;isolation:isolate}
+ .unfolding .atlas-home .sky-book::before {content:"";position:absolute;inset:0 -100vw;background:inherit;z-index:-1}
+}
+
+/* Keep the compass key in view on shorter displays. */
+@media(min-width:761px) and (max-height:790px) {
+ .atlas-home .sky-book:not([data-focused]) {
+   --board-height:clamp(332px,calc(100svh - var(--cover-height) - var(--heading-height) - var(--key-height) - 12px),530px)
+ }
+ body:has(.atlas-home){--ridge-height:clamp(125px,min(16.8vw,21svh),165px)}
+}
+@media(max-width:700px) and (max-height:716px){
+ body:has(.atlas-home){--ridge-height:clamp(112px,calc(100svh - 530px),158px)}
+ .atlas-home .home-title{padding-top:12px;gap:6px}
+}
+@media(max-width:360px) {
+ .atlas-home .home-title h1 {font-size:10.6vw}
+ body:has(.atlas-home) #banner-wrapper .summit-field>.helios {left:73%;height:61%}
+}
+@media(max-width:480px) and (max-height:650px){
+ .atlas-home .sky-book:not([data-focused]) {
+   --board-height:clamp(313px,calc(100svh - var(--cover-height) - var(--heading-height) - var(--key-height) - 9px),390px)
+ }
+}
+
+
+/* On small screens the subject itself becomes the top of the page. */
+@media(max-width:760px), (max-height:520px) and (orientation:landscape) {
+ .atlas-home .sky-book{scroll-margin-top:0}
+ .atlas-home .sky-book[data-focused]{--heading-height:60px;--key-height:44px}
+}
+@media(max-width:760px) and (max-height:736px){
+ .atlas-home .sky-book[data-focused][data-dense]:not([data-part]) .ledger-plot {height:clamp(350px,54svh,398px)}
+}
+/* Leave a slim, readable masthead when a phone is turned on its side. */
+@media(max-height:520px) and (orientation:landscape) {
+ body:has(.atlas-home){--nav-height:48px;--ridge-height:clamp(49px,15svh,75px)}
+ .atlas-home .home-title {justify-content:flex-start;align-items:center;flex-direction:row;padding:0;gap:16px}
+ .atlas-home .home-title h1 {font-size:clamp(30px,8.8svh,43px)}
+ .atlas-home .home-title .signature {font-size:12px}
+ .atlas-home .byline img {display:none}
+ body:has(.atlas-home) #banner-wrapper .summit-field {width:59%;left:auto;right:0;height:100%}
+ body:has(.atlas-home) #banner-wrapper .summit-field>.helios {height:86%;left:66%;top:49%}
+ body:has(.atlas-home) #banner-wrapper :is(.summit-haze,.summit-peak,.summit-base){height:173%;top:-47%}
+ body:has(.atlas-home) #blog-replay:not(.after-tour){top:calc(var(--cover-height) - var(--ridge-height)/2 - 22px);scale:.84;right:var(--page-pad)}
+ .atlas-home .sky-book:not([data-focused]){
+   --heading-height:50px;
+   --board-height:max(168px,calc(100svh - var(--cover-height) - var(--heading-height) - 4px))
+ }
+ .atlas-home .sky-book[data-focused]{--board-height:max(290px,calc(100svh - 72px));--heading-height:54px}
+ .atlas-home .ledger-labels a {font-size:14px}
+ .atlas-home .ledger-labels a[data-area=algo]{font-size:19px}
+ .atlas-home .sky-book .book-title :is(h1,h2) {font-size:20px}
+}
+@media(max-height:520px) and (max-width:700px) and (orientation:landscape) {
+ .atlas-home .byline {display:none}
+}

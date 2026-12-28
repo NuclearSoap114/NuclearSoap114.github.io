@@ -1,0 +1,44 @@
+---
+/* A four-wire sorting network. The five comparators form three parallel rounds. */
+const values=[7,2,5,1]
+const stages=[[[0,1],[2,3]], [[0,2],[1,3]], [[1,2]]]
+const X=[48,144,240,336]
+const Y=[22,62,102,142]
+function lane(home:number){
+ let row=home
+ const rows=[row]
+ let path=`M${X[0]} ${Y[row]}`
+ const now=values.slice()
+ for(const [i,duels] of stages.entries()){
+   for(const [a,b] of duels){
+    if(now[a]<=now[b])continue
+    ;[now[a],now[b]]=[now[b],now[a]]
+    if(row===a)row=b
+    else if(row===b)row=a
+   }
+   path+=`C${X[i]+50} ${Y[rows.at(-1)!]} ${X[i+1]-50} ${Y[row]} ${X[i+1]} ${Y[row]}`
+   rows.push(row)
+ }
+ return {path,row,rows}
+}
+const wires=values.map((value,i)=>({value,i,...lane(i)}))
+---
+<sort-print class="sort-print">
+ <button type="button" aria-label="演示排序，输入七、二、五、一，经过三轮比较输出一、二、五、七">
+  <svg viewBox="0 0 384 164" fill="none" aria-hidden="true">
+   {X.map(x=><path d={`M${x} 6V158`} stroke="var(--folio-line)" stroke-dasharray="2 6"/>)}
+   {[...wires.slice(1),wires[0]].map(({value,i,path,row,rows})=>
+    <g data-rows={rows.join(",")} class:list={['route-ink',{'verm':i===0}]}>
+     <path d={path} stroke="var(--folio-paper)" stroke-width="10" />
+     <path data-strand d={path} stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+     <circle cx={X[0]} cy={Y[i]} r="4.5" fill="currentColor"/>
+     <circle cx={X[3]} cy={Y[row]} r="4.5" fill="currentColor"/>
+     <text x="19" y={Y[i]+8} text-anchor="middle" fill="currentColor">{value}</text>
+     <text x="365" y={Y[row]+8} text-anchor="middle" fill="currentColor">{value}</text>
+     <circle data-bead r="12.5" fill="currentColor" stroke="var(--folio-paper)" stroke-width="3" opacity="0" />
+     <text data-value x="0" y="5" text-anchor="middle" fill="var(--folio-paper)" opacity="0">{value}</text>
+    </g>)}
+  </svg>
+  <span><i aria-hidden="true"></i>三轮比较，四个数排好序</span>
+ </button>
+</sort-print>

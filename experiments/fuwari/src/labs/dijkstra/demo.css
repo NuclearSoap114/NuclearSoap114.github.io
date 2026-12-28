@@ -1,0 +1,214 @@
+[data-lab="dijkstra"] .dijkstra-lesson {
+  --key: color-mix(in srgb, var(--lab-blue) 81%, var(--lab-ink));
+  --accent: color-mix(in srgb, var(--lab-hot) 78%, var(--lab-ink));
+  --soft: color-mix(in srgb, var(--lab-muted) 84%, var(--lab-ink));
+  --heat: color-mix(in srgb, var(--lab-hot) 10%, var(--lab-bg));
+  --numbers: ui-monospace, SFMono-Regular, Consolas, monospace;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 3px;
+  color: var(--lab-ink);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  text-align: start;
+  line-height: 1.55;
+  container-type: inline-size;
+}
+[data-lab="dijkstra"] .dijkstra-lesson * { box-sizing: border-box; min-width: 0; }
+[data-lab="dijkstra"] .dijkstra-lesson button {
+  appearance: none;
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  border: 1px solid var(--lab-line);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+  padding: 5px 14px;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+[data-lab="dijkstra"] .dijkstra-lesson button[aria-pressed] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--soft);
+}
+[data-lab="dijkstra"] .dijkstra-lesson button[aria-pressed="true"] {
+  color: var(--key);
+  background: var(--lab-wash);
+  border-block-end: 3px solid;
+  font-weight: 750;
+}
+[data-lab="dijkstra"] .dijkstra-lesson button:focus-visible {
+  outline: 2px solid var(--key);
+  outline-offset: 2px;
+}
+[data-lab="dijkstra"] .dijkstra-choice, [data-lab="dijkstra"] .dijkstra-nav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+[data-lab="dijkstra"] .dijkstra-choice > span, [data-lab="dijkstra"] .dijkstra-progress {
+  color: var(--soft);
+  white-space: nowrap;
+}
+[data-lab="dijkstra"] .dijkstra-progress { margin-inline: auto; font-family: var(--numbers); font-size: 13px; }
+[data-lab="dijkstra"] .dijkstra-nav button:last-child {
+  color: var(--lab-bg);
+  background: var(--key);
+  border-color: var(--key);
+}
+[data-lab="dijkstra"] .dijkstra-lesson button[aria-disabled="true"] {
+  background: transparent;
+  border: 1px dashed var(--lab-line);
+  color: var(--soft);
+  cursor: default;
+  font-weight: 450;
+}
+[data-lab="dijkstra"] .dijkstra-note {
+  padding: 10px 13px;
+  background: var(--lab-wash);
+  border-inline-start: 3px solid var(--key);
+  min-height: 91px;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+[data-lab="dijkstra"] .dijkstra-note b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--key);
+}
+[data-lab="dijkstra"] .dijkstra-lesson [hidden] { display: none !important; }
+@media (hover: hover) {
+  [data-lab="dijkstra"] .dijkstra-lesson button:not([aria-disabled="true"]):hover {
+    border-color: var(--key);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@container (max-width: 410px) {
+  [data-lab="dijkstra"] .dijkstra-lesson button { padding-inline: 8px; }
+  [data-lab="dijkstra"] .dijkstra-note { min-height: 113px; }
+}
+@container (max-width: 300px) {
+  [data-lab="dijkstra"] .dijkstra-lesson button { padding-inline: 5px; }
+  [data-lab="dijkstra"] .dijkstra-choice, [data-lab="dijkstra"] .dijkstra-nav { gap: 5px; }
+  [data-lab="dijkstra"] .dijkstra-progress { font-size: 12px; }
+}
+@media (forced-colors: active) {
+  [data-lab="dijkstra"] .dijkstra-lesson button[aria-pressed="true"] { border: 2px solid ButtonText; }
+}
+
+[data-lab="dijkstra"] .dijkstra-choice button { font: 600 16px var(--numbers); min-width: 46px; }
+[data-lab="dijkstra"] .dijkstra-choice > span { margin-right: 6px; }
+[data-lab="dijkstra"] .dijkstra-view {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: clamp(14px, 4cqi, 34px);
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--lab-line);
+}
+[data-lab="dijkstra"] .dijkstra-map svg {
+  display: block;
+  width: 100%;
+  max-width: 332px;
+  height: auto;
+  margin: auto;
+}
+[data-lab="dijkstra"] .dijkstra-road { color: var(--soft); }
+[data-lab="dijkstra"] .dijkstra-road line { stroke: currentColor; stroke-width: 1.5; }
+[data-lab="dijkstra"] .dijkstra-road path { fill: currentColor; }
+[data-lab="dijkstra"] .dijkstra-active { color: var(--accent); }
+[data-lab="dijkstra"] .dijkstra-active line { stroke-width: 3.2; }
+[data-lab="dijkstra"] .dijkstra-map text {
+  text-anchor: middle;
+  dominant-baseline: central;
+  font: 650 14px var(--numbers);
+  fill: currentColor;
+}
+[data-lab="dijkstra"] .dijkstra-road text {
+  paint-order: stroke;
+  stroke: var(--lab-bg);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+[data-lab="dijkstra"] .dijkstra-node circle {
+  fill: var(--lab-bg);
+  stroke: var(--key);
+  stroke-width: 1.6;
+}
+[data-lab="dijkstra"] .dijkstra-node text { fill: var(--key); font-size: 15px; }
+[data-lab="dijkstra"] .dijkstra-fixed circle { fill: var(--key); }
+[data-lab="dijkstra"] .dijkstra-fixed text { fill: var(--lab-bg); }
+[data-lab="dijkstra"] .dijkstra-current circle { stroke: var(--accent); stroke-width: 3; }
+[data-lab="dijkstra"] .dijkstra-current.dijkstra-fixed circle { fill: var(--accent); }
+[data-lab="dijkstra"] .dijkstra-panel { display: grid; gap: 7px; }
+[data-lab="dijkstra"] .dijkstra-heading { display: flex; justify-content: space-between; font-weight: 650; }
+[data-lab="dijkstra"] .dijkstra-heading span { color: var(--soft); font-size: 13px; font-weight: 450; }
+[data-lab="dijkstra"] .dijkstra-dist {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  justify-items: stretch;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--lab-line);
+}
+[data-lab="dijkstra"] .dijkstra-dist div {
+  text-align: center;
+  color: var(--key);
+  border-bottom: 2px solid transparent;
+}
+[data-lab="dijkstra"] .dijkstra-dist .dijkstra-focus {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--heat);
+}
+[data-lab="dijkstra"] .dijkstra-dist span { font-size: 12px; color: var(--soft); }
+[data-lab="dijkstra"] .dijkstra-dist b { display: block; font: 700 19px/1.4 var(--numbers); }
+[data-lab="dijkstra"] .dijkstra-heap {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 32px;
+  flex-wrap: wrap;
+}
+[data-lab="dijkstra"] .dijkstra-heap span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 6px;
+  color: var(--key);
+  font-size: 12px;
+  background: var(--lab-wash);
+}
+[data-lab="dijkstra"] .dijkstra-heap b { font: 600 14px/1.5 var(--numbers); }
+[data-lab="dijkstra"] .dijkstra-heap .dijkstra-old { color: var(--accent); background: var(--heat); }
+[data-lab="dijkstra"] .dijkstra-old b { text-decoration: line-through; }
+[data-lab="dijkstra"] .dijkstra-links { display: flex; gap: 6px; justify-content: flex-end; }
+[data-lab="dijkstra"] .dijkstra-links button {
+  padding: 4px 9px;
+  color: var(--key);
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: transparent;
+}
+[data-lab="dijkstra"] .dijkstra-links button[aria-disabled="true"] { border: 0; text-decoration: none; }
+@container (max-width: 526px) {
+  [data-lab="dijkstra"] .dijkstra-view { grid-template-columns: 1fr; gap: 7px; }
+  [data-lab="dijkstra"] .dijkstra-map svg { max-width: 270px; }
+  [data-lab="dijkstra"] .dijkstra-panel { gap: 4px; }
+}
+@container (max-width: 295px) {
+  [data-lab="dijkstra"] .dijkstra-choice button { min-width: 44px; }
+  [data-lab="dijkstra"] .dijkstra-heap span { padding-inline: 4px; }
+}

@@ -1,0 +1,194 @@
+[data-lab="binary"] .binary-lesson {
+  --key: color-mix(in srgb, var(--lab-blue) 81%, var(--lab-ink));
+  --accent: color-mix(in srgb, var(--lab-hot) 78%, var(--lab-ink));
+  --soft: color-mix(in srgb, var(--lab-muted) 84%, var(--lab-ink));
+  --heat: color-mix(in srgb, var(--lab-hot) 10%, var(--lab-bg));
+  --numbers: ui-monospace, SFMono-Regular, Consolas, monospace;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 3px;
+  color: var(--lab-ink);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  text-align: start;
+  line-height: 1.55;
+  container-type: inline-size;
+}
+[data-lab="binary"] .binary-lesson * { box-sizing: border-box; min-width: 0; }
+[data-lab="binary"] .binary-lesson button {
+  appearance: none;
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  border: 1px solid var(--lab-line);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+  padding: 5px 14px;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+[data-lab="binary"] .binary-lesson button[aria-pressed] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--soft);
+}
+[data-lab="binary"] .binary-lesson button[aria-pressed="true"] {
+  color: var(--key);
+  background: var(--lab-wash);
+  border-block-end: 3px solid;
+  font-weight: 750;
+}
+[data-lab="binary"] .binary-lesson button:focus-visible {
+  outline: 2px solid var(--key);
+  outline-offset: 2px;
+}
+[data-lab="binary"] .binary-choice, [data-lab="binary"] .binary-nav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+[data-lab="binary"] .binary-choice > span, [data-lab="binary"] .binary-progress {
+  color: var(--soft);
+  white-space: nowrap;
+}
+[data-lab="binary"] .binary-progress { margin-inline: auto; font-family: var(--numbers); font-size: 13px; }
+[data-lab="binary"] .binary-nav button:last-child {
+  color: var(--lab-bg);
+  background: var(--key);
+  border-color: var(--key);
+}
+[data-lab="binary"] .binary-lesson button[aria-disabled="true"] {
+  background: transparent;
+  border: 1px dashed var(--lab-line);
+  color: var(--soft);
+  cursor: default;
+  font-weight: 450;
+}
+[data-lab="binary"] .binary-note {
+  padding: 10px 13px;
+  background: var(--lab-wash);
+  border-inline-start: 3px solid var(--key);
+  min-height: 91px;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+[data-lab="binary"] .binary-note b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--key);
+}
+[data-lab="binary"] .binary-lesson [hidden] { display: none !important; }
+@media (hover: hover) {
+  [data-lab="binary"] .binary-lesson button:not([aria-disabled="true"]):hover {
+    border-color: var(--key);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@container (max-width: 410px) {
+  [data-lab="binary"] .binary-lesson button { padding-inline: 8px; }
+  [data-lab="binary"] .binary-note { min-height: 113px; }
+}
+@container (max-width: 300px) {
+  [data-lab="binary"] .binary-lesson button { padding-inline: 5px; }
+  [data-lab="binary"] .binary-choice, [data-lab="binary"] .binary-nav { gap: 5px; }
+  [data-lab="binary"] .binary-progress { font-size: 12px; }
+}
+@media (forced-colors: active) {
+  [data-lab="binary"] .binary-lesson button[aria-pressed="true"] { border: 2px solid ButtonText; }
+}
+
+[data-lab="binary"] .binary-settings, [data-lab="binary"] .binary-read {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+[data-lab="binary"] .binary-query button { font: 650 16px var(--numbers); padding-inline: 10px; }
+[data-lab="binary"] .binary-mode button { padding-inline: 9px; }
+[data-lab="binary"] .binary-read {
+  border-top: 1px solid var(--lab-line);
+  color: var(--key);
+  font-weight: 620;
+  padding: 11px 1px 0;
+}
+[data-lab="binary"] .binary-read b { font: 650 15px var(--numbers); color: var(--accent); }
+[data-lab="binary"] .binary-shelf { margin: 0 6px 5px; }
+[data-lab="binary"] .binary-marks { position: relative; height: 27px; }
+[data-lab="binary"] .binary-marks span {
+  position: absolute;
+  transform: translateX(-50%);
+  transition: none;
+  white-space: nowrap;
+  color: var(--key);
+  font: bold 13px/1.5 var(--numbers);
+}
+[data-lab="binary"] .binary-marks span::after {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 73px;
+  background: currentColor;
+}
+[data-lab="binary"] .binary-marks [data-align="start"] { transform: none; }
+[data-lab="binary"] .binary-marks [data-align="end"] { transform: translateX(-100%); }
+[data-lab="binary"] .binary-marks [data-align="start"]::after { left: 0; }
+[data-lab="binary"] .binary-marks [data-align="end"]::after { left: 100%; }
+[data-lab="binary"] .binary-found .binary-marks span {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.4;
+  font-family: inherit;
+}
+[data-lab="binary"] .binary-found .binary-marks span::after { width: 3px; }
+[data-lab="binary"] .binary-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+[data-lab="binary"] .binary-row > div {
+  display: grid;
+  justify-items: center;
+  grid-template-rows: 23px 44px 25px;
+  align-items: center;
+  font-family: var(--numbers);
+  color: var(--soft);
+}
+[data-lab="binary"] .binary-row small { font-size: 12px; }
+[data-lab="binary"] .binary-row strong {
+  text-align: center;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 42px;
+  width: calc(100% - 6px);
+  border: 1px solid var(--lab-line);
+}
+[data-lab="binary"] .binary-row span { font: 500 12px/1.3 system-ui, sans-serif; white-space: nowrap; }
+[data-lab="binary"] .binary-row [data-side="open"] { color: var(--key); }
+[data-lab="binary"] .binary-row [data-side="open"] strong { background: var(--lab-wash); border-color: var(--key); }
+[data-lab="binary"] .binary-row .binary-mid strong {
+  background: var(--heat);
+  color: var(--accent);
+  border-color: currentColor;
+  box-shadow: inset 0 -3px currentColor;
+  font-weight: 750;
+}
+[data-lab="binary"] .binary-row .binary-mid span { font-weight: 700; color: var(--accent); }
+@container (max-width: 490px) {
+  [data-lab="binary"] .binary-settings > div { flex: 1 0 100%; }
+  [data-lab="binary"] .binary-settings button { flex: 1; padding-inline: 2px; }
+}

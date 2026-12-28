@@ -1,0 +1,203 @@
+[data-lab="lis"] .lis-lesson {
+  --key: color-mix(in srgb, var(--lab-blue) 81%, var(--lab-ink));
+  --accent: color-mix(in srgb, var(--lab-hot) 78%, var(--lab-ink));
+  --soft: color-mix(in srgb, var(--lab-muted) 84%, var(--lab-ink));
+  --heat: color-mix(in srgb, var(--lab-hot) 10%, var(--lab-bg));
+  --numbers: ui-monospace, SFMono-Regular, Consolas, monospace;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 3px;
+  color: var(--lab-ink);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  text-align: start;
+  line-height: 1.55;
+  container-type: inline-size;
+}
+[data-lab="lis"] .lis-lesson * { box-sizing: border-box; min-width: 0; }
+[data-lab="lis"] .lis-lesson button {
+  appearance: none;
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  border: 1px solid var(--lab-line);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+  padding: 5px 14px;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+[data-lab="lis"] .lis-lesson button[aria-pressed] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--soft);
+}
+[data-lab="lis"] .lis-lesson button[aria-pressed="true"] {
+  color: var(--key);
+  background: var(--lab-wash);
+  border-block-end: 3px solid;
+  font-weight: 750;
+}
+[data-lab="lis"] .lis-lesson button:focus-visible {
+  outline: 2px solid var(--key);
+  outline-offset: 2px;
+}
+[data-lab="lis"] .lis-choice, [data-lab="lis"] .lis-nav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+[data-lab="lis"] .lis-choice > span, [data-lab="lis"] .lis-progress {
+  color: var(--soft);
+  white-space: nowrap;
+}
+[data-lab="lis"] .lis-progress { margin-inline: auto; font-family: var(--numbers); font-size: 13px; }
+[data-lab="lis"] .lis-nav button:last-child {
+  color: var(--lab-bg);
+  background: var(--key);
+  border-color: var(--key);
+}
+[data-lab="lis"] .lis-lesson button[aria-disabled="true"] {
+  background: transparent;
+  border: 1px dashed var(--lab-line);
+  color: var(--soft);
+  cursor: default;
+  font-weight: 450;
+}
+[data-lab="lis"] .lis-note {
+  padding: 10px 13px;
+  background: var(--lab-wash);
+  border-inline-start: 3px solid var(--key);
+  min-height: 91px;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+[data-lab="lis"] .lis-note b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--key);
+}
+[data-lab="lis"] .lis-lesson [hidden] { display: none !important; }
+@media (hover: hover) {
+  [data-lab="lis"] .lis-lesson button:not([aria-disabled="true"]):hover {
+    border-color: var(--key);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@container (max-width: 410px) {
+  [data-lab="lis"] .lis-lesson button { padding-inline: 8px; }
+  [data-lab="lis"] .lis-note { min-height: 113px; }
+}
+@container (max-width: 300px) {
+  [data-lab="lis"] .lis-lesson button { padding-inline: 5px; }
+  [data-lab="lis"] .lis-choice, [data-lab="lis"] .lis-nav { gap: 5px; }
+  [data-lab="lis"] .lis-progress { font-size: 12px; }
+}
+@media (forced-colors: active) {
+  [data-lab="lis"] .lis-lesson button[aria-pressed="true"] { border: 2px solid ButtonText; }
+}
+
+[data-lab="lis"] .lis-choice button { flex: 1; padding-inline: 3px; }
+[data-lab="lis"] .lis-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  color: var(--lab-ink);
+  font-weight: 650;
+  margin-bottom: 5px;
+}
+[data-lab="lis"] .lis-caption span { color: var(--soft); font-size: 13px; font-weight: 450; }
+@container (max-width: 215px) {
+  [data-lab="lis"] .lis-choice, [data-lab="lis"] .lis-nav { flex-wrap: wrap; }
+}
+
+[data-lab="lis"] .lis-options {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 5px 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--lab-line);
+}
+[data-lab="lis"] .lis-values {
+  display: flex;
+  gap: 4px;
+  font-family: var(--numbers);
+}
+[data-lab="lis"] .lis-values div { text-align: center; flex: 1; }
+[data-lab="lis"] .lis-values span, [data-lab="lis"] .lis-tails span {
+  font-size: 12px;
+  color: var(--soft);
+  line-height: 1.6;
+}
+[data-lab="lis"] .lis-values b {
+  display: block;
+  line-height: 38px;
+  font-size: 19px;
+  border: 1px solid var(--lab-line);
+}
+[data-lab="lis"] .lis-wait b { color: var(--soft); border-style: dashed; }
+[data-lab="lis"] .lis-on b {
+  background: var(--lab-wash);
+  box-shadow: inset 0 -3px currentColor;
+  color: var(--key);
+  border-color: currentColor;
+}
+[data-lab="lis"] .lis-current b {
+  color: var(--accent);
+  background: var(--heat);
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+[data-lab="lis"] .lis-tails {
+  display: flex;
+  min-height: 60px;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+[data-lab="lis"] .lis-tails button[aria-pressed] {
+  padding: 3px 0;
+  flex: 1;
+  height: 60px;
+  color: var(--lab-ink);
+  border: 1px solid var(--lab-line);
+}
+[data-lab="lis"] .lis-tails button[aria-pressed="true"] {
+  background: var(--key);
+  color: var(--lab-bg);
+}
+[data-lab="lis"] .lis-tails button[aria-pressed="true"] span { color: inherit; }
+[data-lab="lis"] .lis-tails b { display: block; font: 700 19px/1.4 var(--numbers); }
+[data-lab="lis"] .lis-proof {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--key);
+  min-height: 28px;
+}
+[data-lab="lis"] .lis-proof b { font: 650 clamp(14px, 3cqi, 17px)/1.4 var(--numbers); }
+@container (max-width: 525px) {
+  [data-lab="lis"] .lis-options { grid-template-columns: 1fr; }
+}
+@container (max-width: 270px) {
+  [data-lab="lis"] .lis-samples { gap: 3px; }
+  [data-lab="lis"] .lis-samples button { font-size: 13px; }
+  [data-lab="lis"] .lis-proof b { letter-spacing: -0.3px; }
+}
+@container (max-width: 239px) {
+  [data-lab="lis"] .lis-tails { flex-wrap: wrap; }
+  [data-lab="lis"] .lis-proof { flex-wrap: wrap; }
+}

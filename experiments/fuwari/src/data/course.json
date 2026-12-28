@@ -1,0 +1,274 @@
+[
+  {
+    "key": "start",
+    "name": "编程起步",
+    "ids": [
+      "read-loop",
+      "condition",
+      "loops",
+      "arrays",
+      "vector-cpp",
+      "functions",
+      "records",
+      "io-lines",
+      "split",
+      "bounds",
+      "integer",
+      "simulate"
+    ]
+  },
+  {
+    "key": "basic",
+    "name": "基础算法",
+    "ids": [
+      "enumerate",
+      "simple-sort",
+      "sorting",
+      "binary",
+      "answer-search",
+      "prefix",
+      "count-sort",
+      "prefix-grid",
+      "difference",
+      "diff-grid",
+      "pointers",
+      "compress",
+      "greedy",
+      "note-33",
+      "stress",
+      "note-1"
+    ]
+  },
+  {
+    "key": "repr",
+    "name": "进制与运算",
+    "ids": [
+      "numeral",
+      "long-add",
+      "long-mul",
+      "long-div",
+      "bits",
+      "xor-rules"
+    ]
+  },
+  {
+    "key": "search",
+    "name": "搜索与分治",
+    "ids": [
+      "recursion",
+      "backtrack",
+      "prune",
+      "containers",
+      "edges",
+      "graph",
+      "maze",
+      "multi-bfs",
+      "bidir",
+      "iterative-depth",
+      "merge-sort",
+      "mitm",
+      "ternary",
+      "doubling"
+    ]
+  },
+  {
+    "key": "dp",
+    "name": "动态规划",
+    "ids": [
+      "dp",
+      "grid-dp",
+      "memo",
+      "lcs",
+      "lis",
+      "knapsack",
+      "unbounded",
+      "bounded",
+      "count-dp",
+      "stones",
+      "mask",
+      "dancing-subsets",
+      "digits",
+      "digit-dp",
+      "profile"
+    ]
+  },
+  {
+    "key": "struct",
+    "name": "数据结构",
+    "ids": [
+      "links",
+      "trees",
+      "bst",
+      "heap",
+      "dict",
+      "dsu",
+      "rollback",
+      "mono-stack",
+      "deque",
+      "cartesian",
+      "treap"
+    ]
+  },
+  {
+    "key": "range",
+    "name": "区间查询",
+    "ids": [
+      "sparse",
+      "bit-tree",
+      "ds-4",
+      "blocks",
+      "segtree",
+      "lazy",
+      "persistent-tree",
+      "events-sort",
+      "mo"
+    ]
+  },
+  {
+    "key": "graph",
+    "name": "图论基础",
+    "ids": [
+      "topology",
+      "dag-dp",
+      "bfs01",
+      "dijkstra",
+      "astar",
+      "kth-path",
+      "bellman",
+      "constraints",
+      "floyd",
+      "kruskal",
+      "prim"
+    ]
+  },
+  {
+    "key": "network",
+    "name": "图论进阶",
+    "ids": [
+      "bipartite",
+      "matching",
+      "scc",
+      "two-sat",
+      "bridges",
+      "cuts",
+      "euler",
+      "flow",
+      "mincut",
+      "mincost"
+    ]
+  },
+  {
+    "key": "tree",
+    "name": "树上算法",
+    "ids": [
+      "diameter",
+      "lca",
+      "euler-order",
+      "tree-diff",
+      "tree-dp",
+      "algo-24",
+      "tree-knapsack",
+      "tree-cover",
+      "reroot",
+      "hld",
+      "centroid",
+      "virtual-tree",
+      "small-to-large"
+    ]
+  },
+  {
+    "key": "str",
+    "name": "字符串",
+    "ids": [
+      "strings",
+      "trie",
+      "kmp",
+      "period",
+      "z-function",
+      "rotation",
+      "aho",
+      "manacher",
+      "suffix-array",
+      "suffix-automaton",
+      "pal-tree"
+    ]
+  },
+  {
+    "key": "math",
+    "name": "竞赛数学",
+    "ids": [
+      "mod",
+      "gcd",
+      "divisors",
+      "sieve",
+      "power",
+      "divide-mod",
+      "quotients",
+      "mobius",
+      "mobius-blocks",
+      "xor",
+      "gauss"
+    ]
+  },
+  {
+    "key": "comb",
+    "name": "组合与博弈",
+    "ids": [
+      "pascal",
+      "permutation",
+      "stars-bars",
+      "catalan",
+      "pigeon",
+      "inclusion",
+      "burnside",
+      "nim",
+      "sg",
+      "expectation",
+      "prob-dp"
+    ]
+  },
+  {
+    "key": "geo",
+    "name": "计算几何",
+    "ids": [
+      "vector",
+      "cross",
+      "intersection",
+      "polygon",
+      "point-in",
+      "polar",
+      "hull",
+      "calipers",
+      "closest",
+      "circle",
+      "sweep"
+    ]
+  },
+  {
+    "key": "advanced",
+    "name": "进阶技巧",
+    "ids": [
+      "transfer",
+      "matrix",
+      "sos-dp",
+      "queue-opt",
+      "hull-dp",
+      "cdq",
+      "range-kth",
+      "huffman"
+    ]
+  },
+  {
+    "key": "play",
+    "name": "综合题解",
+    "ids": [
+      "algo-36",
+      "algo-23",
+      "algo-15",
+      "algo-32",
+      "algo-29",
+      "algo-22",
+      "tour"
+    ]
+  }
+]

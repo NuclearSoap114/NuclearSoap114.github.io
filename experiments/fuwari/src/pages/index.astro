@@ -1,7 +1,26 @@
 ---
-import '../styles/notebook-home.css';
-import '../styles/folio-home.css';
-import HomeFeed from '../components/HomeFeed.astro';
-import MainGridLayout from '../layouts/MainGridLayout.astro';
+import MainGridLayout from '../layouts/MainGridLayout.astro'
+import BookAtlas from '../components/BookAtlas.astro'
+import {profileConfig} from '../config'
+import {getNotes} from '../utils/notes'
+import {atlas} from '../utils/atlas'
+import '../styles/atlas-home.css'
+const notes=await getNotes()
+const {ordered}=atlas(notes)
 ---
-<MainGridLayout><home-notebook class="notebook-home"><HomeFeed /></home-notebook></MainGridLayout>
+<MainGridLayout>
+ <home-notebook class="notebook-home atlas-home">
+  <div class="home-feed">
+   <header class="home-intro">
+    <div class="home-title">
+     <h1>{profileConfig.name.split(/(?=[A-Z])/).map(word => <b>{word}</b>)}<span aria-hidden="true"></span></h1>
+     <div class="byline">
+      <a href="/about/" aria-label="关于我"><img src={profileConfig.avatar} width="30" height="30" alt={profileConfig.name} /></a>
+      <p class="signature">{profileConfig.bio}</p>
+     </div>
+    </div>
+   </header>
+   <BookAtlas lessons={ordered} home />
+  </div>
+ </home-notebook>
+</MainGridLayout>

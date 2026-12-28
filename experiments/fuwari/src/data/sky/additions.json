@@ -1,0 +1,1439 @@
+[
+  {
+    "id": "read-loop",
+    "label": "第一道题",
+    "hook": "四次得分，输入却有五个数。哪一个不用加？",
+    "aliases": "C++17 cin cout for 循环 标准输入输出 编译",
+    "needs": {},
+    "slug": "course/read-loop"
+  },
+  {
+    "id": "bounds",
+    "label": "复杂度",
+    "hook": "二十万个读数两两做差，要算多少次？",
+    "aliases": "complexity Big O 时间复杂度 空间复杂度 整数溢出",
+    "needs": {
+      "read-loop": "按读入次数数清循环执行了几次，再选装得下结果的整数类型。"
+    },
+    "slug": "course/bounds"
+  },
+  {
+    "id": "enumerate",
+    "label": "枚举",
+    "hook": "14 颗糖分成三包，为什么第三包不用试？",
+    "aliases": "enumeration brute force 暴力枚举 约束剪枝",
+    "needs": {
+      "bounds": "计算三层循环要试多少次，才能看出少枚举一层省了多少工作。"
+    },
+    "slug": "course/enumerate"
+  },
+  {
+    "id": "simulate",
+    "label": "模拟",
+    "hook": "刚收到的卡，能在同一声铃里再传一次吗？",
+    "aliases": "simulation 数组 同步更新 双缓冲",
+    "needs": {
+      "vector-cpp": "用两份同样长的数组分别存本轮和下一轮的状态。"
+    },
+    "slug": "course/simulate"
+  },
+  {
+    "id": "sorting",
+    "label": "排序",
+    "hook": "做对的题数和用时都相同，3 号和 4 号谁排在前面？",
+    "aliases": "sorting std::sort comparator 严格弱序 稳定排序",
+    "needs": {
+      "records": "把分数和原编号装进一条记录，排序时不能丢掉二者的对应。"
+    },
+    "slug": "course/sorting"
+  },
+  {
+    "id": "binary",
+    "label": "二分查找",
+    "hook": "中间已经找到一个 3，为什么还得往左查？",
+    "aliases": "binary search lower_bound upper_bound 有序数组",
+    "needs": {
+      "bounds": "比较逐个查和每次将范围减半的工作量，还要算上所有询问。",
+      "vector-cpp": "用数组下标记录查找区间，尾后位置可以当边界，不能取值。"
+    },
+    "slug": "course/binary"
+  },
+  {
+    "id": "answer-search",
+    "label": "二分答案",
+    "hook": "海报总数从 4 跳到 6，要取 5 张得等到什么时候？",
+    "aliases": "binary search on answer 单调性 可行性判定",
+    "needs": {
+      "binary": "把有序数组的分界改成第一个能交货的时间，沿用同样的两种边界更新。",
+      "functions": "把试一个时间能否印够的计算写成一个返回真假的函数。"
+    },
+    "slug": "course/answer-search"
+  },
+  {
+    "id": "difference",
+    "label": "差分",
+    "hook": "两次增减都改到第 4 格，怎样留到最后一起算？",
+    "aliases": "difference array 区间修改 区间加法 一维差分",
+    "needs": {
+      "prefix": "对差分数组求一次前缀和，才能还原每个位置的总增量。"
+    },
+    "slug": "course/difference"
+  },
+  {
+    "id": "pointers",
+    "label": "双指针",
+    "hook": "流量刚用完，下一集却已经缓存，还能接着算吗？",
+    "aliases": "two pointers sliding window 尺取法 同向双指针",
+    "needs": {
+      "enumerate": "从枚举连续段的两个端点出发，证明删掉的左端以后也不用再试。",
+      "vector-cpp": "右端纳入一个数，左端就可能要扣掉旧值。窗口两端各指向一个单独的下标。"
+    },
+    "slug": "course/pointers"
+  },
+  {
+    "id": "compress",
+    "label": "离散化",
+    "hook": "第一次停在 40，为什么地点编号却是 2？",
+    "aliases": "coordinate compression rank 离散化 去重 编号",
+    "needs": {
+      "sorting": "将坐标副本排好序，让重复坐标相邻，同时保留原记录的时间顺序。",
+      "binary": "在去重的坐标表中查第一个不小于原值的位置，得到连续下标。"
+    },
+    "slug": "course/compress"
+  },
+  {
+    "id": "greedy",
+    "label": "贪心",
+    "hook": "先做最短的订单要花 33，交换后两份为什么能省 4？",
+    "aliases": "greedy exchange argument 邻项交换 加权完工时间",
+    "needs": {
+      "sorting": "把交换得到的先后条件写成严格比较函数，按它排好所有订单。"
+    },
+    "slug": "course/greedy"
+  },
+  {
+    "id": "containers",
+    "label": "栈与队列",
+    "hook": "先印 7 和 4，把 4 拿回来重排，下一份为什么轮到 9？",
+    "aliases": "stack queue FIFO LIFO 先进先出 后进先出",
+    "needs": {
+      "functions": "复制文件编号和引用队首元素有区别。弹出队首以后，手里的引用就失效了。"
+    },
+    "slug": "course/containers"
+  },
+  {
+    "id": "heap",
+    "label": "优先队列",
+    "hook": "每报一个新成绩就找第三高，为什么把前三名里最低的分数放在堆顶？",
+    "aliases": "binary heap priority_queue top k 二叉堆 小根堆 大根堆",
+    "needs": {
+      "containers": "从普通队列先取谁，过渡到让优先队列按分数取出元素。",
+      "vector-cpp": "优先队列有一层用来存元素的容器。例子里这一层是动态数组。"
+    },
+    "slug": "course/heap"
+  },
+  {
+    "id": "dict",
+    "label": "集合与映射",
+    "hook": "仓库里有两根 5，怎样让第一张订单只拿走其中一根？",
+    "aliases": "set map multiset lower_bound upper_bound 有序映射 关联式容器",
+    "needs": {
+      "binary": "用第一个不小于门槛的位置，找到最短的合格木条。"
+    },
+    "slug": "course/dict"
+  },
+  {
+    "id": "dsu",
+    "label": "并查集",
+    "hook": "两座岛之间添一座桥，为什么一下能连通四对岛？",
+    "aliases": "DSU disjoint set union union find 路径压缩 按大小合并",
+    "needs": {
+      "recursion": "沿父亲找到根，返回时把路径上的点直接接到根。",
+      "vector-cpp": "每个岛的上级和所在集合的大小都要按编号查询和改写。"
+    },
+    "slug": "course/dsu"
+  },
+  {
+    "id": "deque",
+    "label": "单调队列",
+    "hook": "最近三天最低价连续出现两次，报最早日期时能删掉哪天？",
+    "aliases": "monotonic queue deque sliding window 滑动窗口 双端队列",
+    "needs": {
+      "mono-stack": "先从队首删掉过期项，再从队尾淘汰更贵的报价。两端各有自己的出队条件。",
+      "records": "把日期和报价放在一起。队首按日期查过期，队尾按报价筛掉更贵的候选。"
+    },
+    "slug": "course/deque"
+  },
+  {
+    "id": "sparse",
+    "label": "ST 表",
+    "hook": "每连续四天只存最高和最低，怎么查出六天的极差？",
+    "aliases": "Sparse Table RMQ 静态区间查询 区间极差 幂等",
+    "needs": {
+      "bits": "用左移表示长度翻倍，按二进制位数定位查询所在的层。",
+      "records": "用一条记录存区间的统计量，再把相邻两段合起来。"
+    },
+    "slug": "course/sparse"
+  },
+  {
+    "id": "segtree",
+    "label": "线段树",
+    "hook": "同一个 9 落在两段的重叠处，怎么保证只统计一次？",
+    "aliases": "segment tree 单点修改 区间查询 最值计数",
+    "needs": {
+      "recursion": "把区间拆成左右两段，分别处理后再合并最大值和次数。",
+      "records": "一个节点既要保存最大值，也要记住它出现了几次。修改时两个数一起换。"
+    },
+    "slug": "course/segtree"
+  },
+  {
+    "id": "lazy",
+    "label": "懒标记",
+    "hook": "四个账户各加 3，根上已经记了 19，左孩子为什么还写着 2？",
+    "aliases": "lazy propagation lazy tag 线段树 区间更新 区间加 区间和 懒惰标记",
+    "needs": {
+      "segtree": "找到整段覆盖后停下来的结点，把尚未传给孩子的增量记在这里。"
+    },
+    "slug": "course/lazy"
+  },
+  {
+    "id": "blocks",
+    "label": "分块",
+    "hook": "整块可以排序，为什么查两头时还得按原次序数？",
+    "aliases": "sqrt decomposition 根号分治 区间统计 块内排序",
+    "needs": {
+      "sorting": "给每块保留排好序的副本，修改后只重排受影响的一块。",
+      "binary": "在排好序的块里找第一个达到门槛的数，直接算出合格数量。"
+    },
+    "slug": "course/blocks"
+  },
+  {
+    "id": "persistent-tree",
+    "label": "可持久化线段树",
+    "hook": "只复制一条路径，怎么同时查到前 1 项和前 6 项的计数？",
+    "aliases": "persistent segment tree 主席树 权值线段树 区间第k小 区间第 K 小",
+    "needs": {
+      "segtree": "把线段树的区间改成数值范围，每次插入只复制从根到叶子的一条路径。",
+      "compress": "先按大小给数字编号，让相等的数共用一片叶子。"
+    },
+    "slug": "course/persistent-tree"
+  },
+  {
+    "id": "hld",
+    "label": "树链剖分",
+    "hook": "从 8 走到 7，为什么先跳链顶更深的 7 这一侧？",
+    "aliases": "heavy light decomposition HLD 重链剖分 轻重链剖分 树上路径和",
+    "needs": {
+      "graph": "按遍历顺序找到每个点的父亲，倒过来统计子树大小。",
+      "bit-tree": "每条重链连续编号后，用树状数组查询链上一段的点权和。",
+      "trees": "先认清孩子、子树和深度，才能在每个点选出要往下接的重儿子。"
+    },
+    "slug": "course/hld"
+  },
+  {
+    "id": "edges",
+    "label": "图的存储",
+    "hook": "邻接表里写着 1、1、2、2、3，为什么只有三个不同的邻居，度却是五？",
+    "aliases": "adjacency list 邻接表 邻接矩阵 边表 自环 重边 入度 出度",
+    "needs": {
+      "records": "邻接表中每项可以是一个编号，也可以把去向和路费存成一对。先约定两项的次序。"
+    },
+    "slug": "course/edges"
+  },
+  {
+    "id": "bfs01",
+    "label": "0-1 BFS",
+    "hook": "直达花一元，转车两趟却免费。第一次排进队的票价还能改吗？",
+    "aliases": "0-1 BFS 01BFS 双端队列 零一最短路",
+    "needs": {
+      "graph": "先看普通 BFS 如何按边数分层，再把层数换成总票价。"
+    },
+    "slug": "course/bfs01"
+  },
+  {
+    "id": "dijkstra",
+    "label": "Dijkstra",
+    "hook": "同一个路口在堆里有 12 和 7 两个距离，哪次出堆才需要看它的出边？",
+    "aliases": "Dijkstra 非负边权 单源最短路 优先队列 松弛",
+    "needs": {
+      "graph": "沿邻接表从起点向外扩展，区分已发现和已经确定距离的点。",
+      "heap": "用小根堆反复取出距离最小的记录，并识别过期记录。"
+    },
+    "slug": "course/dijkstra"
+  },
+  {
+    "id": "bellman",
+    "label": "负边与负环",
+    "hook": "绕一圈能省两元。只多算一轮，怎么知道费用能一直降下去？",
+    "aliases": "Bellman-Ford 单源最短路 负权边 负环判定",
+    "needs": {
+      "dijkstra": "看清确定最短距离时哪一步用到了边权非负，也就知道负边会打断哪一步。"
+    },
+    "slug": "course/bellman"
+  },
+  {
+    "id": "kruskal",
+    "label": "最小生成树",
+    "hook": "四栋楼之间最便宜的三条线刚好围成一圈，该换掉哪一条？",
+    "aliases": "Kruskal MST minimum spanning tree 最小生成树 换边法",
+    "needs": {
+      "sorting": "先让便宜的边排在前面，才能用换边证明每一步的选择。",
+      "dsu": "用并查集判断一条线的两端是否已经互通。"
+    },
+    "slug": "course/kruskal"
+  },
+  {
+    "id": "bipartite",
+    "label": "二分图染色",
+    "hook": "五场比赛分上午和下午，为什么排完前两场还得另找一个起点？",
+    "aliases": "bipartite graph 二分图判定 二染色 奇环",
+    "needs": {
+      "graph": "按连通块做 BFS，沿着边交替安排两个时段。"
+    },
+    "slug": "course/bipartite"
+  },
+  {
+    "id": "matching",
+    "label": "最大匹配",
+    "hook": "丙只会用已被占的 1 号机，怎样连换两个人，让三台机器都开工？",
+    "aliases": "Kuhn algorithm 增广路 二分图最大基数匹配 匈牙利算法",
+    "needs": {
+      "bipartite": "把人和机器分成两侧，沿未配对的边和已配对的边交替前进。"
+    },
+    "slug": "course/matching"
+  },
+  {
+    "id": "scc",
+    "label": "强连通分量",
+    "hook": "两个人都等对方先发消息。把互通的人缩成一点，至少要直接通知几人？",
+    "aliases": "SCC Kosaraju strongly connected components 缩点 有向图",
+    "needs": {
+      "topology": "在缩点后的有向无环图中找入度为零的分量。"
+    },
+    "slug": "course/scc"
+  },
+  {
+    "id": "bridges",
+    "label": "桥与重边",
+    "hook": "两条路都通往父亲，为什么只能跳过来时那一条？",
+    "aliases": "bridges 割边 重边 平行边 low-link Tarjan",
+    "needs": {
+      "graph": "从 DFS 搜索树的孩子返回时，汇总整棵子树能绕回的位置。"
+    },
+    "slug": "course/bridges"
+  },
+  {
+    "id": "euler",
+    "label": "欧拉路",
+    "hook": "第一步就走进死胡同，把这一步放到最后能走完所有路吗？",
+    "aliases": "Euler trail Hierholzer 欧拉图 欧拉回路 一笔画",
+    "needs": {
+      "graph": "沿边深入再回退，改用边号记录哪些路已经走过。"
+    },
+    "slug": "course/euler"
+  },
+  {
+    "id": "lca",
+    "label": "倍增 LCA",
+    "hook": "两点往上跳四步都到根，为什么还得退回来试两步？",
+    "aliases": "binary lifting LCA lowest common ancestor 树上倍增 树上距离",
+    "needs": {
+      "trees": "把根、深度和父亲对上号，才能统一地表示向上一步。",
+      "graph": "从根开始遍历，给每个点记下深度和父亲。",
+      "doubling": "把向上跳一条边的操作拼成两倍长的跳跃。"
+    },
+    "slug": "course/lca"
+  },
+  {
+    "id": "recursion",
+    "label": "递归",
+    "hook": "数 4050 里的零，算完 40 以后该回到哪一层？",
+    "aliases": "recursion call stack 函数调用 调用栈 递归出口",
+    "needs": {
+      "functions": "分清每一层实际接收的参数，以及这一层需要返回什么。"
+    },
+    "slug": "course/recursion"
+  },
+  {
+    "id": "merge-sort",
+    "label": "归并排序",
+    "hook": "左半已经排过序，为什么右边一个 1 还能一次数出两对逆序？",
+    "aliases": "merge sort inversion count 归并 分治 逆序对",
+    "needs": {
+      "recursion": "让左右区间各自返回内部逆序对数，再合并两段。",
+      "sorting": "相等时先取左段首项，保留原相对顺序，也避免多算逆序对。"
+    },
+    "slug": "course/merge-sort"
+  },
+  {
+    "id": "backtrack",
+    "label": "回溯",
+    "hook": "写完 1 2 3，退几层才能接着写 1 3 2？",
+    "aliases": "DFS backtracking permutation 递归搜索 全排列 字典序",
+    "needs": {
+      "recursion": "每层调用保留自己的循环位置，共用的占用标记则要在返回后恢复。",
+      "vector-cpp": "一排格子存各位置的牌号，另一排按牌号记下这张牌有没有用过。"
+    },
+    "slug": "course/backtrack"
+  },
+  {
+    "id": "prune",
+    "label": "搜索剪枝",
+    "hook": "已经装出 11 千克，剩下三件合计只有 10，还要试完八种选法吗？",
+    "aliases": "pruning branch and bound 最优性剪枝 可行性剪枝",
+    "needs": {
+      "backtrack": "把每件包裹拿或不拿看成两条分支，判断何时能跳过其下的所有选择。",
+      "sorting": "先试较重的包裹，有时能早些提高已知最优值，让更多分支因上界不足被跳过。"
+    },
+    "slug": "course/prune"
+  },
+  {
+    "id": "mitm",
+    "label": "折半搜索",
+    "hook": "多了一张 0，为什么选法会从两种变成四种？",
+    "aliases": "meet in the middle MITM 折半枚举 子集和",
+    "needs": {
+      "backtrack": "递归决定每张卡选不选，在两侧分别枚举位置集合。",
+      "binary": "用相等段的两个分界，数清另一半的目标和有多少种选法。",
+      "sorting": "一半的和要先排好序，另一半才可以拿着目标值来二分。"
+    },
+    "slug": "course/mitm"
+  },
+  {
+    "id": "multi-bfs",
+    "label": "多源 BFS",
+    "hook": "从第一家店走要 4 分钟，怎样一次算出到最近的店只用 2 分钟？",
+    "aliases": "multi-source BFS 多源最短路 多起点广搜",
+    "needs": {
+      "graph": "把 BFS 的第零层换成所有店址，再按第一次到达的层数确定距离。"
+    },
+    "slug": "course/multi-bfs"
+  },
+  {
+    "id": "bidir",
+    "label": "双向 BFS",
+    "hook": "两边先在 3 号站碰头，为什么会漏掉一条更短的路？",
+    "aliases": "bidirectional BFS 双向广搜 层序扩展",
+    "needs": {
+      "graph": "在两端各维护一份完整的 BFS 分层，才能由已搜半径推出最短路下界。"
+    },
+    "slug": "course/bidir"
+  },
+  {
+    "id": "iterative-depth",
+    "label": "迭代加深",
+    "hook": "同样走到 3 号房，刚才无路可走，这次为什么能到 4？",
+    "aliases": "iterative deepening DFS IDDFS 限深搜索",
+    "needs": {
+      "backtrack": "进入房间时标记当前路线，返回时撤掉，让别的路线还能走到这里。",
+      "graph": "利用有向图的邻接表沿门搜索，按走过的边数限制深度。"
+    },
+    "slug": "course/iterative-depth"
+  },
+  {
+    "id": "astar",
+    "label": "A* 搜索",
+    "hook": "经过 2 号点已经找到 11 元的路线，为什么还得重开它才能省 3 元？",
+    "aliases": "A* A-star heuristic search 可采纳 一致性 启发式搜索 重开节点",
+    "needs": {
+      "dijkstra": "用堆保存候选路径、跳过过期记录，再判断加入估价后能否永久确定距离。"
+    },
+    "slug": "course/astar"
+  },
+  {
+    "id": "doubling",
+    "label": "倍增",
+    "hook": "走 13 步只查三行表，第二次该查哪一列？",
+    "aliases": "binary lifting doubling 函数图 倍增跳转",
+    "needs": {
+      "bits": "检查步数的每一位，把总步数拆成若干个 2 的幂。",
+      "vector-cpp": "每个起点都要记录跳一次、两次和四次能到哪个位置。"
+    },
+    "slug": "course/doubling"
+  },
+  {
+    "id": "ternary",
+    "label": "离散三分",
+    "hook": "第 3 挡和第 7 挡都是 7 分，什么时候能把两侧都删掉？",
+    "aliases": "ternary search 三分法 离散单峰 峰值",
+    "needs": {
+      "binary": "先看如何保留含答案的区间，再用两个取样点处理只在峰顶持平的分数。"
+    },
+    "slug": "course/ternary"
+  },
+  {
+    "id": "memo",
+    "label": "记忆化搜索",
+    "hook": "同样剩两格，为什么开头拼成 1、2 和拼成 2、1，答案会差一种？",
+    "aliases": "memoization memoized search 自顶向下 动态规划 记搜",
+    "needs": {
+      "recursion": "先写出枚举下一根木条的递归，再把重复的调用合并。",
+      "dp": "选出决定后续拼法的条件，作为记忆表的两个下标。"
+    },
+    "slug": "course/memo"
+  },
+  {
+    "id": "lis",
+    "label": "最长上升子序列",
+    "hook": "长度都是 3，为什么要把末尾的 8 换成 6？",
+    "aliases": "LIS longest increasing subsequence 最长严格递增子序列 最长单调子序列",
+    "needs": {
+      "dp": "先按最后一个位置设状态，再改成记录每个长度的最小末尾。",
+      "binary": "找出第一个不小于当前数字的末尾，定位唯一需要更新的长度。"
+    },
+    "slug": "course/lis"
+  },
+  {
+    "id": "dag-dp",
+    "label": "DAG 上的 DP",
+    "hook": "先算 2 号站再算 4 号站，为什么会少拿 3 分？",
+    "aliases": "DAG DP directed acyclic graph 拓扑序 最长路 有向无环图",
+    "needs": {
+      "topology": "等一座车站所有入边都处理完，再把积分传到下一站。",
+      "dp": "从不同路线到达同一站时，只保留最高分。"
+    },
+    "slug": "course/dag-dp"
+  },
+  {
+    "id": "digit-dp",
+    "label": "数位 DP",
+    "hook": "007 开头的两个零可以忽略，100 末尾的两个零为什么不行？",
+    "aliases": "digit DP 数位动态规划 前导零 上界限制 tight",
+    "needs": {
+      "memo": "把允许填写相同后缀的前缀合并到一格，避免重复搜索。",
+      "digits": "沿用前缀计数相减和前导零的区分，改为逐位检查相邻约束。",
+      "records": "把当前这次询问的数字和缓存放在同一个对象里，防止上一次的结果混进来。"
+    },
+    "slug": "course/digit-dp"
+  },
+  {
+    "id": "count-dp",
+    "label": "最优方案计数",
+    "hook": "第 4 格从两个方向过来都能得 5 分，一共能算几条路线？",
+    "aliases": "counting DP 计数 DP 最优解个数 最优方案数",
+    "needs": {
+      "dp": "先按最后一跳从哪里来求最高分，再把同分路线的条数一起保留。"
+    },
+    "slug": "course/count-dp"
+  },
+  {
+    "id": "reroot",
+    "label": "换根 DP",
+    "hook": "集合点从 2 号村搬到 3 号村，为什么所有人的总路程没变？",
+    "aliases": "rerooting DP all roots 树形动态规划 二次扫描 树上距离和",
+    "needs": {
+      "tree-dp": "用固定根的父子关系倒序汇总子树人数，再正序把答案传给孩子。"
+    },
+    "slug": "course/reroot"
+  },
+  {
+    "id": "prob-dp",
+    "label": "概率 DP",
+    "hook": "投三次球，算连续两次命中的概率时，哪种结果被加了两遍？",
+    "aliases": "probability DP probabilistic dynamic programming 概率动态规划 连续命中",
+    "needs": {
+      "dp": "只记上一球有没有投进，才能把还未获奖的情况分成互不重叠的两组。"
+    },
+    "slug": "course/prob-dp"
+  },
+  {
+    "id": "queue-opt",
+    "label": "单调队列优化",
+    "hook": "每次只能跳两格或三格，第 5 格的分数什么时候才能拿来转移？",
+    "aliases": "monotonic queue DP 滑动窗口优化 单调队列优化动态规划",
+    "needs": {
+      "dp": "固定最后一个落点，写出枚举上一跳起点的递推式。",
+      "deque": "用队首维护窗口最大值，分别淘汰过期和被新分数超过的下标。"
+    },
+    "slug": "course/queue-opt"
+  },
+  {
+    "id": "hull-dp",
+    "label": "斜率优化",
+    "hook": "每箱按总重的平方收费，怎样看出哪个分界点以后都不会更省？",
+    "aliases": "convex hull trick CHT 斜率优化 凸包优化 单调队列",
+    "needs": {
+      "prefix": "用两项前缀和的差表示最后一箱的总重量。",
+      "queue-opt": "沿用淘汰无用候选的思路，这次要比较不同分界点对应直线的交点。"
+    },
+    "slug": "course/hull-dp"
+  },
+  {
+    "id": "sos-dp",
+    "label": "子集和变换",
+    "hook": "把 001 和 010 的工单数加起来，哪张工单会重复出现？",
+    "aliases": "SOS DP sum over subsets 子集和 DP 高维前缀和 子集和变换 zeta transform",
+    "needs": {
+      "mask": "用二进制位表示工具集合，按位检查并清掉一种工具。",
+      "prefix": "把每个工具当作一个维度，逐维累加允许的需求。"
+    },
+    "slug": "course/sos-dp"
+  },
+  {
+    "id": "profile",
+    "label": "轮廓线 DP",
+    "hook": "第一行铺满以后，第二行还要补几块砖，靠什么判断？",
+    "aliases": "profile DP broken profile domino tiling 轮廓线动态规划 逐格状压 骨牌铺砖",
+    "needs": {
+      "mask": "用一个整数记录扫描线上接下来几格是否已经被砖占住。",
+      "count-dp": "按第一块尚未覆盖的格子划分铺法，汇总到相同状态时避免重复计数。"
+    },
+    "slug": "course/profile"
+  },
+  {
+    "id": "strings",
+    "label": "朴素匹配",
+    "hook": "鼓点 tototo 里藏着几次 toto？听完四个音再找，会漏掉哪个起点？",
+    "aliases": "string naive pattern matching 暴力匹配 子串 子序列 前缀 后缀",
+    "needs": {
+      "io-lines": "读入时要分清单词和整行。这里两串都不含空白，按单词读就够。",
+      "vector-cpp": "匹配的位置有几个事先不知道，每命中一次就往答案末尾添一个下标。"
+    },
+    "slug": "course/strings"
+  },
+  {
+    "id": "trie",
+    "label": "字典树",
+    "hook": "三张标签以 pea 开头，为什么只有两张恰好写着这个词？",
+    "aliases": "Trie prefix tree 前缀树 整词查询",
+    "needs": {
+      "strings": "把从开头连续读到的字符视为前缀，让相同前缀共用一个节点。",
+      "records": "每个节点要同时保存儿子编号和结束标记，沿边走时才知道单词在哪里结束。"
+    },
+    "slug": "course/trie"
+  },
+  {
+    "id": "kmp",
+    "label": "KMP",
+    "hook": "已经匹配了 ababa，第六个字母却不同。前五次比较里能留下几次？",
+    "aliases": "KMP Knuth Morris Pratt prefix function border 失配指针 模式匹配",
+    "needs": {
+      "strings": "先看逐个起点匹配为什么会重复比较相同的字符。",
+      "functions": "读入字符后要反复执行同一段扩展规则。局部函数里直接引用了模式串和前缀表。"
+    },
+    "slug": "course/kmp"
+  },
+  {
+    "id": "period",
+    "label": "字符串周期",
+    "hook": "七格织带挪三格能对齐，能否剪成相同的三格小段？",
+    "aliases": "period border 字符串周期 最小周期 循环节",
+    "needs": {
+      "kmp": "沿前缀函数依次取出所有 border 长度，换算成能对齐的位移。"
+    },
+    "slug": "course/period"
+  },
+  {
+    "id": "z-function",
+    "label": "Z 函数",
+    "hook": "纸条滑到下标 6，已经比过的一个字母还能用，再往后为什么得重比？",
+    "aliases": "Z function exKMP 扩展 KMP 最长公共前缀",
+    "needs": {
+      "strings": "把每个后缀与原串开头对齐，统计连续相同的字符。"
+    },
+    "slug": "course/z-function"
+  },
+  {
+    "id": "aho",
+    "label": "AC 自动机",
+    "hook": "读完 ababa 最后一个字母时，为什么五个搜索框都能加一次？",
+    "aliases": "Aho-Corasick 多模式匹配 字典图 fail 指针",
+    "needs": {
+      "trie": "先把多个模式的共同前缀存成树，给每个模式记下终点。",
+      "kmp": "接不上下一个字符时，沿失配指针改试更短的后缀。",
+      "graph": "按广度优先的次序一层层算，轮到子节点时，较短的后缀已经处理好了。"
+    },
+    "slug": "course/aho"
+  },
+  {
+    "id": "manacher",
+    "label": "回文半径",
+    "hook": "abbaba 中能圈出十处回文。夹在两个 b 之间的中心怎么数？",
+    "aliases": "Manacher 马拉车 回文子串 最长回文串 回文计数",
+    "needs": {
+      "z-function": "先看最右匹配区间内哪些比较能复用，再把位置对应改为镜像。"
+    },
+    "slug": "course/manacher"
+  },
+  {
+    "id": "rotation",
+    "label": "最小表示",
+    "hook": "同一串珠子换个起点，为什么比出一次胜负就能划去三个开头？",
+    "aliases": "minimum string rotation 最小表示法 循环同构 字典序",
+    "needs": {
+      "strings": "逐格比较两种读法，找出第一对不同字符。"
+    },
+    "slug": "course/rotation"
+  },
+  {
+    "id": "suffix-array",
+    "label": "后缀数组",
+    "hook": "找出 cacao 的最长重复片段，为什么只用比较排好序的相邻后缀？",
+    "aliases": "suffix array LCP SA Kasai height 数组 最长公共前缀 最长重复子串",
+    "needs": {
+      "strings": "每个连续片段都能看成某个后缀的前缀。",
+      "sorting": "比较两段的排名对，每一轮重新排出后缀的次序。"
+    },
+    "slug": "course/suffix-array"
+  },
+  {
+    "id": "suffix-automaton",
+    "label": "后缀自动机",
+    "hook": "把 ab 写成 abb，为什么原来分在一起的 b 和 ab 得拆开？",
+    "aliases": "suffix automaton SAM endpos 后缀链接 本质不同子串",
+    "needs": {
+      "trie": "理解从一个节点沿字母边转移时，当前表示的串如何变长。",
+      "kmp": "沿链接从长到短查找仍能接上新字母的后缀。"
+    },
+    "slug": "course/suffix-automaton"
+  },
+  {
+    "id": "pal-tree",
+    "label": "回文树",
+    "hook": "十处回文去重后只剩六种，为什么每写一个字母至多新增一种？",
+    "aliases": "palindromic tree Eertree PAM 回文自动机 不同回文子串",
+    "needs": {
+      "kmp": "沿失配链按长度递减的顺序寻找更短的回文后缀。",
+      "trie": "相同的字符扩展要沿着同一条边走，已有的节点可以直接复用。"
+    },
+    "slug": "course/pal-tree"
+  },
+  {
+    "id": "gcd",
+    "label": "公约数与公倍数",
+    "hook": "两块灯牌每隔 18 秒和 30 秒闪一次，怎样用同一个节拍器控制？",
+    "aliases": "GCD LCM Euclidean algorithm 欧几里得算法 辗转相除法",
+    "needs": {
+      "mod": "用除法余数一次减掉若干个完整周期，保留所有公约数。"
+    },
+    "slug": "course/gcd"
+  },
+  {
+    "id": "mod",
+    "label": "取余运算",
+    "hook": "12 格转盘倒退 33 格，为什么程序算出负 9，指针却落在 3？",
+    "aliases": "modular arithmetic modulo 同余 模算术 模运算 负余数 溢出",
+    "needs": {
+      "bounds": "根据模数估算两个余数的乘积上界，决定乘法使用的整数类型。",
+      "functions": "不同的输入都交给同一个函数，返回落在一圈内的刻度。"
+    },
+    "slug": "course/mod"
+  },
+  {
+    "id": "sieve",
+    "label": "埃氏筛",
+    "hook": "轮到 5 时，为什么能直接从 25 开始划去倍数？",
+    "aliases": "sieve of Eratosthenes 埃拉托斯特尼筛法 筛素数 质数筛",
+    "needs": {
+      "prefix": "把筛表留下的素数按位置累计，查询闭区间时减掉左端以前的数量。"
+    },
+    "slug": "course/sieve"
+  },
+  {
+    "id": "pascal",
+    "label": "杨辉三角",
+    "hook": "五人选两人，为什么先取余再除以 2 得不到正确的名单数？",
+    "aliases": "Pascal triangle binomial coefficient 组合计数 二项式系数",
+    "needs": {
+      "mod": "递推只用加法，每算出一格就取余，控制中间结果的大小。",
+      "vector-cpp": "用一行存放组合数，倒着更新时要保住左边的旧值。"
+    },
+    "slug": "course/pascal"
+  },
+  {
+    "id": "permutation",
+    "label": "重复元素排列",
+    "hook": "把 LEVEL 的字母都贴上编号，每种看得见的排列会多算几次？",
+    "aliases": "permutation multiset 多重集排列 全排列 重复字母 阶乘",
+    "needs": {
+      "pascal": "把相同字母要占的位置逐组挑出来，检查去掉编号后的排列总数。"
+    },
+    "slug": "course/permutation"
+  },
+  {
+    "id": "stars-bars",
+    "label": "隔板法",
+    "hook": "甲至少拿两颗糖，乙可以不拿，丙至少拿一颗，板该插在哪里？",
+    "aliases": "stars and bars 插板法 非负整数解 相同物品分配",
+    "needs": {
+      "pascal": "用组合数计算在糖和隔板的全部位置里挑出板位的方案数。"
+    },
+    "slug": "course/stars-bars"
+  },
+  {
+    "id": "catalan",
+    "label": "卡特兰数",
+    "hook": "三次压入和三次弹出，按第一次回到空栈的时刻能分成几组？",
+    "aliases": "Catalan number 卡塔兰数 括号序列 出栈序列",
+    "needs": {
+      "containers": "用栈的后进先出规则确定最先压入的元素何时弹出。",
+      "count-dp": "按第一次回空的位置分成互不重叠的方案，分别计数后相加。"
+    },
+    "slug": "course/catalan"
+  },
+  {
+    "id": "pigeon",
+    "label": "抽屉原理",
+    "hook": "五个整数只有五种余数，怎样保证两个前缀一定同余？",
+    "aliases": "pigeonhole principle 鸽巢原理 同余前缀和 连续子段",
+    "needs": {
+      "prefix": "两个前缀的差对应一段非空连续区间。",
+      "mod": "把负数的余数也放回同一组合法下标，找出相同余数。"
+    },
+    "slug": "course/pigeon"
+  },
+  {
+    "id": "nim",
+    "label": "Nim 游戏",
+    "hook": "三堆各有 3、4、6 颗石子，拿走第一堆的一颗为何能稳赢？",
+    "aliases": "Nim game 尼姆博弈 取石子 异或和",
+    "needs": {
+      "xor-rules": "换掉一堆时，异或掉旧值再异或进新值，判断哪些走法能让异或和回到零。",
+      "vector-cpp": "算完所有堆的异或值，还要按原编号回头找能动的那一堆。"
+    },
+    "slug": "course/nim"
+  },
+  {
+    "id": "sg",
+    "label": "SG 函数",
+    "hook": "两个单独都能赢的位置，为什么放两枚棋子却可能输？",
+    "aliases": "Sprague Grundy mex 公平组合游戏 博弈论 SG 定理",
+    "needs": {
+      "nim": "用异或和的最高非零位构造一步可走的目标。",
+      "dag-dp": "按拓扑序倒着计算，等所有后继的值确定后再找最小缺失数。"
+    },
+    "slug": "course/sg"
+  },
+  {
+    "id": "gauss",
+    "label": "高斯消元",
+    "hook": "第一行连 x 都没有，怎样消元并检查小数答案的误差？",
+    "aliases": "Gaussian elimination 实数线性方程组 增广矩阵 选主元 残差",
+    "needs": {
+      "vector-cpp": "把每个方程排成一行。交换两行时必须连同等号右边的数一起换。"
+    },
+    "slug": "course/gauss"
+  },
+  {
+    "id": "burnside",
+    "label": "项链计数",
+    "hook": "六颗珠子中两颗是蓝色，为什么不能把 15 种摆法直接除以 6？",
+    "aliases": "Burnside lemma Pólya 旋转等价 旋转去重 固定点计数 项链染色",
+    "needs": {
+      "permutation": "先分清给位置编号后同一结果重复几次，再判断能否统一除去重复。"
+    },
+    "slug": "course/burnside"
+  },
+  {
+    "id": "vector",
+    "label": "向量投影",
+    "hook": "走到线段的中点还要 1 格，挪到哪儿能更近？",
+    "aliases": "vector dot product projection 点积 数量积 垂足 点到线段距离",
+    "needs": {
+      "bounds": "距离平方化成分数时要再乘一次长度平方，先估算中间乘积的上界。",
+      "records": "横纵坐标放在同一个点里，相减和投影都要按坐标分量计算。"
+    },
+    "slug": "course/vector"
+  },
+  {
+    "id": "cross",
+    "label": "叉积",
+    "hook": "向左拐时算出的 10，为什么又是三角形面积的两倍？",
+    "aliases": "cross product orientation 二维叉积 行列式 左转 有向面积",
+    "needs": {
+      "vector": "把前进向量左转九十度，再做点积。结果的正负能告诉我们第三个点在直线的哪一侧。"
+    },
+    "slug": "course/cross"
+  },
+  {
+    "id": "intersection",
+    "label": "线段相交",
+    "hook": "同在横轴上的两段，四个叉积全为零，怎样分清重叠和分离？",
+    "aliases": "segment intersection 跨立实验 共线重叠 端点接触",
+    "needs": {
+      "cross": "靠叉积符号判断端点在直线哪一侧，再单独核对共线点的坐标。"
+    },
+    "slug": "course/intersection"
+  },
+  {
+    "id": "polygon",
+    "label": "鞋带公式",
+    "hook": "缺角正方形只有 12 格，把六个三角形的面积相加怎么成了 20？",
+    "aliases": "shoelace formula polygon area 有向面积 鞋带公式",
+    "needs": {
+      "cross": "每条边和原点构成一个三角形，保留叉积的正负才能抵消多算的部分。"
+    },
+    "slug": "course/polygon"
+  },
+  {
+    "id": "point-in",
+    "label": "点在多边形内",
+    "hook": "水平射线恰好穿过箭头尖，两条斜边算几次？",
+    "aliases": "point in polygon PIP ray casting 射线法 奇偶规则 边界",
+    "needs": {
+      "intersection": "先判查询点是否落在任一闭线段上，边界处理完再统计穿越次数。"
+    },
+    "slug": "course/point-in"
+  },
+  {
+    "id": "hull",
+    "label": "凸包",
+    "hook": "橡皮筋碰到底边中间的图钉，为什么不用把它当作顶点？",
+    "aliases": "convex hull Andrew monotone chain 凸包 上凸壳 下凸壳",
+    "needs": {
+      "cross": "用连续三点的转向决定是否从链尾弹出中间点。",
+      "sorting": "先按横纵坐标排序并去重，再沿两个相反的顺序扫描。"
+    },
+    "slug": "course/hull"
+  },
+  {
+    "id": "calipers",
+    "label": "旋转卡壳",
+    "hook": "离底边一样远的两个角，为什么都要试着连到底边端点？",
+    "aliases": "rotating calipers diameter 对踵点 凸多边形直径 最远点对",
+    "needs": {
+      "hull": "用逆时针排列且只保留拐点的凸包，保证对面的接触点可以沿同一方向移动。"
+    },
+    "slug": "course/calipers"
+  },
+  {
+    "id": "closest",
+    "label": "最近点对",
+    "hook": "两边最近距离的平方是 20 和 25，合到一起怎么只剩 2？",
+    "aliases": "closest pair 分治 最近点对 欧氏距离",
+    "needs": {
+      "merge-sort": "子问题返回按纵坐标排好的两段，父层只用一次归并就能扫描中间的带子。",
+      "vector": "比较坐标差的平方和，既能计算点对距离，又能排除横向或纵向太远的点。"
+    },
+    "slug": "course/closest"
+  },
+  {
+    "id": "sweep",
+    "label": "扫描线",
+    "hook": "竖线走到 4，一块矩形结束、一块刚开始，先用哪一边的长度算面积？",
+    "aliases": "sweep line rectangle union 扫描线 面积并 覆盖长度",
+    "needs": {
+      "compress": "将矩形上下边坐标排好去重，叶子长度仍用原坐标差。",
+      "segtree": "把一段覆盖拆成若干树结点，从子区间合并出当前竖线被覆盖的总长度。"
+    },
+    "slug": "course/sweep"
+  },
+  {
+    "id": "circle",
+    "label": "两圆相交",
+    "hook": "半径为 2 的小圆待在半径为 5 的大圆里，什么时候恰好碰到圆周？",
+    "aliases": "circle intersection 圆周交点 相切 相交 同心圆",
+    "needs": {
+      "vector": "用坐标差求圆心距离平方，与半径和、半径差的平方直接比较。"
+    },
+    "slug": "course/circle"
+  },
+  {
+    "id": "polar",
+    "label": "极角排序",
+    "hook": "三次都是左转，比较规则怎么会要求 A 在 B 前、B 在 C 前、C 又在 A 前？",
+    "aliases": "polar angle sort 极角序 半平面 方向排序",
+    "needs": {
+      "cross": "在同一半圈内用叉积符号判断相对方向，避免计算小数角度。",
+      "sorting": "比较函数要给出严格弱序，同向和重合点还要用距离与编号处理。"
+    },
+    "slug": "course/polar"
+  },
+  {
+    "id": "mo",
+    "label": "普通莫队",
+    "hook": "区间里放进一张颜色为 2 的卡片，多出几对同色卡？",
+    "aliases": "Mo's algorithm 莫队算法 离线区间查询",
+    "needs": {
+      "blocks": "按左端点所在的块安排询问，估算同一块里要挪多少步。",
+      "pointers": "让左右端点逐格移动，随时维护当前区间的配对数。"
+    },
+    "slug": "course/mo"
+  },
+  {
+    "id": "cdq",
+    "label": "CDQ 分治",
+    "hook": "同一位置先后亮了两次，怎样让较早的询问只看见第一次？",
+    "aliases": "CDQ divide and conquer 三维偏序 离线计数",
+    "needs": {
+      "merge-sort": "按时间切开两半，只在归并时统计跨越切口的贡献。",
+      "bit-tree": "横坐标扫到询问范围后，用树状数组查询纵坐标前缀。"
+    },
+    "slug": "course/cdq"
+  },
+  {
+    "id": "treap",
+    "label": "Treap",
+    "hook": "两个 5 都要留下。插进一个 3 后，怎样迅速找到第 2 小的分数？",
+    "aliases": "Treap FHQ Treap 无旋平衡树 排名 第 k 小",
+    "needs": {
+      "heap": "父节点的随机优先级高于两个孩子，合并时据此决定新根。",
+      "bst": "按键值把树分到左右两边，中序才会保持有序。递归合回去时要维护每棵子树的大小。"
+    },
+    "slug": "course/treap"
+  },
+  {
+    "id": "rollback",
+    "label": "可撤销并查集",
+    "hook": "新线两端早就连通，为什么还得给这次加线留一条记录？",
+    "aliases": "rollback DSU 并查集回滚 按大小合并",
+    "needs": {
+      "dsu": "按大小合并两棵树，找出撤销时要恢复的父指针和集合大小。",
+      "containers": "把合并操作按发生顺序压栈，撤销时取回最近的一条。",
+      "records": "把接收合并的根和接入的根成对压栈，撤销时用后者的大小还原前者。"
+    },
+    "slug": "course/rollback"
+  },
+  {
+    "id": "centroid",
+    "label": "点分治",
+    "hook": "同一分支的两片叶子都离根两步，为什么它们相距只有两步？",
+    "aliases": "centroid decomposition 重心分解 树上路径计数",
+    "needs": {
+      "tree-dp": "从孩子往上累加子树大小，算出删除候选中心后各块有多大。"
+    },
+    "slug": "course/centroid"
+  },
+  {
+    "id": "cuts",
+    "label": "割点",
+    "hook": "两个三角形共用一个路口。断一条路还能通，封一个路口呢？",
+    "aliases": "articulation point cut vertex 割顶 关节点 Tarjan",
+    "needs": {
+      "bridges": "沿搜索树计算能绕回的最早时刻，比较删点和删边时等号的含义。"
+    },
+    "slug": "course/cuts"
+  },
+  {
+    "id": "two-sat",
+    "label": "2-SAT",
+    "hook": "关掉 B 就要求 A 同时开和关。如何用两条边写出一行要求？",
+    "aliases": "2-SAT 2SAT 二元布尔子句 可满足性",
+    "needs": {
+      "scc": "把能互相推出的命题缩成一个分量，按拓扑序选择开关状态。"
+    },
+    "slug": "course/two-sat"
+  },
+  {
+    "id": "constraints",
+    "label": "差分约束",
+    "hook": "第二场晚三分钟，第三场再晚两分钟，四分钟内能全部开始吗？",
+    "aliases": "difference constraints Bellman-Ford 不等式组 负环",
+    "needs": {
+      "bellman": "把两变量的差写成一条带权边，用全图负环判断限制是否冲突。"
+    },
+    "slug": "course/constraints"
+  },
+  {
+    "id": "mincut",
+    "label": "最小割",
+    "hook": "从 1 到 4 的所有运输线怎样花 6 元就能截断？",
+    "aliases": "minimum cut 最大流最小割定理 s-t 割 残量网络",
+    "needs": {
+      "flow": "最大流结束后，沿仍可增广的方向找源点能到达的区域。"
+    },
+    "slug": "course/mincut"
+  },
+  {
+    "id": "mincost",
+    "label": "费用流",
+    "hook": "先花 3 元派甲去东站，第二次调人时该退回多少钱？",
+    "aliases": "min-cost max-flow MCMF SSP 逐次最短路 费用流",
+    "needs": {
+      "flow": "用反向残量边撤销之前的部分分配，再找一条增广路。",
+      "bellman": "反向边费用可能为负，用 Bellman-Ford 计算本轮最便宜的路。"
+    },
+    "slug": "course/mincost"
+  },
+  {
+    "id": "prim",
+    "label": "Prim",
+    "hook": "从站点 1 到 3 直走更近，为什么从 2 接新线更便宜？",
+    "aliases": "Prim MST 稠密图 邻接矩阵 最小生成树",
+    "needs": {
+      "kruskal": "用生成树换边的理由检查跨出已连接区域的最轻边。"
+    },
+    "slug": "course/prim"
+  },
+  {
+    "id": "virtual-tree",
+    "label": "虚树",
+    "hook": "连通三个村庄时，怎样让两条路线共用的那段只算一遍？",
+    "aliases": "virtual tree DFS 序 关键点 树上路径并",
+    "needs": {
+      "lca": "按 DFS 序找相邻关键点的最近公共祖先，补齐必要的分叉点。",
+      "euler-order": "先按进入子树的时刻排好序。判断栈顶是不是祖先，要看对方是否仍在它的子树区间里。",
+      "sorting": "把选中的点和补进来的公共祖先按进入子树的时刻排好，再顺着栈连边。"
+    },
+    "slug": "course/virtual-tree"
+  },
+  {
+    "id": "condition",
+    "label": "条件分支",
+    "hook": "没人领糖时，怎样让程序连求余数这一步都跳过？",
+    "aliases": "C++ if else boolean short circuit 逻辑与 短路求值 分支判断",
+    "needs": {
+      "read-loop": "每读一组糖果数和人数，用判断决定该输出哪一行。"
+    },
+    "slug": "course/condition"
+  },
+  {
+    "id": "loops",
+    "label": "循环与终止",
+    "hook": "第一笔就卖出 4 本，开头没写订单数，怎么知道该读到哪里？",
+    "aliases": "C++ while for break EOF 循环条件 结束标记 文件末尾",
+    "needs": {
+      "condition": "用条件检查结束标记，决定是继续统计还是马上跳出循环。"
+    },
+    "slug": "course/loops"
+  },
+  {
+    "id": "arrays",
+    "label": "数组下标",
+    "hook": "要查第 5 格，为什么写下标 4？第 6 格又能不能读？",
+    "aliases": "C++ array 数组 下标 边界 越界访问",
+    "needs": {
+      "loops": "用两次循环分别填格子和回答询问，分清各自该在哪个位置停。"
+    },
+    "slug": "course/arrays"
+  },
+  {
+    "id": "vector-cpp",
+    "label": "动态数组",
+    "hook": "五份卷子只留三张，如何边读边放，最后从上往下发？",
+    "aliases": "C++ std::vector 动态数组 push_back pop_back size back empty",
+    "needs": {
+      "arrays": "先分清数组中的位置和元素总数，再看可变长数组如何自己记录长度。"
+    },
+    "slug": "course/vector-cpp"
+  },
+  {
+    "id": "functions",
+    "label": "函数与引用",
+    "hook": "明明在函数里搬走了 5 颗珠子，为什么回到外面还有 8 颗？",
+    "aliases": "C++ function pass by value reference 参数 按值传递 按引用传递 返回值 bool",
+    "needs": {
+      "loops": "每轮试着搬一次，记下成功了几次。进入下一轮时两个盒子里的珠子可能已经变了。"
+    },
+    "slug": "course/functions"
+  },
+  {
+    "id": "records",
+    "label": "结构体",
+    "hook": "两张写着 5 的卡交换以后，怎么知道哪张原来在第一格？",
+    "aliases": "C++ struct 结构体 成员变量 原始下标 交换记录 下标还原",
+    "needs": {
+      "vector-cpp": "在动态数组每一格里放整张卡，让编号和面值一起移动。",
+      "functions": "拆开一张卡时，分清哪种写法拿到的是副本，哪种能改到原件。"
+    },
+    "slug": "course/records"
+  },
+  {
+    "id": "io-lines",
+    "label": "整行输入",
+    "hook": "数字 3 后面明明有三条留言，为什么第一次读出来就是空行？",
+    "aliases": "C++ getline cin string 字符串输入 空行 空格 换行 CRLF",
+    "needs": {
+      "loops": "区分读一次行首数字和接下来逐行读取的次数。"
+    },
+    "slug": "course/io-lines"
+  },
+  {
+    "id": "integer",
+    "label": "整数除法",
+    "hook": "17 本书每箱装 5 本，怎样算出要 4 箱，又不会给整箱多算一次？",
+    "aliases": "C++ division ceil floor 商 余数 向零截断 向上取整 乘前提升 1LL 整数溢出",
+    "needs": {
+      "condition": "用余数是否为零决定要不要再加一箱。",
+      "bounds": "根据总价上界选择整数类型，让乘法从第一步就用足够宽的类型。"
+    },
+    "slug": "course/integer"
+  },
+  {
+    "id": "stress",
+    "label": "对拍",
+    "hook": "两种程序给出 2 和 3 两个答案，怎样把反例缩到只剩两个 0？",
+    "aliases": "C++ stress testing differential testing 暴力对拍 数据生成器 反例 调试 穷举",
+    "needs": {
+      "functions": "慢解和快解分别写成函数，把结果交给同一段代码比较。",
+      "vector-cpp": "每轮按当前长度创建数组，填进同一组数让两份解法读取。"
+    },
+    "slug": "course/stress"
+  },
+  {
+    "id": "prefix-grid",
+    "label": "二维前缀和",
+    "hook": "四格的和明明是 8，减掉第一行和第一列怎么只剩 6？",
+    "aliases": "2D prefix sum 二维累加 矩形求和 容斥",
+    "needs": {
+      "prefix": "先把一段行区间的和写成两个前缀之差，再沿列做一次同样的减法。"
+    },
+    "slug": "course/prefix-grid"
+  },
+  {
+    "id": "diff-grid",
+    "label": "二维差分",
+    "hook": "给矩形加 3，为什么右下角外面还要补一个 3？",
+    "aliases": "2D difference array 矩形加法 四角差分 二维区间修改",
+    "needs": {
+      "difference": "在左端开始加、右端之后抵消，就能还原一整段行上的改动。",
+      "prefix-grid": "每个记号会改变它右下方的二维前缀和，四个记号合起来圈定矩形。"
+    },
+    "slug": "course/diff-grid"
+  },
+  {
+    "id": "events-sort",
+    "label": "离线询问",
+    "hook": "水位先问 3 再问 1，怎样只让水面往上升？",
+    "aliases": "offline queries sorting sweep 离线排序 阈值计数 树状数组扫描",
+    "needs": {
+      "sorting": "标杆按高度、询问按水位排序，同时保留各自的原编号。",
+      "bit-tree": "按标杆在路上的位置做单点加法，再用两个前缀数出区间内的标记。"
+    },
+    "slug": "course/events-sort"
+  },
+  {
+    "id": "range-kth",
+    "label": "整体二分",
+    "hook": "两个 4 分到两边，怎么让一批询问共用一次计数？",
+    "aliases": "parallel binary search 整体二分 静态区间第k小 离线分治",
+    "needs": {
+      "events-sort": "把候选数对应的原位置标到树状数组里，让一组询问共用区间计数。",
+      "recursion": "把左右两批询问递给同一个函数，每次只保留一段更小的候选范围。"
+    },
+    "slug": "course/range-kth"
+  },
+  {
+    "id": "euler-order",
+    "label": "DFS 序",
+    "hook": "2 的子树里有 6 却没有 3，怎样重新编号才能圈成一段？",
+    "aliases": "DFS order Euler tour technique 时间戳 先序遍历 子树判定 祖先判定",
+    "needs": {
+      "graph": "深度优先搜索先走完一个孩子的所有后代，才会转向兄弟。"
+    },
+    "slug": "course/euler-order"
+  },
+  {
+    "id": "tree-diff",
+    "label": "树上差分",
+    "hook": "路径两头各向根送一个 3，在哪两处扣掉多算的部分？",
+    "aliases": "tree difference 树上点差分 边差分 树路径加法 LCA",
+    "needs": {
+      "lca": "找到两条向上路径的会合处，确定第一次扣减记号该写在哪个点。",
+      "difference": "只记录开始和停止贡献的位置，再用一次累加还原所有改动。"
+    },
+    "slug": "course/tree-diff"
+  },
+  {
+    "id": "small-to-large",
+    "label": "启发式合并",
+    "hook": "两摞书都有相同的书号，怎么证明一本书搬不了几次？",
+    "aliases": "small to large merging 按大小合并 树上频次 子树统计",
+    "needs": {
+      "dict": "用有序映射按书号保存本数，合表时只改刚搬来的那些键。",
+      "tree-dp": "先算每棵子树的结果，交给父亲之前留下当前子树的答案。"
+    },
+    "slug": "course/small-to-large"
+  },
+  {
+    "id": "dancing-subsets",
+    "label": "子集分组",
+    "hook": "第一轮都能排两个人，为什么选 1 和 4 会多排一轮？",
+    "aliases": "subset partition bitmask DP 子集拆分 最少分组 图着色 冲突集合",
+    "needs": {
+      "mask": "用整数表示剩余人员，枚举它的子集，再按位删去这轮选中的人。"
+    },
+    "slug": "course/dancing-subsets"
+  },
+  {
+    "id": "kth-path",
+    "label": "最小瓶颈路径",
+    "hook": "绕路要爬两面 4 米的墙，为什么只带一根 4 米绳就够？",
+    "aliases": "minimax path bottleneck path 最小化最大边权 阈值连通 二分答案 BFS",
+    "needs": {
+      "answer-search": "用绳子加长后仍然够用的单调性，找最小可行的整数长度。",
+      "graph": "跳过超出绳长的边，用广度优先搜索判断两座营地能否连通。"
+    },
+    "slug": "course/kth-path"
+  },
+  {
+    "id": "huffman",
+    "label": "霍夫曼编码",
+    "hook": "四堆果子少搬 3 千克，为什么也能让一段编码省下 3 位？",
+    "aliases": "Huffman coding 霍夫曼树 哈夫曼编码 最优二叉树 前缀码 合并果子 带权路径长度",
+    "needs": {
+      "greedy": "把最轻的两堆换到最深的一对兄弟位置，比较交换前后的总代价。",
+      "heap": "小根堆每次取出重量最小的两项，再放回它们的合并结果。"
+    },
+    "slug": "course/huffman"
+  },
+  {
+    "id": "numeral",
+    "label": "进制转换",
+    "hook": "十六进制的 2D 写成五进制，为什么末尾是 0？",
+    "aliases": "base conversion radix 进位制 二进制 八进制 十六进制 除基取余",
+    "needs": {
+      "integer": "反复取商和余数，每次拆出目标进制的一个数码。",
+      "io-lines": "用字符串保留输入的各位数码和开头的零。"
+    },
+    "slug": "course/numeral"
+  },
+  {
+    "id": "long-add",
+    "label": "高精度加减",
+    "hook": "00007 比 1000 多写了一位，列减法竖式时，哪个数该写在上面？",
+    "aliases": "big integer comparison addition subtraction 大整数 比大小 进位 借位 绝对差",
+    "needs": {
+      "numeral": "用十进制的位值解释为什么下一列的 1 能补回这一列的 10。",
+      "functions": "去掉前导零的函数只读原串，把整理后的字符串返回给调用者。"
+    },
+    "slug": "course/long-add"
+  },
+  {
+    "id": "long-mul",
+    "label": "竖式乘法",
+    "hook": "87 乘 69，为什么十位要往百位进 12？",
+    "aliases": "big integer multiplication schoolbook multiplication 长乘法 竖式乘法",
+    "needs": {
+      "long-add": "继续从个位往高位算，检查一列的进位能不能超过 1。",
+      "vector-cpp": "给乘积留够两串长度之和的格子，再删掉高位多出的零。"
+    },
+    "slug": "course/long-mul"
+  },
+  {
+    "id": "long-div",
+    "label": "竖式除法",
+    "hook": "7231 除以 12，算出的两位 0 哪一位能省？",
+    "aliases": "big integer long division remainder 长除法 高精度除以小整数 商和余数",
+    "needs": {
+      "numeral": "把读进来的前缀乘十再接下一位，拆开看商和余数各怎么变。"
+    },
+    "slug": "course/long-div"
+  },
+  {
+    "id": "simple-sort",
+    "label": "三种基础排序",
+    "hook": "把最后的 1 一次换到最前，为什么两个 2 就颠倒了顺序？",
+    "aliases": "selection sort bubble sort insertion sort 稳定性 交换次数 逆序数",
+    "needs": {
+      "records": "用原编号分清同值的两张卡，检查排完以后谁在前面。"
+    },
+    "slug": "course/simple-sort"
+  },
+  {
+    "id": "links",
+    "label": "静态链表",
+    "hook": "把 3 号歌插到 1 号后面，两次赋值写反会一直播放哪一首？",
+    "aliases": "linked list static linked list 单链表 双向链表 后继 表头 哨兵",
+    "needs": {
+      "vector-cpp": "用编号访问存放曲号和后继的两排格子，提前给所有插入留足空间。"
+    },
+    "slug": "course/links"
+  },
+  {
+    "id": "trees",
+    "label": "二叉树遍历",
+    "hook": "把 1 号唯一的右孩子挪到左边，四种遍历里哪一行会变？",
+    "aliases": "tree binary tree traversal preorder inorder postorder level order 根 深度 高度 前序 先序 中序 后序 层序",
+    "needs": {
+      "recursion": "左右子树各递归一次，区分调用之前和返回以后记录根的时机。",
+      "containers": "按先入先出的次序处理同层结点，把下一层留在队尾。",
+      "vector-cpp": "按节点编号存左右孩子，遍历到一个点时再把它的编号添到序列末尾。"
+    },
+    "slug": "course/trees"
+  },
+  {
+    "id": "bst",
+    "label": "二叉搜索树",
+    "hook": "4 挂在 6 的左边，为什么还得比祖先 3 大？",
+    "aliases": "binary search tree BST 二叉查找树 二叉排序树 中序遍历 重复值",
+    "needs": {
+      "trees": "在左子树和右子树之间写出根，按中序收集所有数。",
+      "records": "把每个数的值、次数和两个孩子的编号放在同一条记录里。"
+    },
+    "slug": "course/bst"
+  },
+  {
+    "id": "divide-mod",
+    "label": "模意义下的除法",
+    "hook": "10 颗糖分给两个人。对 7 取余后再除以 2，怎么只分到一颗？",
+    "aliases": "费马小定理 逆元 取模 分数 模逆元 modular inverse 平均数",
+    "needs": {
+      "power": "指数可能接近十亿，按二进制拆开算幂，乘完立刻取余。"
+    },
+    "slug": "course/divide-mod"
+  },
+  {
+    "id": "maze",
+    "label": "迷宫 BFS",
+    "hook": "绕上去和绕下去都走 7 步。每格记一个方向，怎么拼出其中一条路？",
+    "aliases": "maze labyrinth BFS 广度优先搜索 最短路径还原 路径回溯 方向数组",
+    "needs": {
+      "graph": "把空格当成点，按步数逐层入队，第一次走进某格时就能记下它的来路。"
+    },
+    "slug": "course/maze"
+  },
+  {
+    "id": "grid-dp",
+    "label": "网格路径",
+    "hook": "只能向右或向下走，碰到墙直接跳过，怎么把 4 条路算成了 7 条？",
+    "aliases": "grid paths grid DP rolling array 网格计数 路径数 递推 滚动数组 空间优化",
+    "needs": {
+      "dp": "按走到一格的最后一步拆开，分别累加从上方和左边过来的路线数。"
+    },
+    "slug": "course/grid-dp"
+  },
+  {
+    "id": "unbounded",
+    "label": "完全背包",
+    "hook": "同一只箱子，空一格值 24 分，装满只有 18 分。怎样一次算出两个答案？",
+    "aliases": "complete knapsack unbounded knapsack 无限背包 正序转移 恰好装满",
+    "needs": {
+      "knapsack": "先区分恰好占用和不超过容量，再判断同一层更新过的分数能不能接着用。"
+    },
+    "slug": "course/unbounded"
+  },
+  {
+    "id": "bounded",
+    "label": "多重背包",
+    "hook": "10 件拆成 8 件和 2 件两包，偏偏最优方案要拿 9 件，怎么拆才不漏？",
+    "aliases": "bounded knapsack multiple knapsack binary grouping 有限背包 二进制拆分 二进制分组",
+    "needs": {
+      "unbounded": "容量正序会反复取同一种物品，库存有限时要约束每包能取的次数。",
+      "bits": "把每包取或不取看成一位，说明 1、2、4 件三包能凑出从 0 到 7 的每个数量。"
+    },
+    "slug": "course/bounded"
+  },
+  {
+    "id": "diameter",
+    "label": "树的直径",
+    "hook": "5 和 6 都离根最远，彼此却只隔两条边。拿 5 当起点再搜一遍，为什么就够了？",
+    "aliases": "tree diameter double sweep 树的直径 两次 BFS 两次 DFS 直径端点 路径还原",
+    "needs": {
+      "trees": "用树上唯一路径和深度，数清两条从根出发的路共用了几条边。",
+      "graph": "用 BFS 按距离分层，记下每个点第一次入队时来自哪里。"
+    },
+    "slug": "course/diameter"
+  },
+  {
+    "id": "split",
+    "label": "拆字符串",
+    "hook": "一行答案写成「a,,b,」，b 是第几题的答案？末尾还空着几题？",
+    "aliases": "string split delimiter 分割字符串 分隔符 逗号 空字段 空段 find substr npos 子串",
+    "needs": {
+      "io-lines": "先把整行答案读进来，才分得清空着的一题和只写了一个空格的一题。"
+    },
+    "slug": "course/split"
+  },
+  {
+    "id": "count-sort",
+    "label": "计数排序",
+    "hook": "得分不超过 2 分的有五张卷子，谁该放在下标 4？",
+    "aliases": "stable counting sort 稳定排序 计数排序 频数 值域 前缀和 同分排序",
+    "needs": {
+      "simple-sort": "同分的卷子要按交卷先后排列，检查稳定性时得看卷号。",
+      "prefix": "把每个分数的张数依次累加，算出这一组该占到哪一格。"
+    },
+    "slug": "course/count-sort"
+  }
+]

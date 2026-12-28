@@ -111,3 +111,88 @@ body:has(.notebook-home) #blog-replay.after-tour {
 }
 body:has(.notebook-home) #blog-replay.after-tour span {display:inline}
 body:has(.notebook-home) #blog-replay.after-tour:hover {background:var(--folio-blue)}
+
+/* Keep the quick links in the same measure as the article, including in a wide column. */
+#content-wrapper .notebook-card > :is(route-compass,course-mark) {max-width:45rem;margin-inline:auto}
+#content-wrapper route-compass .chapter-return {color:var(--folio-ink);font-weight:600}
+#content-wrapper course-mark {border-top:1px solid var(--folio-line);margin-top:36px;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:5px 18px;flex-wrap:wrap}
+#content-wrapper course-mark :is(a,button) {min-height:44px;display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:1.55}
+#content-wrapper course-mark button::before {content:"";border:1px solid var(--folio-muted);border-radius:50%;width:17px;height:17px}
+#content-wrapper course-mark button[aria-pressed=true]::before {background:var(--folio-blue);box-shadow:inset 0 0 0 3px var(--folio-card);border-color:var(--folio-blue)}
+#content-wrapper course-mark a,#content-wrapper course-mark button:hover{color:var(--folio-blue);font-weight:550}
+#navbar .site-links a {white-space:nowrap;min-width:44px;justify-content:center}
+/* Leave room for the expanded search field and the replay control. */
+@media(min-width:1024px) and (max-width:1239px) {
+ #navbar .site-links {gap:clamp(10px,calc(7vw - 60px),26px);margin-left:1vw}
+ #navbar .site-links a {padding-inline:3px}
+ #navbar #search-bar input {max-width:clamp(164px,calc(28vw - 103px),222px)}
+}
+
+
+#content-wrapper .copy-btn.copy-failed {opacity:1;overflow:visible}
+#content-wrapper .copy-btn.copy-failed::before {
+  content:attr(aria-label);position:absolute;top:100%;right:0;max-width:200px;width:max-content;
+  white-space:normal;color:var(--folio-paper);background:var(--folio-ink);
+  padding:8px 12px;font:500 13px/1.6 var(--type)
+}
+
+
+#content-wrapper .note-reading .frame {isolation:isolate}
+/* Give code its own small masthead. The button never sits over source text. */
+#content-wrapper .note-reading pre:not(:is([data-language=text],[data-language=plaintext])):has(.copy-btn)>code {
+  padding-top:53px;
+}
+#content-wrapper .note-reading pre:not(:is([data-language=text],[data-language=plaintext])):has(.copy-btn)::before {
+  display:block;position:absolute;inset:0 0 auto;color:#c0cbde;background:transparent;
+  content:attr(data-language);text-transform:uppercase;font:600 12px/44px var(--mono);
+  letter-spacing:.065em;padding:0 16px;height:44px;pointer-events:none;
+  border-bottom:1px solid rgb(214 226 251/.17);border-radius:0;opacity:1
+}
+#content-wrapper .note-reading pre[data-language=cpp]:has(.copy-btn)::before {content:'C++'}
+#content-wrapper .note-reading pre:not(:is([data-language=text],[data-language=plaintext]))>.copy-btn {
+  right:0;top:0;display:flex;align-items:center;justify-content:flex-end;
+  gap:6px;opacity:1;width:auto;min-width:44px;height:44px;padding:0 15px;
+  color:#e1e8f7;background:none;box-sizing:border-box;border-radius:0;
+  font:540 13px/1.5 var(--type);
+}
+#content-wrapper .note-reading pre:not(:is([data-language=text],[data-language=plaintext]))>.copy-btn::after {content:'复制'}
+#content-wrapper .note-reading pre:not(:is([data-language=text],[data-language=plaintext]))>.copy-btn.success::after {content:'已复制'}
+#content-wrapper .note-reading pre:not(:is([data-language=text],[data-language=plaintext]))>.copy-btn.copy-failed::after {content:'复制失败'}
+#content-wrapper .note-reading pre:not(:is([data-language=text],[data-language=plaintext]))>.copy-btn>div {
+  position:relative;inset:auto;transform:none;translate:none;width:17px;height:17px
+}
+#content-wrapper .note-reading pre:not(:is([data-language=text],[data-language=plaintext]))>.copy-btn:hover {background:rgb(214 226 251/.08);color:white}
+#content-wrapper .note-reading pre>.copy-btn svg {width:17px;height:17px}
+#content-wrapper .note-reading pre>.copy-btn:focus-visible {outline:2px solid #baccff;outline-offset:-3px}
+#content-wrapper .note-reading pre>.copy-btn.copy-failed::before {z-index:4;display:block;max-width:min(230px,68vw);white-space:normal}
+@media(hover:none),(pointer:coarse) {
+ #content-wrapper .note-reading pre:is([data-language=text],[data-language=plaintext])>.copy-btn {
+  top:0;right:0;width:44px;height:44px;opacity:1;background:transparent;color:var(--folio-muted)
+ }
+ #content-wrapper .note-reading pre:is([data-language=text],[data-language=plaintext])>.copy-btn svg{fill:currentColor}
+ #content-wrapper .note-reading pre:is([data-language=text],[data-language=plaintext])>code {box-sizing:border-box;padding-right:38px;min-height:44px}
+}
+
+
+/* The visually hidden MathML still needs a containing block. Without it a
+   fraction in the last column can make the whole document as wide as a table. */
+#content-wrapper .note-reading :is(table,.katex-display,.katex) {position:relative}
+#content-wrapper .note-reading :is(table,.katex-display) {overscroll-behavior-inline:contain}
+
+
+#content-wrapper .notebook-card [data-reading-next]:not([hidden]) {
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px;
+ max-width:45rem;margin:32px auto 0;border-top:1.4px solid var(--folio-ink);padding:10px 0 0
+}
+#content-wrapper .notebook-card [data-reading-next] a {display:flex;align-items:center;min-height:44px;font-size:14px}
+#content-wrapper .notebook-card [data-reading-next] [data-continue] {font-size:16px;font-weight:650;color:var(--folio-blue)}
+#content-wrapper .notebook-card [data-reading-next] a:hover{text-decoration:underline;text-underline-offset:4px}
+#content-wrapper [data-reading-next]:not([hidden])+course-mark{margin-top:9px;padding-top:8px}
+
+
+#content-wrapper note-outline .guide-pins {margin:0 14px 8px;padding:0 0 8px;border-bottom:1px solid var(--folio-line)}
+#content-wrapper note-outline .guide-pins a {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;
+ min-height:44px;align-items:baseline;border:none;padding:10px 5px;font-weight:540;color:var(--folio-ink)}
+#content-wrapper note-outline .guide-pins small {font-size:12px;color:var(--folio-blue);font-weight:700}
+#content-wrapper note-outline .guide-pins a:hover {color:var(--folio-blue)}
+#content-wrapper route-compass .paired-exercise {font-weight:520}

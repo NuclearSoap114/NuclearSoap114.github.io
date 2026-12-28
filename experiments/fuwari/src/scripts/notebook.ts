@@ -16,6 +16,15 @@ class NoteDirectory extends HTMLElement {
   const categoryButtons=[...this.querySelectorAll<HTMLButtonElement>('[data-filter-category]')];
   const topicButtons=[...this.querySelectorAll<HTMLButtonElement>('[data-filter-topic]')];
   const params=new URLSearchParams(location.search);
+  const groups=[...this.querySelectorAll<HTMLDetailsElement>('.notes-subject')];
+  const urlKey=(url:URL)=>url.pathname+url.search+url.hash;
+  const entry=history.state?.noteDirectory;
+  const restore=entry?.where===urlKey(new URL(location.href))?entry:undefined;
+  function remember(url:URL){
+   const where=urlKey(url);
+   const noteDirectory={where,open:groups.filter(g=>g.open).map(g=>g.id)};
+   history.replaceState({...history.state,url:where,noteDirectory},'',where);
+  }
   input.value=params.get('q')||'';
   const tagSelection=this.querySelector('[data-tag-selection]');
   let activeCategory=params.get('category')||'',activeTag=params.get('tag')||'',activeTopic=params.get('topic')||'';
@@ -61,7 +70,7 @@ class NoteDirectory extends HTMLElement {
    if(updateUrl){
     const url=new URL(location.href);url.hash='';
     for(const [key,value] of [['topic',activeTopic],['category',activeCategory],['tag',activeTag],['q',input.value.trim()]])if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
-    if(url.href!==location.href)history.replaceState(history.state,'',url);
+    if(url.href!==location.href)remember(url);
    }
   };
   input.addEventListener('input',()=>{
@@ -72,7 +81,12 @@ class NoteDirectory extends HTMLElement {
   for(const button of categoryButtons)button.addEventListener('click',()=>{activeCategory=button.dataset.filterCategory||'';if(activeCategory)activeTopic='algorithms';apply(true);});
   for(const button of topicButtons)button.addEventListener('click',()=>{activeTopic=button.dataset.filterTopic||'';activeCategory='';activeTag='';apply(true);});
   this.querySelector('#notes-clear')?.addEventListener('click',()=>{activeTag='';activeCategory='';activeTopic='';input.value='';apply(true);input.focus();});
-  apply();openNoteAnchor();
+  apply();
+  if(restore&&Array.isArray(restore.open))for(const group of groups)group.open=restore.open.includes(group.id);
+  openNoteAnchor();
+  this.addEventListener('click',event=>{
+   if((event.target as HTMLElement).closest('[data-note]'))remember(new URL(location.href));
+  },{capture:true});
  }
 }
 if(!customElements.get('note-directory'))customElements.define('note-directory',NoteDirectory);

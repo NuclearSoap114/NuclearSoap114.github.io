@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
 
-type NoteInfo = { data: { title: string; subject: string; section: string } };
+type NoteInfo = { data: { series?:string; title: string; subject: string; section: string } };
 export async function getNotes() {
  return (await getCollection('notes')).filter(note=>note.data.public).sort((a,b)=>a.data.order-b.data.order);
 }
@@ -31,19 +31,21 @@ export function getNoteTags(note: NoteInfo): string[] {
  const {title,subject}=note.data;
  if(subject!=='算法与竞赛')return [subject];
  const tags=['算法竞赛'];
+ const chapter=note.data.series?.split('算法路线 · ')[1];
+ if(chapter)tags.push(chapter);
  if(/DP|动态规划|转移矩阵|背包|最长公共子序列|石子合并|最小支配集|状态压缩|树上最大点权路径和/.test(title))tags.push('动态规划');
  if(/网络流|最短|Floyd|图论|树上|二叉苹果树|Dinic/.test(title))tags.push('图论');
  if(/树状数组|线性基|笛卡尔树/.test(title))tags.push('数据结构');
- if(/莫比乌斯|欧拉|容斥|数论|整数分块|整除分块|线性筛|矩阵/.test(title))tags.push('数论与组合');
+ if(/莫比乌斯|欧拉函数|容斥|数论|整数分块|整除分块|线性筛|矩阵/.test(title))tags.push('数论与组合');
  if(/数位统计|前缀和/.test(title))tags.push('前缀和');
  if(/概率|期望/.test(title))tags.push('概率与期望');
  if(/复盘/.test(title))tags.push('做题复盘');
- return tags;
+ return [...new Set(tags)];
 }
 export function getNoteTagCounts(notes: Awaited<ReturnType<typeof getNotes>>) {
  const counts=new Map<string,number>();
  for(const note of notes)for(const tag of getNoteTags(note))counts.set(tag,(counts.get(tag)||0)+1);
- const order=['算法竞赛','动态规划','图论','数据结构','数论与组合','前缀和','概率与期望','做题复盘','计算机网络','操作系统','计算机组成原理','软件工程','概率论','C++','Qt','SQL','毛概','习概'];
+ const order=['算法竞赛','编程起步','进制与运算','基础算法','搜索与分治','数据结构','区间查询','动态规划','图论','图论基础','图论进阶','树上算法','字符串','竞赛数学','组合与博弈','计算几何','进阶技巧','综合题解','数论与组合','前缀和','概率与期望','做题复盘','计算机网络','操作系统','计算机组成原理','软件工程','概率论','C++','Qt','SQL','毛概','习概'];
  return order.filter(tag=>counts.has(tag)).map(name=>({name,count:counts.get(name)!}));
 }
 export function tagUrl(tag:string) { return '/notes/?tag='+encodeURIComponent(tag); }

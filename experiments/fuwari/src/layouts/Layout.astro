@@ -162,7 +162,7 @@ const directNote = Astro.url.pathname !== "/";
             </svg>)}
         </div>
         <div id="page-turn" data-blog-overlay aria-hidden="true"><MountainMark /></div>
-        <script is:inline src={url("/swarm-loader.js?v=15")} defer></script>
+        <script is:inline src={url("/swarm-loader.js?v=16")} defer></script>
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
@@ -171,8 +171,11 @@ const directNote = Astro.url.pathname !== "/";
 
 <script>
 import "../scripts/notebook";
+import "../scripts/copy-code";
 import "../scripts/folio-motion";
 import "../scripts/home-notebook";
+import "../scripts/book-atlas";
+import "../scripts/course";
 import "../scripts/route-compass";
 import 'overlayscrollbars/overlayscrollbars.css';
 import {
@@ -344,6 +347,11 @@ function activateNav() {
 
 const setup = () => {
 	activateNav()
+	// A move inside the same home map is a local history step. Let Swup
+	// handle back/forward normally when the reader changes documents.
+	const ignore = window.swup.options.skipPopStateHandling
+	window.swup.options.skipPopStateHandling = (event:PopStateEvent) =>
+		(location.pathname === '/' && !!document.querySelector('book-atlas.in-home')) || ignore(event)
 	window.swup.hooks.on('link:click', () => {
 		document.documentElement.style.setProperty('--content-delay', '0ms')
 	})

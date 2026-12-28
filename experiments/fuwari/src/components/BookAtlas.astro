@@ -1,0 +1,59 @@
+---
+import { Icon } from 'astro-icon/components'
+import { bookKey, fullMap, shelves, subjects } from '../data/shelves'
+import type { Shelf } from '../data/shelves'
+import type { Lesson } from '../data/fields'
+import '../styles/book-atlas.css'
+interface Props { lessons: Lesson[]; home?: boolean }
+const {lessons,home=false} = Astro.props
+const atlas = lessons.map(bookKey)
+const titles = (Object.keys(shelves) as Shelf[]).map(key=>({
+  key, name:shelves[key], compact:subjects[key], count:atlas.filter(n=>n.area===key).length
+})).filter(s=>s.count)
+const Heading=home?'h2':'h1'
+---
+<book-atlas class:list={['sky-book',{'in-home':home}]} id="atlas" data-pagefind-ignore data-no-swup>
+ <div class="book-heading">
+  <div class="book-title">
+   <button type="button" aria-label="退回全图" data-back hidden><Icon name="material-symbols:arrow-back-rounded"/></button>
+   <Heading tabindex="-1"><span class="ink-mark" aria-hidden="true"></span><span data-heading>学习星图</span></Heading>
+   <span data-total>{atlas.length} 篇</span>
+  </div>
+  <div class="hover-name" aria-hidden="true" hidden></div>
+  <div class="book-nav">
+   <a href="/algorithm/" class="course-link">算法路线 <Icon name="material-symbols:arrow-forward-rounded"/></a>
+   <a href="/notes/" class="all-link">全部笔记 <Icon name="material-symbols:arrow-outward-rounded"/></a>
+   {home&&<a href="/stars/" class="expand-sky" title="展开星图" aria-label="展开星图"><Icon name="material-symbols:open-in-full-rounded"/></a>}
+  </div>
+ </div>
+ <div class="lens-work">
+  <div class="ledger-plot" role="group" aria-label="按学科浏览笔记" aria-describedby="atlas-key">
+   <svg aria-hidden="true" class="ledger-ink" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"></svg>
+   <nav class="ledger-labels" aria-label="放大学科">
+    {titles.map(t=><a href={fullMap(t.key)} data-area={t.key} aria-label={t.name+' '+t.count+' 篇'}>
+      <span class="label-large">{t.name}</span><span class="label-small">{t.compact}</span><sup>{t.count}</sup>
+    </a>)}
+   </nav>
+   <div class="local-labels"></div>
+   <div class="zoom-names"></div>
+   <div class="lens-names"></div>
+  </div>
+  <section hidden class="shelf-list" aria-label="学科笔记">
+    <div class="shelf-controls">
+     <label><Icon name="material-symbols:search-rounded"/><input data-look type="search" autocomplete="off" placeholder="在本学科中查找" aria-label="在本学科中查找"/></label>
+     <select data-group aria-label="切换专题"><option value="">全部专题</option></select>
+    </div>
+    <div class="shelf-scroll" tabindex="0" role="region" aria-label="按专题排列的笔记"></div>
+  </section>
+ </div>
+ <footer class="book-key" id="atlas-key">
+  <div class="book-symbols"><span><i></i>笔记</span><span class="legend-hub" title="有四条及以上关联"><i class="hub-symbol"></i>关联较多</span><span class="legend-lab"><i class="lab-symbol"></i>动手算</span><span class="legend-wire"><i class="wire-symbol"></i>先修关系</span></div>
+  <span class="look-hint"><span class="mouse-hint">移近看专题，点学科放大</span><span class="touch-hint">轻点学科放大</span></span>
+  <button data-all type="button" hidden>返回全图 <Icon name="material-symbols:zoom-out-rounded"/></button>
+ </footer>
+ <div class="book-announce" role="status"></div>
+ {home&&<script type="application/json" data-book is:inline set:html={JSON.stringify(atlas).replace(/</g, '\\u003c')}></script>}
+</book-atlas>
+<script>
+ import '../scripts/book-atlas'
+</script>

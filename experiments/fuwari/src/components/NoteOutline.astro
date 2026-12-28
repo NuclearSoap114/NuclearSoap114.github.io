@@ -2,8 +2,13 @@
 import type { MarkdownHeading } from 'astro';
 
 import { noteHeadings } from '../utils/notes';
-interface Props { headings: MarkdownHeading[]; source: string }
+import { guides } from '../data/reading-guides';
+interface Props { headings: MarkdownHeading[]; source: string; lesson?:string }
 const {headings, source} = Astro.props;
+const jumps = guides[Astro.props.lesson ?? ''] ?? [];
+for (const [slug] of jumps) if (!headings.some(h=>h.slug===slug)) {
+  throw new Error('Unknown outline heading '+Astro.props.lesson+' / '+slug);
+}
 const labels = noteHeadings(source);
 const plainHeadings = headings.map((h,i) => ({
   ...h,
@@ -21,7 +26,10 @@ const chapters = sections.filter((h,i) => h.depth <= depth || (i === 0 && firstC
     <details open>
       <summary><span>本文目录</span><small>{chapters.length} 节</small></summary>
       <nav aria-label="本文目录">
-        {chapters.map(h => <a href={'#' + h.slug} data-no-swup>{h.text}</a>)}
+        {jumps.length>0&&<div class="guide-pins">
+          {jumps.map(([slug,action,question])=><a href={'#'+slug} data-no-swup><small>{action}</small><span>{question}</span></a>)}
+        </div>}
+        {chapters.map(h => <a data-section-link href={'#' + h.slug} data-no-swup>{h.text}</a>)}
       </nav>
     </details>
   </note-outline>
@@ -35,7 +43,7 @@ class NoteOutline extends HTMLElement {
     const panel = this.querySelector('details');
     const nav = this.querySelector('nav');
     if (!panel || !nav) return;
-    const links = Array.from(nav.querySelectorAll('a'));
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[data-section-link]'));
     const article = this.parentElement?.querySelector('article');
     if (!article) return;
     const targets = links.map(link => document.getElementById(link.getAttribute('href')!.slice(1)));

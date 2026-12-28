@@ -1,0 +1,177 @@
+[data-lab="segtree"] .sg-root {
+  --ink: var(--lab-ink);
+  --blue: var(--lab-blue);
+  --hot: var(--lab-hot);
+  --line: var(--lab-line);
+  --paper: var(--lab-bg);
+  --muted: var(--lab-muted);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+  container: sg / inline-size;
+}
+[data-lab="segtree"] .sg-root * { box-sizing: border-box; }
+[data-lab="segtree"] :is(button, select) {
+  color: inherit;
+  background: var(--paper);
+  font: inherit;
+  line-height: 1.2;
+  font-weight: 550;
+  padding: 3px 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-height: 42px;
+  min-width: 42px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+[data-lab="segtree"] select { padding-inline: 6px; color: var(--blue); font-size: 16px; }
+[data-lab="segtree"] :is(button,select):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+[data-lab="segtree"] .sg-inputs,
+[data-lab="segtree"] .sg-controls,
+[data-lab="segtree"] .sg-range,
+[data-lab="segtree"] .sg-phases { display: flex; align-items: center; gap: 8px; }
+[data-lab="segtree"] .sg-inputs { justify-content: space-between; flex-wrap: wrap; }
+[data-lab="segtree"] .sg-phases button { border-color: transparent; padding-inline: 10px; }
+[data-lab="segtree"] .sg-phases button[aria-pressed="true"] {
+  color: var(--blue);
+  background: var(--lab-wash);
+  box-shadow: inset 0 -3px currentColor;
+  font-weight: 700;
+}
+[data-lab="segtree"] .sg-guide {
+  margin: 9px 0 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+[data-lab="segtree"] .sg-ruler,
+[data-lab="segtree"] .sg-level {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+[data-lab="segtree"] .sg-level + .sg-level { margin-top: 18px; }
+[data-lab="segtree"] .sg-segment {
+  position: relative;
+  margin: 0 3px;
+  height: 36px;
+  line-height: 34px;
+  font-weight: 550;
+  font-size: 17px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--muted);
+}
+[data-lab="segtree"] .sg-level:not(:last-child) .sg-segment::after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  width: 50%;
+  height: 9px;
+  bottom: -19px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+}
+[data-lab="segtree"] .sg-level:not(:last-child) .sg-segment::before {
+  content: "";
+  position: absolute;
+  height: 9px;
+  bottom: -10px;
+  left: 50%;
+  border-left: 1px solid var(--line);
+}
+[data-lab="segtree"] .sg-segment[data-state="done"] {
+  color: var(--paper);
+  border-color: var(--blue);
+  background: var(--blue);
+  font-weight: 700;
+}
+[data-lab="segtree"] .sg-segment[data-state="focus"] {
+  box-shadow: inset 0 -3px var(--hot);
+  border-color: var(--hot);
+  color: var(--hot);
+  background: color-mix(in srgb, var(--hot) 9%, var(--paper));
+  font-weight: 700;
+}
+[data-lab="segtree"] .sg-segment[data-state="waiting"] {
+  color: var(--blue);
+  border: 1px dashed;
+  background: var(--lab-wash);
+}
+[data-lab="segtree"] .sg-segment[data-state="stale"] {
+  border: 1px dashed;
+  text-decoration: line-through 2px var(--hot);
+}
+[data-lab="segtree"] .sg-index {
+  margin-top: 5px;
+  border-top: 2px solid transparent;
+  padding: 3px 0 8px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+[data-lab="segtree"] .sg-active { border-top-color: currentColor; color: var(--blue); font-weight: 700; }
+[data-lab="segtree"] .sg-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 2cqi, 14px);
+  color: var(--muted);
+  margin-bottom: 10px;
+  font-size: clamp(14px, 3cqi, 16px);
+}
+[data-lab="segtree"] .sg-part[data-state="done"] { color: var(--blue); font-weight: 650; }
+[data-lab="segtree"] .sg-part[data-state="focus"] { color: var(--hot); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+[data-lab="segtree"] .sg-note { background: var(--lab-wash); border-left: 3px solid var(--blue); padding: 9px 12px; }
+[data-lab="segtree"] .sg-title { font-weight: 650; color: var(--blue); font-size: 17px; }
+[data-lab="segtree"] .sg-reason { margin-top: 3px; }
+[data-lab="segtree"] .sg-controls { margin-top: 12px; }
+[data-lab="segtree"] .sg-progress { margin-left: auto; color: var(--muted); font-size: 14px; white-space: nowrap; }
+[data-lab="segtree"] .sg-controls button:last-child { background: var(--blue); color: var(--paper); border-color: var(--blue); }
+[data-lab="segtree"] .sg-controls button[aria-disabled="true"] {
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  font-weight: 400;
+  background: transparent;
+  cursor: default;
+}
+@media (hover: hover) {
+  [data-lab="segtree"] .sg-root button:not([aria-disabled="true"]):hover {
+    border-color: var(--blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-lab="segtree"] button { transition: border-color 120ms; }
+}
+@container sg (max-width: 520px) {
+  [data-lab="segtree"] .sg-range,
+  [data-lab="segtree"] .sg-phases { width: 100%; justify-content: space-between; gap: 4px; }
+  [data-lab="segtree"] .sg-range button { margin-left: auto; }
+  [data-lab="segtree"] .sg-range { gap: 7px; }
+  [data-lab="segtree"] .sg-phases button { flex: 1 1 auto; padding-inline: 6px; }
+  [data-lab="segtree"] .sg-segment { margin: 0 2px; font-size: 16px; }
+  [data-lab="segtree"] .sg-controls { gap: 6px; }
+  [data-lab="segtree"] .sg-controls button { padding-inline: 7px; }
+  [data-lab="segtree"] .sg-note { padding-inline: 8px; }
+  [data-lab="segtree"] .sg-title { font-size: 15px; }
+  [data-lab="segtree"] .sg-reason { font-size: 14px; }
+}
+@container sg (max-width: 380px) {
+  [data-lab="segtree"] .sg-note { min-height: 86px; }
+}
+@container sg (max-width: 310px) {
+  [data-lab="segtree"] .sg-guide { font-size: 13px; }
+  [data-lab="segtree"] .sg-title { font-size: 14px; }
+  [data-lab="segtree"] .sg-controls button { padding-inline: 5px; font-size: 14px; }
+  [data-lab="segtree"] .sg-range { gap: 5px; }
+  [data-lab="segtree"] .sg-range button { padding-inline: 8px; }
+  [data-lab="segtree"] .sg-progress { font-size: 13px; }
+}

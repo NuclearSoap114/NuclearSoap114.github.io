@@ -1,0 +1,207 @@
+[data-lab="bits"] .bits-lesson {
+  --key: color-mix(in srgb, var(--lab-blue) 81%, var(--lab-ink));
+  --accent: color-mix(in srgb, var(--lab-hot) 78%, var(--lab-ink));
+  --soft: color-mix(in srgb, var(--lab-muted) 84%, var(--lab-ink));
+  --heat: color-mix(in srgb, var(--lab-hot) 10%, var(--lab-bg));
+  --numbers: ui-monospace, SFMono-Regular, Consolas, monospace;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 3px;
+  color: var(--lab-ink);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  text-align: start;
+  line-height: 1.55;
+  container-type: inline-size;
+}
+[data-lab="bits"] .bits-lesson * { box-sizing: border-box; min-width: 0; }
+[data-lab="bits"] .bits-lesson button {
+  appearance: none;
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  border: 1px solid var(--lab-line);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+  padding: 5px 14px;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+[data-lab="bits"] .bits-choice button {
+  flex: 1;
+  padding-inline: 3px;
+  color: var(--soft);
+  border-color: transparent;
+  background: transparent;
+}
+[data-lab="bits"] .bits-choice button[aria-pressed="true"] {
+  color: var(--key);
+  background: var(--lab-wash);
+  border-block-end: 3px solid;
+  font-weight: 750;
+}
+[data-lab="bits"] .bits-lesson :focus-visible {
+  outline: 2px solid var(--key);
+  outline-offset: 2px;
+}
+[data-lab="bits"] .bits-choice, [data-lab="bits"] .bits-nav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+[data-lab="bits"] .bits-progress {
+  margin-inline: auto;
+  font: 500 13px var(--numbers);
+  color: var(--soft);
+  white-space: nowrap;
+}
+[data-lab="bits"] .bits-nav button:last-child {
+  color: var(--lab-bg);
+  background: var(--key);
+  border-color: var(--key);
+}
+[data-lab="bits"] .bits-lesson button[aria-disabled="true"] {
+  background: transparent;
+  border: 1px dashed var(--lab-line);
+  color: var(--soft);
+  cursor: default;
+  font-weight: 450;
+}
+[data-lab="bits"] .bits-note {
+  padding: 10px 13px;
+  background: var(--lab-wash);
+  border-inline-start: 3px solid var(--key);
+  min-height: 91px;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+[data-lab="bits"] .bits-note b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--key);
+}
+[data-lab="bits"] .bits-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-weight: 650;
+}
+[data-lab="bits"] .bits-caption span { color: var(--soft); font-size: 13px; font-weight: 450; }
+[data-lab="bits"] .bits-lesson [hidden] { display: none !important; }
+@media (hover: hover) {
+  [data-lab="bits"] .bits-lesson button:not([aria-disabled="true"]):hover {
+    border-color: var(--key);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@container (max-width: 410px) {
+  [data-lab="bits"] .bits-nav button { padding-inline: 8px; }
+  [data-lab="bits"] .bits-note { min-height: 113px; }
+}
+@container (max-width: 300px) {
+  [data-lab="bits"] .bits-nav button { padding-inline: 5px; }
+  [data-lab="bits"] .bits-choice, [data-lab="bits"] .bits-nav { gap: 5px; }
+  [data-lab="bits"] .bits-progress { font-size: 12px; }
+}
+@container (max-width: 215px) {
+  [data-lab="bits"] .bits-choice, [data-lab="bits"] .bits-nav { flex-wrap: wrap; }
+}
+@media (forced-colors: active) {
+  [data-lab="bits"] .bits-lesson button[aria-pressed="true"] { border: 2px solid ButtonText; }
+}
+
+[data-lab="bits"] .bits-number {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+[data-lab="bits"] .bits-number button {
+  padding: 4px 0;
+  border-radius: 4px;
+  color: var(--soft);
+  font-weight: 500;
+}
+[data-lab="bits"] .bits-number span, [data-lab="bits"] .bits-number small { font-size: 12px; }
+[data-lab="bits"] .bits-number b {
+  display: block;
+  color: inherit;
+  font: 700 21px/1.45 var(--numbers);
+}
+[data-lab="bits"] .bits-number button[aria-pressed="true"] {
+  color: var(--key);
+  background: var(--lab-wash);
+  border-color: currentColor;
+}
+[data-lab="bits"] .bits-number button.bits-mark {
+  color: var(--accent);
+  background: var(--heat);
+  border-color: currentColor;
+  box-shadow: inset 0 -3px currentColor;
+}
+[data-lab="bits"] .bits-settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+[data-lab="bits"] .bits-settings label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+[data-lab="bits"] .bits-settings input {
+  width: clamp(76px, 34cqi, 240px);
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--key);
+}
+[data-lab="bits"] .bits-settings b { font: 700 16px var(--numbers); color: var(--key); }
+[data-lab="bits"] .bits-settings button { padding-inline: 8px; color: var(--key); }
+[data-lab="bits"] .bits-grid {
+  border-top: 1px solid var(--lab-line);
+  padding-block-start: 8px;
+}
+[data-lab="bits"] .bits-row {
+  display: grid;
+  grid-template-columns: 60px repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  text-align: center;
+}
+[data-lab="bits"] .bits-row span { text-align: left; color: var(--soft); font-size: 13px; }
+[data-lab="bits"] .bits-row b { font: 500 17px/32px var(--numbers); }
+[data-lab="bits"] .bits-row .bits-lit {
+  background: var(--heat);
+  color: var(--accent);
+  font-weight: 700;
+}
+[data-lab="bits"] .bits-row:last-child { border-top: 1px solid var(--lab-line); color: var(--key); }
+[data-lab="bits"] .bits-row:last-child b { font-weight: 750; }
+[data-lab="bits"] .bits-row:last-child .bits-lit { box-shadow: inset 0 -2px currentColor; }
+[data-lab="bits"] .bits-formula { color: var(--key); font: 650 16px/1.6 var(--numbers); }
+@container (max-width: 300px) {
+  [data-lab="bits"] .bits-row { grid-template-columns: 44px repeat(5, minmax(0, 1fr)); }
+  [data-lab="bits"] .bits-number span, [data-lab="bits"] .bits-number small { font-size: 11px; }
+  [data-lab="bits"] .bits-choice button { font-size: 13px; }
+  [data-lab="bits"] .bits-settings button { padding-inline: 5px; }
+  [data-lab="bits"] .bits-formula { font-size: 14px; }
+}
+@container (max-width: 239px) {
+  [data-lab="bits"] .bits-number { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; }
+  [data-lab="bits"] .bits-settings { flex-wrap: wrap; }
+}

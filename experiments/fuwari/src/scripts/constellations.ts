@@ -1,3 +1,4 @@
+import { panorama, thread } from './panorama.ts'
 import type { Field, Lesson } from '../data/fields'
 import { lineage } from '../utils/order.ts'
 
@@ -8,6 +9,7 @@ export interface Point {
   above?: boolean
 }
 interface Drawing {
+  cell?: number
   width: number
   height: number
   points: Point[]
@@ -53,6 +55,15 @@ export function nearSky(target: Lesson, index: Index, width: number, height: num
     place(older[1], .025, .93)
     place(prior[1], .46, .78)
     place(target.id, .94, .42)
+  } else if (prior.length > 2) {
+    // A graph walk needs an adjacency list, a queue and recursion. All
+    // three are genuine prerequisites, even on the narrowest overview.
+    prior.forEach((id,i)=>{
+      const t=i/(prior.length-1)
+      place(id,.025+.12*Math.sin(Math.PI*t),.055+.89*t,t<=.5)
+    })
+    place(target.id,next.length?.56:.875,.42,true)
+    if(next.length)place(next[0],.965,.81)
   } else if (prior.length === 2) {
     // Two paths converge. If they share a starting note, it is just one star.
     if (shared) {
@@ -108,11 +119,12 @@ export function nearSky(target: Lesson, index: Index, width: number, height: num
 
 // Pack connected components separately. Columns are ordered by topological
 // layer. Barycentric sweeps tend to place siblings next to one another.
-export function fieldSky(field: Field, index: Index, width: number): Drawing {
+export function fieldSky(field: Field, index: Index, width: number, belongs: (n:Lesson)=>Field=n=>n.field): Drawing {
   const ids = new Set<string>()
-  for (const n of index.values()) if (n.field === field) {
+  for (const n of index.values()) if (belongs(n) === field) {
     for (const id of lineage(n, index)) ids.add(id)
   }
+  if (field==='algo' && ids.size) return panorama(Array.from(ids,id=>index.get(id)!),width)
   const adjacent = (id: string) => [...parents(index.get(id)!), ...index.get(id)!.after]
   const groups: Lesson[][] = []
   while (ids.size) {
@@ -262,7 +274,8 @@ export function renderChart(container: HTMLElement, drawing: Drawing, focus: Les
     const lesson = index.get(point.id)!
     for (const id of parents(lesson)) {
       const start = locations.get(id)
-      if (start) {
+      if (start && drawing.cell) thread(svg,start,point,drawing.cell)
+      else if (start) {
         const edge=drawEdge(svg,start,point,edges.length,compact,drawing,full ? "" : focus.id)
         edges.push(edge)
         threads.push(...edge.samples)
@@ -284,10 +297,14 @@ export function renderChart(container: HTMLElement, drawing: Drawing, focus: Les
       const split = lesson.label.indexOf('与')
       name.replaceChildren(lesson.label.slice(0,split),document.createElement('br'),lesson.label.slice(split))
     }
+    if (drawing.cell) {
+      name.style.cssText='top:34px;left:50%;transform:translateX(-50%);white-space:normal;text-wrap:balance;max-width:'+(drawing.cell-26)+'px'
+    }
     button.append(core,name)
     fragment.append(button)
   }
   container.replaceChildren(fragment)
+  if (drawing.cell) return
   // Labels use their actual type widths, including mixed Latin/CJK titles.
   // Clamp to the viewport and keep clear of both neighbouring cores and text.
   const buttons = Array.from(container.querySelectorAll<HTMLElement>('.star'))

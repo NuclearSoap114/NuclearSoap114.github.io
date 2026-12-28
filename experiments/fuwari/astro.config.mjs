@@ -1,3 +1,4 @@
+import {mkdir, rename, rmdir} from "node:fs/promises";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
 import tailwind from "@astrojs/tailwind";
@@ -105,7 +106,19 @@ export default defineConfig({
 			}
 		}),
         svelte(),
-		sitemap(),
+		sitemap({filter: page => !page.endsWith("/chirpy-feed/")}),
+        {
+            name: "chirpy-feed",
+            hooks: {
+                "astro:build:done": async ({dir}) => {
+                    // Keep Chirpy's existing feed out of the atlas and Pagefind.
+                    const cache = new URL("./.astro/", import.meta.url)
+                    await mkdir(cache, {recursive:true})
+                    await rename(new URL("./chirpy-feed/index.html",dir), new URL("chirpy.html",cache))
+                    await rmdir(new URL("./chirpy-feed/",dir))
+                },
+            },
+        },
 	],
 	markdown: {
 		remarkPlugins: [

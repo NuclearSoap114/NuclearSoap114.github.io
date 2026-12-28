@@ -43,6 +43,7 @@ export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
         { name: "笔记", url: "/notes/", external: false },
+        { name: "算法路线", url: "/algorithm/", external: false },
         { name: "星图", url: "/stars/", external: false },
 		LinkPreset.Archive,
 		LinkPreset.About,

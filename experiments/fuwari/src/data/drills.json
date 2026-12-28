@@ -1,0 +1,290 @@
+{
+  "start": [
+    {
+      "site": "AtCoder",
+      "code": "ABC308 A",
+      "title": "New Scheme",
+      "url": "https://atcoder.jp/contests/abc308/tasks/abc308_a?lang=en",
+      "lesson": "arrays",
+      "cue": "从按格号查数改成逐格检查。要和前一格比较，第一格怎么办？"
+    },
+    {
+      "site": "AtCoder",
+      "code": "ABC332 B",
+      "title": "Glass and Mug",
+      "url": "https://atcoder.jp/contests/abc332/tasks/abc332_b?lang=en",
+      "lesson": "simulate",
+      "cue": "传卡片时大家一起动。小杯刚满、大杯刚空，下一轮该先处理哪一只？"
+    }
+  ],
+  "repr": [
+    {
+      "site": "AtCoder",
+      "code": "ABC220 B",
+      "title": "Base K",
+      "url": "https://atcoder.jp/contests/abc220/tasks/abc220_b?lang=en",
+      "lesson": "numeral",
+      "cue": "例题只换一个数的进制。现在要算乘积，两个数各自能用 int 存下，乘积呢？"
+    },
+    {
+      "site": "AtCoder",
+      "code": "ABC171 E",
+      "title": "Red Scarf",
+      "url": "https://atcoder.jp/contests/abc171/tasks/abc171_e?lang=en",
+      "lesson": "xor-rules",
+      "cue": "笔记里两个相同的数异或会抵消。只有两条围巾时，谁报的是谁的数？"
+    }
+  ],
+  "basic": [
+    {
+      "site": "CSES",
+      "code": "1652",
+      "title": "Forest Queries",
+      "url": "https://cses.fi/problemset/task/1652/",
+      "lesson": "prefix-grid",
+      "cue": "数字表换成了森林图。只框住一格时，空地和树各贡献多少？"
+    },
+    {
+      "site": "CSES",
+      "code": "1630",
+      "title": "Tasks and Deadlines",
+      "url": "https://cses.fi/problemset/task/1630/",
+      "lesson": "greedy",
+      "cue": "订单按分钟收费，这里看期限。两项任务耗时相同，调换后总奖励会变吗？"
+    }
+  ],
+  "search": [
+    {
+      "site": "CSES",
+      "code": "1623",
+      "title": "Apple Division",
+      "url": "https://cses.fi/problemset/task/1623/",
+      "lesson": "prune",
+      "cue": "装包超重就能停。分苹果时一堆暂时偏重，后面的苹果还有机会补平吗？"
+    },
+    {
+      "site": "CSES",
+      "code": "1193",
+      "title": "Labyrinth",
+      "url": "https://cses.fi/problemset/task/1193/",
+      "lesson": "maze",
+      "cue": "起终点换成 A 和 B。两格相邻，或两格被墙隔开，第一行该分别输出什么？"
+    }
+  ],
+  "struct": [
+    {
+      "site": "CSES",
+      "code": "1676",
+      "title": "Road Construction",
+      "url": "https://cses.fi/problemset/task/1676/",
+      "lesson": "dsu",
+      "cue": "修桥问几对岛还不通。改查连通块个数和最大块的大小，给已相通的两城补条路试试。"
+    },
+    {
+      "site": "AtCoder",
+      "code": "ABC352 D",
+      "title": "Permutation Subsequence",
+      "url": "https://atcoder.jp/contests/abc352/tasks/abc352_d?lang=en",
+      "lesson": "deque",
+      "cue": "报价要看连续几天。若只挑两个连续整数，它们在原排列里能隔着别的数吗？"
+    }
+  ],
+  "range": [
+    {
+      "site": "CSES",
+      "code": "1647",
+      "title": "Static Range Minimum Queries",
+      "url": "https://cses.fi/problemset/task/1647/",
+      "lesson": "sparse",
+      "cue": "从查最高值和最低值的差改成只查最低值。区间只剩一天时该报什么？"
+    },
+    {
+      "site": "CSES",
+      "code": "1649",
+      "title": "Dynamic Range Minimum Queries",
+      "url": "https://cses.fi/problemset/task/1649/",
+      "lesson": "segtree",
+      "cue": "从查最大值改成查最小值。两个位置并列最低，只改大其中一个，再查整段呢？"
+    }
+  ],
+  "dp": [
+    {
+      "site": "AtCoder",
+      "code": "DP A",
+      "title": "Frog 1",
+      "url": "https://atcoder.jp/contests/dp/tasks/dp_a?lang=en",
+      "lesson": "dp",
+      "cue": "选数时看末项取不取，跳石头时要算代价。最后一跳能从哪几块石头来？"
+    },
+    {
+      "site": "AtCoder",
+      "code": "DP N",
+      "title": "Slimes",
+      "url": "https://atcoder.jp/contests/dp/tasks/dp_n?lang=en",
+      "lesson": "stones",
+      "cue": "石子例子里的数都很小。史莱姆的大小接近上限，合并途中还用 int 行吗？"
+    }
+  ],
+  "graph": [
+    {
+      "site": "AtCoder",
+      "code": "DP G",
+      "title": "Longest Path",
+      "url": "https://atcoder.jp/contests/dp/tasks/dp_g?lang=en",
+      "lesson": "dag-dp",
+      "cue": "车票例子从一号站出发。换成起点任选，画一张一号站孤立的图试试。"
+    },
+    {
+      "site": "CSES",
+      "code": "1672",
+      "title": "Shortest Routes II",
+      "url": "https://cses.fi/problemset/task/1672/",
+      "lesson": "floyd",
+      "cue": "笔记画的是单向边。若两城间有两条双向路，最后读到的更长，反向查询会怎样？"
+    }
+  ],
+  "network": [
+    {
+      "site": "AtCoder",
+      "code": "ABC327 D",
+      "title": "Good Tuple Problem",
+      "url": "https://atcoder.jp/contests/abc327/tasks/abc327_d?lang=en",
+      "lesson": "bipartite",
+      "cue": "排赛程时每行写一对冲突。换成两行下标，哪些位置必须填不同的数？"
+    },
+    {
+      "site": "CSES",
+      "code": "1691",
+      "title": "Mail Delivery",
+      "url": "https://cses.fi/problemset/task/1691/",
+      "lesson": "euler",
+      "cue": "例题可以停在别处。若邮局孤立、其余路口连成一圈，还能送完信吗？"
+    }
+  ],
+  "tree": [
+    {
+      "site": "CSES",
+      "code": "1674",
+      "title": "Subordinates",
+      "url": "https://cses.fi/problemset/task/1674/",
+      "lesson": "euler-order",
+      "cue": "子树区间把根也算在内。改成统计下属人数，只有一人的公司该怎么报？"
+    },
+    {
+      "site": "CSES",
+      "code": "1133",
+      "title": "Tree Distances II",
+      "url": "https://cses.fi/problemset/task/1133/",
+      "lesson": "reroot",
+      "cue": "集合点例题按人数算路程。现在每个点只算一次，树里只剩一个点时呢？"
+    }
+  ],
+  "str": [
+    {
+      "site": "AtCoder",
+      "code": "ABC177 B",
+      "title": "Substring",
+      "url": "https://atcoder.jp/contests/abc177/tasks/abc177_b?lang=en",
+      "lesson": "strings",
+      "cue": "找鼓点时遇到不同字符就换起点。现在允许改字，这样会错过什么？"
+    },
+    {
+      "site": "CSES",
+      "code": "1111",
+      "title": "Longest Palindrome",
+      "url": "https://cses.fi/problemset/task/1111/",
+      "lesson": "manacher",
+      "cue": "笔记只求长度和个数。最长回文贴着开头且长度为偶数，截出来会少一个字吗？"
+    }
+  ],
+  "math": [
+    {
+      "site": "AtCoder",
+      "code": "ABC070 C",
+      "title": "Multiple Clocks",
+      "url": "https://atcoder.jp/contests/abc070/tasks/abc070_c?lang=en",
+      "lesson": "gcd",
+      "cue": "两块灯牌换成一排钟。添一座钟后，原来同时对齐的时刻还有哪些可用？"
+    },
+    {
+      "site": "CSES",
+      "code": "1082",
+      "title": "Sum of Divisors",
+      "url": "https://cses.fi/problemset/task/1082/",
+      "lesson": "quotients",
+      "cue": "笔记里同一段的商都一样。两个约数出现次数相同，对总和的贡献也一样吗？"
+    }
+  ],
+  "comb": [
+    {
+      "site": "AtCoder",
+      "code": "ABC185 C",
+      "title": "Duodecim Ferra",
+      "url": "https://atcoder.jp/contests/abc185/tasks/abc185_c?lang=en",
+      "lesson": "stars-bars",
+      "cue": "分糖时有人可以空手。换成切铁棒，能在同一个位置连切两刀吗？"
+    },
+    {
+      "site": "AtCoder",
+      "code": "DP I",
+      "title": "Coins",
+      "url": "https://atcoder.jp/contests/dp/tasks/dp_i?lang=en",
+      "lesson": "prob-dp",
+      "cue": "投篮看连中，抛硬币看多数。正反面交替出现、首尾都是正面，该不该算？"
+    }
+  ],
+  "geo": [
+    {
+      "site": "AtCoder",
+      "code": "ABC181 C",
+      "title": "Collinearity",
+      "url": "https://atcoder.jp/contests/abc181/tasks/abc181_c?lang=en",
+      "lesson": "cross",
+      "cue": "原来给定三点判断转向，现在要自己挑三个点。竖直排成一列时怎么判？"
+    },
+    {
+      "site": "CSES",
+      "code": "2195",
+      "title": "Convex Hull",
+      "url": "https://cses.fi/problemset/task/2195/",
+      "lesson": "hull",
+      "cue": "图钉例子只留拐点。若凸包一条直边上还有几个点，这次要不要报出来？"
+    }
+  ],
+  "advanced": [
+    {
+      "site": "CSES",
+      "code": "1161",
+      "title": "Stick Divisions",
+      "url": "https://cses.fi/problemset/task/1161/",
+      "lesson": "huffman",
+      "cue": "合果子时两堆变一堆，切木棍时一根变两根。画成树后，每一刀的费用记在哪儿？"
+    },
+    {
+      "site": "AtCoder",
+      "code": "DP Z",
+      "title": "Frog 3",
+      "url": "https://atcoder.jp/contests/dp/tasks/dp_z?lang=en",
+      "lesson": "hull-dp",
+      "cue": "装箱从总重为零开始。第一块石头已经有高度，只有两块石头时费用从哪儿算？"
+    }
+  ],
+  "play": [
+    {
+      "site": "CSES",
+      "code": "1662",
+      "title": "Subarray Divisibility",
+      "url": "https://cses.fi/problemset/task/1662/",
+      "lesson": "algo-15",
+      "cue": "区间和从恰好为零改成能被数组长度整除。哪些不同的前缀和可以归为一类？"
+    },
+    {
+      "site": "AtCoder",
+      "code": "ABC073 D",
+      "title": "joisino's travel",
+      "url": "https://atcoder.jp/contests/abc073/tasks/abc073_d?lang=en",
+      "lesson": "tour",
+      "cue": "春游最多能排十五站，这次最多八站。只去两站时，能抄近路穿过名单外的城吗？"
+    }
+  ]
+}

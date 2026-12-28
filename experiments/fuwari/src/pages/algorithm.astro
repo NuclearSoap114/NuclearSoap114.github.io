@@ -1,0 +1,102 @@
+---
+import MainGridLayout from '../layouts/MainGridLayout.astro'
+import RoutingPrint from '../components/RoutingPrint.astro'
+import {Icon} from 'astro-icon/components'
+import {getNotes} from '../utils/notes'
+import {atlas} from '../utils/atlas'
+import {syllabus,sequence} from '../data/course'
+import {skyLink} from '../data/fields'
+import {exercises} from '../data/shelves'
+import drills from '../data/drills.json'
+import tasks from '../data/checkpoints.json'
+import '../styles/course.css'
+
+const {index}=atlas(await getNotes())
+const parts=syllabus(index).map(part=>{
+ const tasksHere=drills[part.key as keyof typeof drills].map(d=>({...d,lesson:index.get(d.lesson)!}))
+ return {...part,...tasks[part.key as keyof typeof tasks],tasksHere}
+})
+const pad=(n:number)=>String(n).padStart(2,'0')
+---
+<MainGridLayout title="算法路线" description="从第一道 C++ 题到树上算法。按专题看推导、代码和边界例子，按先修关系补缺。">
+ <algorithm-course class="algorithm-course" data-no-swup>
+  <header class="course-desk">
+   <div>
+    <h1>算法路线<span aria-hidden="true"></span></h1>
+    <p>刚开始学，从第一章往下读。卡在某一道题，点篇名旁的分支图，可以倒着找缺的那一步。</p>
+    <div class="course-keys">
+     <span>{parts.length} 章 · {sequence.length} 篇</span>
+     <a href="/stars/?area=algo">算法星图 <Icon name="material-symbols:arrow-outward-rounded"/></a>
+    </div>
+   </div>
+   <RoutingPrint/>
+  </header>
+  <div class="syllabus">
+   <nav class="course-rail" aria-label="章节目录">
+    <label class="jump-chapter" hidden>
+     <select aria-label="跳到章节" data-jump-chapter>
+      {parts.map(({name,key},i)=><option value={key}>{pad(i+1)}　{name}</option>)}
+     </select>
+     <Icon name="material-symbols:keyboard-arrow-down-rounded"/>
+    </label>
+    <div class="chapter-index">
+     {parts.map(({name,key,notes},i)=><a data-chapter={key} href={'#'+key}>
+      <span>{pad(i+1)}</span>{name}<small>{notes.length}</small>
+     </a>)}
+    </div>
+    <div class="reading-state" hidden>
+     <span role="status" data-counter></span><a href="#sources" aria-label="查看进度保存说明和参考来源">说明</a>
+    </div>
+   </nav>
+   <div class="chapter-list">
+   {parts.map(({key,name,notes,lead,question,answer,tasksHere},i)=>
+    <section id={key} class="course-chapter" aria-labelledby={'chapter-'+key}>
+     <header class="unit-heading">
+      <h2 id={'chapter-'+key}><b>{pad(i+1)}</b>{name}</h2>
+      <a href={'/stars/?area=algo&lane='+encodeURIComponent(name)} aria-label={name+'专题图'} title={name+'专题图'}>
+       <Icon name="material-symbols:open-in-full-rounded"/>
+      </a>
+     </header>
+     <p>{lead}</p>
+     <ol>
+      {notes.map((n,j)=><li id={'lesson-'+n.id} data-lesson-row={n.id}>
+       <button type="button" class="lesson-done" aria-label={'标记已读《'+n.title+'》'} aria-pressed="false" title="标记已读" data-mark={n.id} disabled>
+        <span>{pad(j+1)}</span>
+        <Icon name="material-symbols:check-rounded"/>
+       </button>
+       <a class="unit-read" href={n.url}><strong>{n.title}{exercises.includes(n.id)&&<i aria-label="动手算" title="动手算"></i>}</strong>
+        {n.hook&&<small>{n.hook}</small>}
+       </a>
+       {(Object.keys(n.needs).length||n.after.length)>0&&<a class="unit-graph" href={skyLink(n.id)} aria-label={n.label+'的先修与后续'} title="查看先修与后续">
+        <svg viewBox="0 0 24 18" fill="currentColor" aria-hidden="true"><path d="M3 13L11 4L21 11" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="3" cy="13" r="2.8"/><circle cx="11" cy="4" r="2.8"/><circle cx="21" cy="11" r="2.8"/></svg>
+       </a>}
+      </li>)}
+     </ol>
+     <details class="checkpoint"><summary><small>自测</small><span>{question}</span><Icon name="material-symbols:add-rounded"/></summary>
+       <p>{answer}</p>
+     </details>
+     <div data-drill={key}>
+      {tasksHere.map(({url,site,code,title,cue,lesson},num)=>
+       <div class="drill">
+        <small>{num?'进阶':'练习'}</small>
+        <div>
+         <a href={url} target="_blank" rel="noopener noreferrer" class="drill-link">
+          <strong>{site} {code} · {title}</strong><Icon name="material-symbols:arrow-outward-rounded"/>
+         </a>
+         <p>{cue} <a href={lesson.url} class="drill-note">回看{lesson.label}</a></p>
+        </div>
+       </div>
+      )}
+     </div>
+    </section>
+   )}
+   <footer id="sources">
+    <h2>关于这条路线</h2>
+    <p>章节顺序方便从头读，同章的两篇也可以只挑一篇。星图里的箭头表示这篇确实用到了另一篇的做法。圆圈内的序号可以点，勾选结果只保存在当前浏览器。</p>
+    <p>选题参考 <a href="https://oi-wiki.org/contest/roadmap/" target="_blank" rel="noopener noreferrer">OI Wiki 学习路线 ↗</a>，结合博客里的题解重新编排。补写的文章在文内列出具体参考页。每章有一道练习和一道进阶题，链接会打开 AtCoder 或 CSES 的英文原题。新文章的程序按 C++17 编写。旧集训笔记里见到 <code>&lt;bits/stdc++.h&gt;</code>，可以用 GNU C++17 编译。Mac 自带的编译器一般没有这个头文件，要换成实际用到的标准头文件。</p>
+    <a class="course-home" href="/?home"><Icon name="material-symbols:arrow-back-rounded"/>返回首页</a>
+   </footer>
+   </div>
+  </div>
+ </algorithm-course>
+</MainGridLayout>

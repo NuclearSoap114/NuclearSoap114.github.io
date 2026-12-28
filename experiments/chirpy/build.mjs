@@ -19,6 +19,8 @@ function write(route,html){const dest=path.join(out,route,'index.html');fs.mkdir
 function prefix(href){return /^\/(?:notes|posts|about|archive)(?:\/|\?|$)/.test(href)||href==='/'?base+href:href;}
 // Only the already-audited, publicly rendered notes are imported. Obsidian is never read here.
 const home=load(read(path.join(rendered,'index.html')));
+home('.home-feed').remove();
+home('body').append(load(read(path.join(source,'.astro/chirpy.html')))('.home-feed').prop('outerHTML'));
 const directory=load(read(path.join(rendered,'notes/index.html')));
 const avatar=home('.welcome-avatar img').attr('src');
 const wallpaper=home('.welcome-art img').attr('src');
@@ -44,7 +46,7 @@ function fragment(html,{content=false}={}){
   $('.expressive-code').each((i,e)=>{
    const pre=$(e).find('pre').first();
    const lines=pre.find('.ec-line .code');
-   const code=lines.length?lines.map((j,l)=>$(l).html()).get().join('\n'):escape(pre.find('code').text());
+   const code=lines.length?lines.map((j,l)=>$(l).text()==='\n'?'':$(l).html()).get().join('\n'):escape(pre.find('code').text());
    const lang=pre.attr('data-language')||'text';
    $(e).replaceWith(`<div class="chirpy-code"><div class="code-heading"><span>${escape(lang)}</span><button type="button" data-copy-code aria-label="复制代码">复制</button></div><pre><code>${code}</code></pre></div>`);
   });

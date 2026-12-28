@@ -1,10 +1,16 @@
 <script lang="ts">
 import Icon from "@iconify/svelte";
 import { onMount } from "svelte";
-import type { SearchResult } from "@/global";
+import {
+	findTitles,
+	type Hit,
+	type NoteTitle,
+	searchBody,
+} from "../utils/note-search";
 
-type Matches = Awaited<ReturnType<Window["pagefind"]["search"]>>["results"];
-type IndexState = "loading" | "ready" | "failed";
+export let scriptUrl: string;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const pageSize = 8;
 const closedClass = "float-panel-closed";
 
@@ -15,22 +21,72 @@ let mobileButton: HTMLButtonElement;
 let expanded = false;
 let keyword = "";
 let composing = false;
-let indexState: IndexState = "loading";
-let matches: Matches = [];
-let results: SearchResult[] = [];
-let status = "";
+let titles: Promise<NoteTitle[] | null>;
+let engine: Promise<Window["pagefind"] | null>;
+let body: ReturnType<typeof searchBody> | undefined;
+let hits: Hit[] = [];
+let limit = pageSize;
+let warning = "";
 let loading = false;
 let requestId = 0;
 let debounce: ReturnType<typeof setTimeout>;
 
+async function withTimeout<T>(work: Promise<T>, delay = 8000) {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const timeout = new Promise<never>((_, reject) => {
+		timer = setTimeout(() => reject(new Error("Search timed out")), delay);
+	});
+	try {
+		return await Promise.race([work, timeout]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+async function getTitles(): Promise<NoteTitle[]> {
+	const inline = document.querySelector(
+		"book-atlas script[data-book]",
+	)?.textContent;
+	if (inline) return JSON.parse(inline);
+	const response = await fetch(`${base}/search-titles.json`);
+	if (!response.ok) throw new Error("Title index unavailable");
+	return response.json();
+}
+
+async function getEngine(): Promise<Window["pagefind"]> {
+	if (typeof window.pagefind?.search === "function") return window.pagefind;
+	const index = await import(/* @vite-ignore */ scriptUrl);
+	await index.options({ excerptLength: 20 });
+	window.pagefind = index;
+	return index;
+}
+
+// Fetch once on first intent, never on an ordinary page read.
+function prepareSearch() {
+	titles ??= withTimeout(getTitles(), 3500).catch(() => null);
+	if (!import.meta.env.DEV)
+		engine ??= withTimeout(getEngine()).catch(() => null);
+}
+
 // Only user actions open the panel. A late response must never reopen it.
 function showDesktopPanel() {
+	if (composing || document.activeElement !== desktopInput) return;
+	prepareSearch();
 	panel.classList.toggle(closedClass, !desktopInput.value.trim());
 }
 
+function finishComposition(event: CompositionEvent) {
+	composing = false;
+	const input = event.currentTarget as HTMLInputElement;
+	keyword = input.value;
+	if (input === desktopInput) showDesktopPanel();
+}
+
 function togglePanel() {
+	prepareSearch();
 	// Keep focus in the tap handler so mobile browsers open the keyboard.
-	if (!panel.classList.toggle(closedClass)) mobileInput.focus({ preventScroll: true });
+	if (!panel.classList.toggle(closedClass))
+		mobileInput.focus({ preventScroll: true });
 }
 
 function closePanel() {
@@ -41,6 +97,7 @@ function handleEscape(event: KeyboardEvent) {
 	if (
 		event.key !== "Escape" ||
 		event.isComposing ||
+		composing ||
 		panel.classList.contains(closedClass)
 	)
 		return;
@@ -51,59 +108,86 @@ function handleEscape(event: KeyboardEvent) {
 	closePanel();
 }
 
-async function loadResults(id: number, query?: string) {
+// Keep a look-ahead item so the last page never offers an empty "more" click.
+// The generator advances over raw fragments, independent of accepted hit count.
+async function fillPage(id: number, query: string) {
+	if (hits.length > limit || import.meta.env.DEV) {
+		loading = false;
+		return;
+	}
 	loading = true;
-	status = "";
 	try {
-		if (query) {
-			const response = await window.pagefind.search(query);
-			if (id !== requestId) return;
-			matches = response?.results ?? [];
-		}
-		if (!matches.length) {
-			status = "没有找到相关内容，试试其他关键词。";
+		const index = await engine;
+		if (id !== requestId) return;
+		if (!index) {
+			warning = "全文索引加载失败，可以先在笔记目录中查找。";
 			return;
 		}
-		const batch = matches.slice(results.length, results.length + pageSize);
-		const items = await Promise.all(batch.map((item) => item.data()));
-		if (id === requestId) results = [...results, ...items];
-	} catch (error) {
-		if (id !== requestId) return;
-		console.error("Pagefind search failed", error);
-		status = "搜索失败，请稍后重试。";
+		body ??= searchBody(
+			index,
+			query,
+			warning ? null : hits,
+			pageSize,
+			() => id === requestId,
+		);
+		while (hits.length <= limit) {
+			const batch = await withTimeout(body.next());
+			if (id !== requestId || batch.done) return;
+			if (batch.value.partial) warning = "部分正文暂时无法加载。";
+			hits = [...hits, ...batch.value.hits];
+		}
+	} catch {
+		if (id === requestId) warning = "全文搜索暂时不可用，请稍后重试。";
 	} finally {
 		if (id === requestId) loading = false;
 	}
 }
 
-function scheduleSearch(
+function loadMore() {
+	if (loading) return;
+	limit += pageSize;
+	void fillPage(requestId, query);
+}
+
+async function scheduleSearch(
 	query: string,
 	isComposing: boolean,
-	state: IndexState,
+	open: boolean,
 ) {
 	clearTimeout(debounce);
 	const id = ++requestId;
-	matches = [];
-	results = [];
-	status = "";
+	body = undefined;
+	hits = [];
+	limit = pageSize;
+	warning = "";
 	loading = false;
 	if (panel) panel.scrollTop = 0;
-	if (!query || isComposing) return;
+	if (!open || !query || isComposing) return;
 
-	if (import.meta.env.DEV) {
-		status = "开发模式下暂不支持全文搜索。";
-	} else if (state === "failed") {
-		status = "搜索索引加载失败，请刷新页面重试。";
-	} else {
-		loading = true;
-		if (state === "ready") {
-			debounce = setTimeout(() => loadResults(id, query), 200);
-		}
+	prepareSearch();
+	loading = true;
+	const notes = await titles;
+	if (id !== requestId) return;
+	if (notes) hits = findTitles(notes, query);
+	else warning = "标题索引暂时不可用。";
+	if (import.meta.env.DEV) warning = "开发模式下暂不支持全文搜索。";
+	if (hits.length > limit || import.meta.env.DEV) {
+		loading = false;
+		return;
 	}
+	debounce = setTimeout(() => fillPage(id, query), 200);
 }
 
 $: query = keyword.trim();
-$: scheduleSearch(query, composing, indexState);
+$: scheduleSearch(query, composing, expanded);
+$: results = hits.slice(0, limit);
+$: notice =
+	warning ||
+	(expanded && query && !composing && !results.length
+		? loading
+			? "正在搜索…"
+			: "没有找到相关内容，试试其他关键词。"
+		: "");
 
 onMount(() => {
 	// Layout also closes the panel on outside clicks and navigation.
@@ -112,27 +196,10 @@ onMount(() => {
 	});
 	observer.observe(panel, { attributes: true, attributeFilter: ["class"] });
 
-	const ready = () => {
-		indexState = "ready";
-	};
-	const failed = () => {
-		indexState = "failed";
-	};
-	document.addEventListener("pagefindready", ready);
-	document.addEventListener("pagefindloaderror", failed);
-	if (typeof window.pagefind?.search === "function") ready();
-	else if (document.documentElement.dataset.pagefindFailed === "true") failed();
-	const timeout = setTimeout(() => {
-		if (indexState === "loading") failed();
-	}, 8000);
-
 	return () => {
 		requestId++;
 		clearTimeout(debounce);
-		clearTimeout(timeout);
 		observer.disconnect();
-		document.removeEventListener("pagefindready", ready);
-		document.removeEventListener("pagefindloaderror", failed);
 	};
 });
 </script>
@@ -148,7 +215,7 @@ onMount(() => {
     <input type="search" aria-label="搜索笔记全文" placeholder="全文搜索" aria-controls="search-panel"
            bind:this={desktopInput} bind:value={keyword} autocomplete="off"
            on:input={showDesktopPanel} on:focus={showDesktopPanel} on:click={showDesktopPanel}
-           on:compositionstart={() => composing = true} on:compositionend={() => composing = false}
+           on:compositionstart={() => { composing = true; closePanel(); }} on:compositionend={finishComposition}
            class="transition-all pl-10 text-sm bg-transparent outline-0
          h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
     >
@@ -173,37 +240,40 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
         <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
         <input type="search" aria-label="搜索笔记全文" placeholder="全文搜索"
                bind:this={mobileInput} bind:value={keyword} autocomplete="off"
-               on:compositionstart={() => composing = true} on:compositionend={() => composing = false}
+               on:compositionstart={() => composing = true} on:compositionend={finishComposition}
                class="pl-10 absolute inset-0 text-base bg-transparent outline-0
                w-full text-black/50 dark:text-white/50"
         >
     </div>
 
     <!-- search results -->
-    <div role="status" class={status || (loading && !results.length) ? "text-sm text-75" : "sr-only"}>
-        {#if status || (loading && !results.length)}
-            <p class="px-3 py-2">{status || "正在搜索…"}</p>
+    <div role="status" class={notice ? "text-sm text-75" : "sr-only"}>
+        {#if notice}
+            <p class="px-3 py-2">{notice}</p>
         {:else if results.length}
-            共 {matches.length} 条结果，已显示 {results.length} 条。
+            已显示 {results.length} 条结果。{loading ? "正在搜索正文…" : hits.length > limit ? "可加载更多。" : ""}
         {/if}
     </div>
-    {#each results as item}
+    {#each results as item (item.url)}
         <a href={item.url} on:click={closePanel}
            class="transition first-of-type:mt-2 lg:first-of-type:mt-0 group block
        rounded-xl text-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
             <div class="transition text-90 inline-flex font-bold group-hover:text-[var(--primary)]">
-                {item.meta.title}<Icon icon="fa6-solid:chevron-right" class="transition text-[0.75rem] translate-x-1 my-auto text-[var(--primary)]"></Icon>
+                {item.title}<Icon icon="fa6-solid:chevron-right" class="transition text-[0.75rem] translate-x-1 my-auto text-[var(--primary)]"></Icon>
             </div>
             <div class="transition text-sm text-50">
-                {@html item.excerpt}
+                {#if item.caption}{item.caption}{:else if item.excerpt}{@html item.excerpt}{/if}
             </div>
         </a>
     {/each}
-    {#if results.length < matches.length && (results.length || !loading)}
+    {#if hits.length > limit || (loading && limit > pageSize)}
         <button type="button" class="btn-plain w-full rounded-xl py-2 text-sm"
-                disabled={loading} on:click={() => loadResults(requestId)}>
+                disabled={loading} on:click={loadMore}>
             {loading ? "正在加载…" : "加载更多"}
         </button>
+    {/if}
+    {#if warning}
+        <a class="block px-3 py-2 underline" href={base + "/notes/?q=" + encodeURIComponent(query)} on:click={closePanel}>在目录中查找</a>
     {/if}
 </div>
 
@@ -220,5 +290,7 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
     max-height: calc(100vh - 100px);
     max-height: calc(100dvh - 100px);
     overflow-y: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
   }
 </style>

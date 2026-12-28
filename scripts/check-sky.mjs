@@ -2,8 +2,9 @@
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {resolve, sep} from 'node:path'
+import {activities} from '../experiments/fuwari/src/data/activities.ts'
 import {levels, lineage} from '../experiments/fuwari/src/utils/order.ts'
-import {nearSky} from '../experiments/fuwari/src/scripts/constellations.ts'
+import {fieldSky,nearSky} from '../experiments/fuwari/src/scripts/constellations.ts'
 import {skies} from '../experiments/fuwari/src/data/fields.ts'
 
 const read = path => readFileSync(path,'utf8')
@@ -15,7 +16,26 @@ const map = new Map(stars.map(n=>[n.id,n]))
 assert.equal(new Set(stars.map(n=>n.url)).size,stars.length,'Two stars for one article')
 const layers = levels(stars)
 const root = resolve('dist/notes')
-const activities = {matrix:'matrix', mobius:'mobius', xor:'basis', replacement:'pages', bayes:'bayes'}
+for(const [key, [id,question]] of Object.entries(activities)){
+  assert(map.has(key)&&question.trim().length,'Invalid practice key '+key)
+  assert(read('experiments/fuwari/src/labs/'+id+'/demo.ts').includes('mount('),'Missing activity '+id)
+}
+// Build the path as a reader sees it, including the order of parallel
+// prerequisites on the printed page. Validate every actual article footer.
+const itineraries = new Map(stars.map(n=>[n.id,[]]))
+for (const goal of stars) {
+  const family = lineage(goal,map)
+  const steps = stars.filter(n=>family.has(n.id))
+  if (steps.length < 2) continue
+  assert.equal(steps.at(-1).id,goal.id)
+  for (const [i,current] of steps.entries()) {
+    const next = steps[i+1]
+    itineraries.get(current.id).push({
+      id:goal.id, label:goal.label, size:steps.length, step:i+1,
+      ...(next ? {next:[next.label,next.url]} : {})
+    })
+  }
+}
 let edges=0
 for(const [step,layer] of layers.entries()) {
   for (const n of layer) {
@@ -25,8 +45,13 @@ for(const [step,layer] of layers.entries()) {
     assert(file.startsWith(root+sep),'Bad article path')
     const source=read(file)
     assert(source.includes('data-lesson="'+n.id+'"'),n.id+' missing a return link')
+    const paths=source.match(/\bdata-paths="([^"]*)"/)
+    assert(paths,'Missing target data '+n.id)
+    const encoded=paths[1].replace(/&#34;|&quot;/g,'"').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+    assert.deepEqual(JSON.parse(encoded),itineraries.get(n.id),'Incorrect target navigation '+n.id)
+    assert.equal(source.includes('<nav data-reading-next'),!!itineraries.get(n.id).length,'Incorrect target footer '+n.id)
     if (activities[n.id]) {
-      assert(source.includes('data-activity="'+activities[n.id]+'"'), n.id+' missing a practice panel')
+      assert(source.includes('data-activity="'+activities[n.id][0]+'"'), n.id+' missing a practice panel')
     }
     const parents = Object.keys(n.needs)
     const family = lineage(n,map)
@@ -68,11 +93,52 @@ for (const goal of stars) {
   }
 }
 for(const s of skies) {
-  assert(s.fields.includes(map.get(s.entry)?.field),'Invalid starting point for '+s.name)
+  assert(stars.some(n=>s.fields.includes(n.field)),'Empty subject '+s.name)
+}
+// A subject shows the whole prerequisite closure, including independent
+// notes. The algorithm view merges the data-structure and algorithm fields.
+const subject = n=>n.field==='ds'?'algo':n.field
+for(const field of new Set(stars.map(subject))){
+  const scope=new Set(stars.filter(n=>subject(n)===field).flatMap(n=>[...lineage(n,map)]))
+  for(const width of [320,780,1440]){
+    const draw=fieldSky(field,map,width,subject)
+    const positions=new Map(draw.points.map(p=>[p.id,p]))
+    assert.equal(draw.points.length,scope.size,'Duplicated or missing note in '+field)
+    assert.deepEqual(new Set(positions.keys()),scope)
+    for(const p of draw.points){
+      assert(p.x>=0&&p.y>=0&&p.x<=draw.width&&p.y<=draw.height,'Off chart '+field+'/'+p.id)
+      for(const parent of Object.keys(map.get(p.id).needs)){
+        assert(positions.get(parent).x<p.x,'Arrow points back from '+parent+' to '+p.id)
+      }
+      if(field==='algo')for(const other of draw.points){
+        if(p!==other)assert(Math.hypot(p.x-other.x,p.y-other.y)>=44,'Crowded full chart '+p.id)
+      }
+    }
+  }
 }
 const route = id => layers.map(items=>items.filter(n=>lineage(map.get(id),map).has(n.id))
   .map(n=>n.id).sort()).filter(items=>items.length)
-assert.deepEqual(route('matrix'),[['bits','dp'],['power','transfer'],['matrix']])
+// Keep the two independent arms and check the new programming prerequisites too.
+assert.deepEqual(route('matrix'),[
+  ['read-loop'],['bounds','condition'],['integer','loops'],['arrays','functions','io-lines'],
+  ['mod','numeral','vector-cpp'],['bits','dp'],['power','transfer'],['matrix']
+])
+assert.deepEqual(Object.keys(map.get('matrix').needs).sort(),['power','transfer'])
+assert.deepEqual(Object.keys(map.get('graph').needs).sort(),['containers','edges','recursion'])
+assert.deepEqual(Object.keys(map.get('virtual-tree').needs).sort(),['euler-order','lca','sorting'])
+assert.deepEqual(Object.keys(map.get('treap').needs).sort(),['bst','heap'])
+for (const [goal,before] of Object.entries({
+  'ds-4':['bit-tree','prefix-grid','compress','difference'],
+  'mobius-blocks':['sieve','gcd','prefix','divisors'],
+  'algo-22':['stars-bars','inclusion','divide-mod','power'],
+  expectation:['dp','divide-mod'], 'tree-dp':['trees'], lca:['trees','doubling'],
+  diameter:['trees','graph'], 'algo-24':['diameter','tree-dp'], maze:['graph','records'], mo:['pointers','vector-cpp'], 'persistent-tree':['records'],
+  'algo-23':['dp','topology'], hld:['trees'], kmp:['functions'], 'prob-dp':['dp'], bounded:['unbounded','knapsack'], 'grid-dp':['dp','functions','vector-cpp']
+})){
+  const path=lineage(map.get(goal),map)
+  for(const parent of before)assert(path.has(parent),'Missing learning step: '+parent+' → '+goal)
+}
+assert(!lineage(map.get('prob-dp'),map).has('divide-mod'))
 assert.deepEqual(route('cpp-virtual'),[['cpp-objects'],['cpp-copy'],['cpp-slice'],['cpp-virtual']])
 assert.deepEqual(route('qt-events'),[['qt-loop'],['qt-events']])
 assert.deepEqual(route('left-join'),[['sql-group'],['left-join']])

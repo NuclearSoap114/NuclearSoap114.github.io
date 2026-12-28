@@ -3,7 +3,11 @@ import { Icon } from 'astro-icon/components';
 import MainGridLayout from '../../layouts/MainGridLayout.astro';
 import { getNotes,noteHeadings,noteUrl,getNoteTopics,getNoteTags,getNoteTagCounts,getAlgorithmCategories } from '../../utils/notes';
 import '../../styles/notebook.css';
+import {atlas} from '../../utils/atlas'
+import {courseOf} from '../../data/course'
 const notes=await getNotes();
+const {byUrl}=atlas(notes)
+const step = (slug:string)=>courseOf.get(byUrl.get(noteUrl(slug))!.id)?.position??0
 const topics=getNoteTopics(notes);
 const tags=getNoteTagCounts(notes);
 const categories=getAlgorithmCategories(notes);
@@ -11,7 +15,10 @@ const categories=getAlgorithmCategories(notes);
 const sectionTitles=new Map(notes.map(note=>[note.id, [...new Set(noteHeadings(note.body))].join(' ')]));
 function groupsFor(topic: typeof topics[number]) {
  const entries=notes.filter(n=>topic.subjects.includes(n.data.subject));
- if(topic.id==='algorithms')return categories.map(c=>({name:c.name,id:c.id,entries:entries.filter(n=>n.data.section===c.name)}));
+ if(topic.id==='algorithms'){
+  entries.sort((a,b)=>step(a.slug)-step(b.slug))
+  return categories.map(c=>({name:c.name,id:c.id,entries:entries.filter(n=>n.data.section===c.name)}))
+ }
  if(topic.id==='political-theory')return topic.subjects.map(subject=>({name:subject,id:subject==='毛概'?'mao-theory':'xi-theory',entries:entries.filter(n=>n.data.subject===subject)}));
  return [...new Set(entries.map(n=>n.data.section))].map((section,i)=>({name:section,id:`${topic.id}-${i}`,entries:entries.filter(n=>n.data.section===section)}));
 }

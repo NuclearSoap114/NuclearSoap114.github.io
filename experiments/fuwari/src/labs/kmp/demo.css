@@ -1,0 +1,183 @@
+[data-lab="kmp"] .kmp-lesson {
+  --key: color-mix(in srgb, var(--lab-blue) 81%, var(--lab-ink));
+  --accent: color-mix(in srgb, var(--lab-hot) 78%, var(--lab-ink));
+  --soft: color-mix(in srgb, var(--lab-muted) 84%, var(--lab-ink));
+  --heat: color-mix(in srgb, var(--lab-hot) 10%, var(--lab-bg));
+  --numbers: ui-monospace, SFMono-Regular, Consolas, monospace;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 3px;
+  color: var(--lab-ink);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  text-align: start;
+  line-height: 1.55;
+  container-type: inline-size;
+}
+[data-lab="kmp"] .kmp-lesson * { box-sizing: border-box; min-width: 0; }
+[data-lab="kmp"] .kmp-lesson button {
+  appearance: none;
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  border: 1px solid var(--lab-line);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+  padding: 5px 14px;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+[data-lab="kmp"] .kmp-lesson button[aria-pressed] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--soft);
+}
+[data-lab="kmp"] .kmp-lesson button[aria-pressed="true"] {
+  color: var(--key);
+  background: var(--lab-wash);
+  border-block-end: 3px solid;
+  font-weight: 750;
+}
+[data-lab="kmp"] .kmp-lesson button:focus-visible {
+  outline: 2px solid var(--key);
+  outline-offset: 2px;
+}
+[data-lab="kmp"] .kmp-choice, [data-lab="kmp"] .kmp-nav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+[data-lab="kmp"] .kmp-choice > span, [data-lab="kmp"] .kmp-progress {
+  color: var(--soft);
+  white-space: nowrap;
+}
+[data-lab="kmp"] .kmp-progress { margin-inline: auto; font-family: var(--numbers); font-size: 13px; }
+[data-lab="kmp"] .kmp-nav button:last-child {
+  color: var(--lab-bg);
+  background: var(--key);
+  border-color: var(--key);
+}
+[data-lab="kmp"] .kmp-lesson button[aria-disabled="true"] {
+  background: transparent;
+  border: 1px dashed var(--lab-line);
+  color: var(--soft);
+  cursor: default;
+  font-weight: 450;
+}
+[data-lab="kmp"] .kmp-note {
+  padding: 10px 13px;
+  background: var(--lab-wash);
+  border-inline-start: 3px solid var(--key);
+  min-height: 91px;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+[data-lab="kmp"] .kmp-note b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--key);
+}
+[data-lab="kmp"] .kmp-lesson [hidden] { display: none !important; }
+@media (hover: hover) {
+  [data-lab="kmp"] .kmp-lesson button:not([aria-disabled="true"]):hover {
+    border-color: var(--key);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@container (max-width: 410px) {
+  [data-lab="kmp"] .kmp-lesson button { padding-inline: 8px; }
+  [data-lab="kmp"] .kmp-note { min-height: 113px; }
+}
+@container (max-width: 300px) {
+  [data-lab="kmp"] .kmp-lesson button { padding-inline: 5px; }
+  [data-lab="kmp"] .kmp-choice, [data-lab="kmp"] .kmp-nav { gap: 5px; }
+  [data-lab="kmp"] .kmp-progress { font-size: 12px; }
+}
+@media (forced-colors: active) {
+  [data-lab="kmp"] .kmp-lesson button[aria-pressed="true"] { border: 2px solid ButtonText; }
+}
+
+[data-lab="kmp"] .kmp-choice button { flex: 1; padding-inline: 3px; }
+[data-lab="kmp"] .kmp-view {
+  border-block: 1px solid var(--lab-line);
+  padding-block: 5px 9px;
+}
+[data-lab="kmp"] .kmp-label {
+  margin-block: 5px 2px;
+  color: var(--soft);
+  font-size: 13px;
+}
+[data-lab="kmp"] .kmp-line {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  height: 30px;
+  text-align: center;
+  font: 600 clamp(14px, 4cqi, 18px)/26px var(--numbers);
+}
+[data-lab="kmp"] .kmp-line span {
+  border-block: 2px solid transparent;
+  border-inline-end: 1px solid var(--lab-line);
+}
+[data-lab="kmp"] .kmp-line .kmp-kept {
+  color: var(--key);
+  background: var(--lab-wash);
+  border-bottom-color: currentColor;
+}
+[data-lab="kmp"] .kmp-line .kmp-current {
+  background: var(--heat);
+  color: var(--accent);
+  border: 2px solid currentColor;
+}
+[data-lab="kmp"] .kmp-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+[data-lab="kmp"] .kmp-table {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: 38px;
+  width: min(100%, 322px);
+  color: var(--soft);
+}
+[data-lab="kmp"] .kmp-table div {
+  display: grid;
+  text-align: center;
+  align-items: center;
+  font: 500 15px/1.5 var(--numbers);
+  border-block-end: 2px solid transparent;
+}
+[data-lab="kmp"] .kmp-table div:first-child { font-family: inherit; font-size: 13px; text-align: left; }
+[data-lab="kmp"] .kmp-table small { font-size: 12px; }
+[data-lab="kmp"] .kmp-table b { color: var(--key); }
+[data-lab="kmp"] .kmp-table .kmp-lookup {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--heat);
+}
+[data-lab="kmp"] .kmp-lookup b { color: inherit; }
+[data-lab="kmp"] .kmp-hits { font-size: 13px; font-weight: 600; }
+[data-lab="kmp"] .kmp-links { display: flex; gap: 6px; justify-content: flex-end; }
+[data-lab="kmp"] .kmp-links button {
+  padding: 4px 9px;
+  color: var(--key);
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: transparent;
+}
+[data-lab="kmp"] .kmp-links button[aria-disabled="true"] { border: 0; text-decoration: none; }
